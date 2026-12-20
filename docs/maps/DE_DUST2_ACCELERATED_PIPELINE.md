@@ -74,7 +74,7 @@ python tools/build_dust2_reference_pipeline.py /local/path/de_dust2.bsp \
   --texture-dir Assets/_Project/Art/Maps/de_dust2/ReferenceLocal/Textures
 ```
 
-In addition to the analysis and OBJ/MTL references, this now creates `Lightmaps/lightmap_atlas.rgb`, `Lightmaps/lightmap_atlas.json`, and `Lightmaps/world_mesh.json`. The latter preserves every BSP face corner with matching original UV0 and source-derived UV2; the Unity Editor importer uses it rather than relying on OBJ importer vertex ordering. All generated files remain local-only.
+In addition to the analysis and OBJ/MTL references, this now creates `Lightmaps/lightmap_atlas.rgb`, `Lightmaps/lightmap_atlas.json`, and `Lightmaps/models_mesh.json`. The latter preserves every face corner of all 43 BSP models with matching original UV0 and source-derived UV2; the Unity Editor importer uses it rather than relying on OBJ importer vertex ordering. All generated files remain local-only.
 
 1. Run **Counter-Strike Memories → Build de_dust2 Local Reference Preview**.
 2. Run **Counter-Strike Memories → Validate de_dust2 Local Reference Preview** and resolve any missing model, collider, entity metadata, or texture assignment before continuing.
@@ -91,6 +91,6 @@ These are Editor assembly instructions, not a claim that the Unity scene has alr
 
 `tools/build_goldsrc_lightmap_atlas.py` combines the pinned BSP's RGB light-sample lump with the face-level lighting audit. It packs one chart per lit face into a deterministic RGB24 atlas, adds a one-luxel dilated border, and writes per-face corner UV2 coordinates in a JSON sidecar. The tool rejects mismatched BSP/audit hashes, unsupported multi-style faces, invalid sample ranges, and face-corner coordinates outside their source chart.
 
-`tools/build_dust2_unity_mesh_package.py` joins the full BSP analysis with the atlas sidecar and writes a per-face geometry package. `CSMDust2LightmapMeshImporter` consumes it in the Unity Editor, builds the world mesh with face-corner-aligned UV0/UV2, preserves texture material slots, imports the RGB atlas as a linear texture asset, and records the pinned BSP hash and source counts on the map root. This deliberately bypasses OBJ vertex reordering and keeps each face's UV2 tied to the exact source corner.
+`tools/build_dust2_unity_mesh_package.py` joins the full BSP analysis with the atlas sidecar and writes a per-face geometry package. `CSMDust2LightmapMeshImporter` consumes it in the Unity Editor, builds the world mesh with face-corner-aligned UV0/UV2, preserves texture material slots, imports the RGB atlas as a linear texture asset, and records the pinned BSP hash and source counts on the map root and each inline model. This deliberately bypasses OBJ vertex reordering and keeps each face's UV2 tied to the exact source corner.
 
 The preview and production-scene validators now require the source-hash-bound UV2 metadata (5,383 faces / 4,002 lightmapped faces). This is mesh/UV/texture-data integration, not yet final light rendering: the importer does not assign `LightmapSettings` or reproduce GoldSrc sample decoding, radiosity, entity lights, sky rendering, or dynamic lighting. Those require a separate renderer/encoding implementation and visual review. The RGB, JSON, mesh, and texture outputs remain local-only alongside the proprietary BSP and must not be committed or redistributed.

@@ -51,7 +51,7 @@ def main():
     lightmaps=out/"Lightmaps"
     atlas_prefix=lightmaps/"lightmap_atlas"
     run([ROOT/"tools/build_goldsrc_lightmap_atlas.py",bsp,lighting,"--output-prefix",atlas_prefix])
-    mesh_package=lightmaps/"world_mesh.json"
+    mesh_package=lightmaps/"models_mesh.json"
     run([ROOT/"tools/build_dust2_unity_mesh_package.py",analysis,atlas_prefix.with_suffix(".json"),"--output",mesh_package])
     manifest={
         "schema_version":1,"map":"de_dust2","source_sha256":actual,

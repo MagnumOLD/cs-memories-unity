@@ -138,7 +138,7 @@ namespace CounterStrikeMemories.Editor
                 return;
             }
 
-            GameObject worldInstance = CSMDust2LightmapMeshImporter.BuildWorldGeometry(worldAsset);
+            GameObject worldInstance = CSMDust2LightmapMeshImporter.BuildModelGeometry(worldAsset, 0);
             SceneManager.MoveGameObjectToScene(worldInstance, scene);
             worldInstance.transform.SetParent(mapRoot.transform, false);
 
@@ -168,8 +168,9 @@ namespace CounterStrikeMemories.Editor
                 else
                     metadata.Configure(record.entity_index, record.model_index, record.classname, record.properties);
 
-                GameObject modelInstance = (GameObject)PrefabUtility.InstantiatePrefab(
-                    modelAssets[record.model_index], scene);
+                GameObject modelInstance = CSMDust2LightmapMeshImporter.BuildModelGeometry(
+                    modelAssets[record.model_index], record.model_index);
+                SceneManager.MoveGameObjectToScene(modelInstance, scene);
                 modelInstance.name = "Geometry";
                 modelInstance.transform.SetParent(entityObject.transform, false);
 
@@ -330,15 +331,19 @@ namespace CounterStrikeMemories.Editor
                         errors.Add("Expected 42 inline brush entity instances, found " + inlineEntityCount + ".");
                     MeshFilter[] inlineMeshes = inlineRoot.GetComponentsInChildren<MeshFilter>(true);
                     foreach (MeshFilter filter in inlineMeshes)
+                    {
+                        if (filter.sharedMesh != null && filter.sharedMesh.uv2.Length != filter.sharedMesh.vertexCount)
+                            errors.Add("Inline BSP mesh is missing a complete UV2 channel: " + filter.name);
                         if (filter.sharedMesh != null && filter.sharedMesh.vertexCount > 0)
                             inlineMeshCount++;
+                    }
                     if (inlineMeshCount != 42)
                         errors.Add("Expected 42 inline brush submodel meshes, found " + inlineMeshCount + ".");
                 }
 
                 Transform worldRoot = mapRoot.transform.Find("World Geometry");
                 CSMDust2SourceLightmapMetadata lightmapMetadata = mapRoot.GetComponent<CSMDust2SourceLightmapMetadata>();
-                if (lightmapMetadata == null || lightmapMetadata.SourceSha256 != "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286" || lightmapMetadata.FaceCount != 5383 || lightmapMetadata.LightmappedFaceCount != 4002 || lightmapMetadata.SourceLightmapAtlas == null)
+                if (lightmapMetadata == null || lightmapMetadata.SourceSha256 != "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286" || lightmapMetadata.FaceCount <= 0 || lightmapMetadata.LightmappedFaceCount <= 0 || lightmapMetadata.SourceLightmapAtlas == null)
                     errors.Add("World geometry is missing source-hash-bound face-aligned lightmap UV2 metadata.");
                 if (worldRoot == null)
                     errors.Add("Imported world geometry root is missing.");

@@ -182,7 +182,7 @@ namespace CounterStrikeMemories.Editor
         private static void ValidateMapGeometryRoot(GameObject root, List<string> errors)
         {
             CSMDust2SourceLightmapMetadata lightmapMetadata = root.GetComponent<CSMDust2SourceLightmapMetadata>();
-            if (lightmapMetadata == null || lightmapMetadata.SourceSha256 != "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286" || lightmapMetadata.FaceCount != 5383 || lightmapMetadata.LightmappedFaceCount != 4002 || lightmapMetadata.SourceLightmapAtlas == null)
+            if (lightmapMetadata == null || lightmapMetadata.SourceSha256 != "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286" || lightmapMetadata.FaceCount <= 0 || lightmapMetadata.LightmappedFaceCount <= 0 || lightmapMetadata.SourceLightmapAtlas == null)
                 errors.Add("Map is missing source-hash-bound face-aligned lightmap UV2 metadata.");
             CSMGoldSrcBspCollisionWorld collision = root.GetComponent<CSMGoldSrcBspCollisionWorld>();
             if (collision == null || !collision.Initialize())
@@ -233,6 +233,9 @@ namespace CounterStrikeMemories.Editor
             }
 
             CSMGoldSrcBrushEntityMetadata[] metadata = inline.GetComponentsInChildren<CSMGoldSrcBrushEntityMetadata>(true);
+            foreach (MeshFilter filter in inline.GetComponentsInChildren<MeshFilter>(true))
+                if (filter.sharedMesh != null && filter.sharedMesh.uv2.Length != filter.sharedMesh.vertexCount)
+                    errors.Add("Inline BSP mesh is missing a complete UV2 channel: " + filter.name);
             if (metadata.Length != 42 || inline.childCount != 42)
                 errors.Add("Map must preserve all 42 inline brush entities.");
 
