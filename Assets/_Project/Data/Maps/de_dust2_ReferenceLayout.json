@@ -10,7 +10,7 @@
   },
   "coordinate_conversion": {
     "goldsrc_units_to_meters": 0.0254,
-    "goldsrc_axis_order": "X east-west, Y north-south, Z up",
+    "goldsrc_axis_order": "X/Y horizontal plane, Z vertical axis (Z-up)",
     "unity_position_formula": "Unity(x, y, z) = GoldSrc(x, z, y) * 0.0254",
     "unity_yaw_formula_degrees": "90 - GoldSrc yaw; preserve source angles for later validation"
   },

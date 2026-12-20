@@ -11,7 +11,7 @@ It is deliberately offline-only. No bots, networking, visual HUD, graphical buy 
 1. Create a Counter-Strike Memories > Match Rules asset. Assign it to a CSMMatchManager in the gameplay scene.
 2. Add CSMMatchPlayer, CSMHealthArmor, CSMPlayerController, and CSMWeaponController to each player root. The manager discovers active player objects when it starts. Set a team manually or leave it as None for automatic balancing.
 3. Add CSMSpawnPoint to each team spawn transform and set its team in the Inspector. Assign all spawn points to the manager.
-4. Add trigger volumes with CSMBuyZone and assign them to the manager. Buying is disabled outside configured buy zones.
+4. Add trigger volumes with CSMBuyZone and assign them to the manager. A buy zone can be restricted to Terrorists or Counter-Terrorists; the default None setting is unrestricted. Buying is disabled outside a configured zone or inside a zone restricted to the other team.
 5. For Bomb Defusal, add CSMBombSite trigger volumes, one CSMBombObjective, and assign the sites and bomb objective to the manager. The bomb object can reference an optional visual GameObject.
 6. For Hostage Rescue, add CSMHostage to each hostage object (with a collider and Rigidbody; the component configures the Rigidbody as kinematic), add CSMHostageRescueZone to rescue-zone trigger volumes, and assign hostages to the manager. Set the rules asset's objective mode to Hostage Rescue.
 7. Create CSMBuyItem assets for each purchasable weapon, armor option, ammunition item, or defuse kit. Configure price, item type, optional weapon definition, and optional team restriction.
@@ -44,7 +44,7 @@ These are editable baseline settings, not a claim that every server configuratio
 - Players are assigned to Terrorists or Counter-Terrorists. Unassigned players are balanced when registered.
 - Round start resets health, places players at a team spawn, clears defuse-kit ownership, assigns the C4 to a living Terrorist, and starts freeze/buy timers.
 - Freeze time blocks player movement and weapon input. The round timer starts after freeze time; the buy timer continues from round start.
-- Purchases are accepted only while the buy timer is active and the player is in a configured buy zone.
+- Purchases are accepted only while the buy timer is active and the player is in a configured buy zone. Buy zones can optionally restrict access by team; unrestricted zones remain available when the team is set to None.
 - Buy items are data assets and support weapon, armor, armor plus helmet, ammunition, and defuse kit purchases. Optional team restrictions are supported.
 - Weapon damage does not affect a player on the same team. Death events update player counters and reward an enemy killer.
 - Dead players lose their current inventory; surviving players retain their weapons and ammunition between rounds.

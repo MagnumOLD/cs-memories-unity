@@ -10,6 +10,8 @@ player=read("Assets/_Project/Scripts/Match/CSMMatchPlayer.cs")
 bomb=read("Assets/_Project/Scripts/Match/CSMBombObjective.cs")
 hostage=read("Assets/_Project/Scripts/Match/CSMHostage.cs")
 buy=read("Assets/_Project/Scripts/Match/CSMBuyItem.cs")
+buy_zone=read("Assets/_Project/Scripts/Match/CSMBuyZone.cs")
+dust2_builder=read("Assets/_Project/Editor/CSMDust2GameplayLayoutBuilder.cs")
 expected=("roundsToWin=16","roundsPerSide=15","freezeTimeSeconds=6","buyTimeSeconds=90","roundTimeSeconds=300","bombTimerSeconds=45","defuseSeconds=10","startingMoney=800","maximumMoney=16000","lossBonusStart=1400","lossBonusStep=500","lossBonusMaximum=3400")
 for token in expected:
     assert token in rules, f"Missing CS match rule default: {token}"
@@ -29,5 +31,9 @@ assert "stateTimer=rules.roundTimeSeconds" in manager
 assert "buyTimer=rules.buyTimeSeconds" in manager
 assert "bomb==null||!bomb.IsPlanted" in manager
 assert "SetMovementLocked" in player
+for token in ("CSMTeam team=CSMTeam.None", "public CSMTeam Team=>team", "p.Team==team"):
+    assert token in buy_zone, f"Team-specific buy-zone behavior missing {token}"
+for token in ('record.team == "CounterTerrorists"', 'record.team == "Terrorists"'):
+    assert token in dust2_builder, f"Dust2 team buy-zone assignment missing {token}"
 print("Offline match source checks passed.")
 print("Unity compilation, Play Mode, and live gameplay are not tested by this script.")

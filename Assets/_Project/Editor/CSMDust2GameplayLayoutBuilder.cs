@@ -152,9 +152,17 @@ namespace CounterStrikeMemories.Editor
                 foreach (CSMBombSite site in sites)
                     if (site.GetComponent<BoxCollider>() == null || !site.GetComponent<BoxCollider>().isTrigger)
                         errors.Add("Bombsite is missing its trigger BoxCollider: " + site.name);
+                int terroristZones = 0;
+                int counterTerroristZones = 0;
                 foreach (CSMBuyZone zone in zones)
+                {
                     if (zone.GetComponent<BoxCollider>() == null || !zone.GetComponent<BoxCollider>().isTrigger)
                         errors.Add("Buy zone is missing its trigger BoxCollider: " + zone.name);
+                    if (zone.Team == CSMTeam.Terrorists) terroristZones++;
+                    if (zone.Team == CSMTeam.CounterTerrorists) counterTerroristZones++;
+                }
+                if (terroristZones != 1 || counterTerroristZones != 1)
+                    errors.Add("Expected one Terrorist and one Counter-Terrorist buy zone.");
             }
 
             if (errors.Count == 0)
@@ -246,7 +254,14 @@ namespace CounterStrikeMemories.Editor
 
             BoxCollider box = zoneObject.AddComponent<BoxCollider>();
             ApplyBox(box, record.unity_box_collider);
-            return zoneObject.AddComponent<CSMBuyZone>();
+            CSMBuyZone zone = zoneObject.AddComponent<CSMBuyZone>();
+            CSMTeam team = record.team == "CounterTerrorists"
+                ? CSMTeam.CounterTerrorists
+                : record.team == "Terrorists" ? CSMTeam.Terrorists : CSMTeam.None;
+            SerializedObject serializedZone = new SerializedObject(zone);
+            serializedZone.FindProperty("team").enumValueIndex = (int)team;
+            serializedZone.ApplyModifiedProperties();
+            return zone;
         }
 
         private static void ApplyBox(BoxCollider box, BoxColliderRecord record)
