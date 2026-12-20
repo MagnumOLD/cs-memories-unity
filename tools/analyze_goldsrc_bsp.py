@@ -96,6 +96,8 @@ def parse_bsp(path: Path):
     output_faces = []
     for face_index, face in enumerate(faces):
         plane, side, first_edge, edge_count, texinfo_index = face[:5]
+        if plane < 0 or plane >= len(planes):
+            raise ValueError(f"Face {face_index} has invalid plane index {plane}")
         if edge_count < 3 or first_edge < 0 or first_edge + edge_count > len(surfedges):
             raise ValueError(f"Face {face_index} has invalid surfedge range")
         if texinfo_index < 0 or texinfo_index >= len(texinfo):
@@ -112,7 +114,9 @@ def parse_bsp(path: Path):
             polygon.append(vertex_index)
         ti = texinfo[texinfo_index]
         miptex = ti[8]
-        texture_name = textures[miptex]["name"] if 0 <= miptex < len(textures) else None
+        if miptex < 0 or miptex >= len(textures):
+            raise ValueError(f"Texinfo {texinfo_index} has invalid miptexture index {miptex}")
+        texture_name = textures[miptex]["name"]
         output_faces.append({
             "index": face_index,
             "plane_index": plane,
@@ -138,6 +142,20 @@ def parse_bsp(path: Path):
             "first_face": first_face, "face_count": face_count,
             "face_indices": list(range(first_face, first_face + face_count)),
         })
+
+    for clipnode_index, clipnode in enumerate(clipnodes):
+        plane_index, child_a, child_b = clipnode
+        if plane_index < 0 or plane_index >= len(planes):
+            raise ValueError(f"Clipnode {clipnode_index} has invalid plane index {plane_index}")
+        for child in (child_a, child_b):
+            if child >= 0 and child >= len(clipnodes):
+                raise ValueError(f"Clipnode {clipnode_index} references missing child {child}")
+
+    for model in output_models:
+        for hull in (1, 2, 3):
+            root = model["headnodes"][hull]
+            if root >= 0 and root >= len(clipnodes):
+                raise ValueError(f"Model {model['index']} hull {hull} references missing clipnode {root}")
 
     def vector(value):
         try:
