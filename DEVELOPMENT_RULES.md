@@ -51,19 +51,26 @@ Any intentional departure from the original feel must be discussed and approved.
 - Commit approved work directly to `main` in coherent, focused commits. Pull requests are not the normal workflow for this project.
 - Keep `main` usable by validating each complete stage before proceeding. If direct work on `main` is unsafe or blocked, stop and explain the issue instead of creating a branch without approval.
 - GitHub is the primary project workspace; use automation where practical to minimize unnecessary local setup.
-- Use clear branch names and focused commit messages.
+- Use clear, focused commit messages.
 - Keep `main` in a usable, reviewable state.
 - Do not merge into `main`, delete branches, or remove project history without explicit approval.
 - Do not publish assets, code, or archives unless their licenses permit the intended use and redistribution.
 - Keep secrets, credentials, and private data out of the public repository.
 
-## 9. Avoid wasted effort
+## 9. Accelerated and parallel development
+- Follow `docs/ACCELERATED_DEVELOPMENT.md` as a mandatory workflow for planning and executing stages.
+- Identify independent tasks within each approved stage and execute them concurrently whenever safe and practical.
+- Map dependencies, assign clear file/component ownership, and avoid conflicting edits.
+- Prepare independent work in parallel, but integrate changes into `main` sequentially and verify the combined result.
+- Do not wait for an entire stage or unrelated task to finish before starting work that has no dependency on it.
+
+## 10. Avoid wasted effort
 - Do not reopen settled decisions without new evidence or a concrete technical reason.
 - Do not create mockups, demos, or prototypes that do not advance an agreed goal.
 - Avoid needless complexity, duplicated systems, and premature optimization.
 - When a faster, simpler, and reliable approach exists, explain it and recommend it directly.
 
-## 10. Be accurate and transparent
+## 11. Be accurate and transparent
 - Never present assumptions as facts.
 - Do not claim that something was implemented, tested, fixed, or is compatible unless there is evidence.
 - Be explicit about limitations, costs, licensing uncertainty, and unresolved risks.
