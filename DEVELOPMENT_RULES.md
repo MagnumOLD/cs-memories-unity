@@ -95,7 +95,8 @@ These rules apply throughout the project unless the user explicitly approves a c
 
 ## 12. Owner-controlled gameplay testing and simple implementation
 
-- Run Unity Play Mode tests, real gameplay tests, and comparisons with Counter-Strike 1.6 only when the project owner explicitly requests them.
+- Run Unity Play Mode tests and live runtime gameplay comparisons against a running Counter-Strike 1.6 client only when the project owner explicitly requests them.
+- Source research and implementation-time comparison against GoldSrc/ReGameDLL code, technical documentation, reference formulas, and known CS 1.6 behavior are part of normal development. Do this continuously; it is not gated by the owner's gameplay-test request.
 - Until that request, do not treat the absence of gameplay testing as a blocker to continued implementation. Continue coding, source-informed corrections, static validation, and automated tests that can be performed independently.
 - Record honestly which checks have and have not been run. Never describe unrequested or unavailable gameplay tests as passed.
 - Prefer the simplest reliable solution that satisfies the approved requirements. Do not add complexity for hypothetical future needs.

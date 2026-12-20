@@ -117,6 +117,7 @@ Development success is measured by the speed at which verified gameplay capabili
 - Prefer the simplest reliable implementation that satisfies the current approved requirements.
 - Do not introduce speculative architecture, abstractions, dependencies, tooling, or validation layers without a concrete present need.
 - Avoid unnecessary refactors and infrastructure; spend effort on working project capabilities.
-- Unity Play Mode, real gameplay tests, and comparisons with the original game are performed when the project owner explicitly requests them.
+- Unity Play Mode and live runtime gameplay comparisons against a running original-game client are performed when the project owner explicitly requests them.
+- Researching original-game source code, technical documentation, movement/combat formulas, and reference behavior to implement the same mechanics is ordinary development work and continues at all times.
 - Before that request, continue all useful implementation and automated/static verification. Deferred gameplay tests are not a reason to stop otherwise actionable development.
 - Report test coverage accurately and never imply that deferred tests have been completed.

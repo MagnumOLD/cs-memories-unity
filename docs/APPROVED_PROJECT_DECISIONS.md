@@ -59,7 +59,7 @@ This is a mandatory fidelity requirement, not an optional art preference.
 
 ## Testing schedule and implementation simplicity
 
-- In-engine gameplay tests and real-game comparisons are performed only when the project owner explicitly asks for them. Do not pause or interrupt implementation merely because those tests have not yet been requested.
+- Only runtime gameplay testing in Unity Play Mode and live side-by-side gameplay comparison against a running CS 1.6 client are performed when the project owner explicitly asks for them. Source-code research, GoldSrc/ReGameDLL analysis, documentation study, reference-value verification, and implementing matching CS 1.6 behavior are normal ongoing development work and must continue without waiting for that request. Do not pause or interrupt implementation merely because those tests have not yet been requested.
 - Until the owner requests gameplay testing, continue all useful development that can be completed through code, source-based analysis, static checks, and automated tests. Keep test status transparent; never claim an unrun test passed.
 - Do not over-engineer tasks or make solutions more complicated than the project's actual needs. Prefer the simplest reliable implementation that meets the approved requirements.
 - Avoid speculative architecture, unnecessary abstractions, extra dependencies, redundant validation layers, excessive documentation, and infrastructure that does not directly accelerate the current work.
