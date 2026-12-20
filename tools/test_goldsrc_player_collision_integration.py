@@ -10,6 +10,10 @@ scene_builder = (ROOT / "Assets/_Project/Editor/CSMDust2SceneBuilder.cs").read_t
 
 required_controller = (
     "using CounterStrikeMemories.Maps;",
+    "using UnityEngine.SceneManagement;",
+    "SceneManager.sceneLoaded += HandleSceneLoaded;",
+    "SceneManager.sceneLoaded -= HandleSceneLoaded;",
+    "HandleSceneLoaded(Scene scene, LoadSceneMode mode)",
     "TryBindGoldSrcCollisionWorld();",
     "character.enabled = false;",
     "MoveWithGoldSrcCollision(ref velocity, deltaTime, grounded);",
