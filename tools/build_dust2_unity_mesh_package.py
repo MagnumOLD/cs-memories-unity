@@ -14,9 +14,15 @@ def build(analysis_path,atlas_path,output_path,expected=EXPECTED):
  if l.get("map")!="de_dust2" or l.get("atlas",{}).get("format")!="RGB24 raw": raise ValueError("Unsupported lightmap atlas metadata")
  if expected and (len(a.get("models",[]))!=EXPECTED_MODELS or len(a.get("faces",[]))!=EXPECTED_FACES): raise ValueError("Pinned Dust2 BSP model or face totals do not match the approved source")
  if expected and l.get("summary",{}).get("source_lit_faces")!=EXPECTED_LIT_FACES: raise ValueError("Pinned Dust2 lightmap face total does not match the approved source")
- af={int(x["face"]):x for x in l["faces"]}; models=[]; total_lit=0; total_faces=0
+ light_records=l.get("faces",[])
+ light_ids=[int(x["face"]) for x in light_records]
+ if len(light_ids)!=len(set(light_ids)) or any(i<0 or i>=len(a["faces"]) for i in light_ids): raise ValueError("Lightmap atlas contains duplicate or out-of-range face records")
+ if expected and len(light_records)!=EXPECTED_LIT_FACES: raise ValueError("Pinned Dust2 lightmap face records are incomplete")
+ af={int(x["face"]):x for x in light_records}; models=[]; total_lit=0; total_faces=0; next_face=0
  for model in a["models"]:
   mi=int(model["index"]); start=int(model["first_face"]); count=int(model["face_count"])
+  if start!=next_face or count<0: raise ValueError(f"Model {mi} face range overlaps or leaves a gap")
+  next_face=start+count
   source_faces=a["faces"][start:start+count]
   if len(source_faces)!=count or any(int(f["index"])!=start+i for i,f in enumerate(source_faces)):
    raise ValueError(f"Model {mi} face range is incomplete or unordered")
@@ -24,7 +30,9 @@ def build(analysis_path,atlas_path,output_path,expected=EXPECTED):
   for f in source_faces:
    fi=int(f["index"]); ti=a["texinfo"][int(f["texinfo_index"])]; tex=a["textures"][int(f["texture_index"])]
    w=max(1,int(tex.get("width") or 1)); ht=max(1,int(tex.get("height") or 1)); light=af.get(fi); ids=f["vertex_indices"]
-   if light and len(light["uv2"])!=len(ids): raise ValueError(f"Face {fi} lightmap corner count does not match geometry")
+   if light:
+    if len(light["uv2"])!=len(ids): raise ValueError(f"Face {fi} lightmap corner count does not match geometry")
+    if any(len(pair)!=2 or not all(0.0<=float(v)<=1.0 for v in pair) for pair in light["uv2"]): raise ValueError(f"Face {fi} has invalid normalized atlas UV2")
    vs=[]; uv=[]; uv2=[]
    for ci in reversed(range(len(ids))):
     x,y,z=a["vertices_goldsrc"][int(ids[ci])]
@@ -34,6 +42,7 @@ def build(analysis_path,atlas_path,output_path,expected=EXPECTED):
    out.append({"face":fi,"material":safe(tex.get("name")),"vertices":vs,"uv0":uv,"uv2":uv2,"lightmapped":light is not None})
   lit=sum(1 for f in out if f["lightmapped"]); total_lit+=lit; total_faces+=len(out)
   models.append({"model_index":mi,"first_face":start,"face_count":count,"lightmapped_face_count":lit,"faces":out})
+ if expected and (next_face!=EXPECTED_FACES or total_faces!=EXPECTED_FACES or total_lit!=EXPECTED_LIT_FACES): raise ValueError("Generated BSP model ranges do not cover the pinned source face/lightmap totals")
  p={"schema_version":2,"map":"de_dust2","source_sha256":h,"atlas_width":int(l["atlas"]["width"]),"atlas_height":int(l["atlas"]["height"]),
     "model_count":len(models),"total_face_count":total_faces,"total_lightmapped_face_count":total_lit,"models":models}
  Path(output_path).parent.mkdir(parents=True,exist_ok=True); Path(output_path).write_text(json.dumps(p,separators=(",",":")))

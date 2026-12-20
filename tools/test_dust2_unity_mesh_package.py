@@ -13,6 +13,16 @@ class Tests(unittest.TestCase):
    r=Path(d);a={"source":{"sha256":"a"*64},"vertices_goldsrc":[[0,0,0],[16,0,0],[16,16,0]],"texinfo":[[1,0,0,0,0,1,0,0,0,0]],"textures":[{"name":"STONE","width":64,"height":64}],"faces":[{"index":0,"texture_index":0,"texinfo_index":0,"vertex_indices":[0,1,2]},{"index":1,"texture_index":0,"texinfo_index":0,"vertex_indices":[0,1,2]}],"models":[{"index":0,"first_face":0,"face_count":1},{"index":1,"first_face":1,"face_count":1}]};l={"source_sha256":"a"*64,"map":"de_dust2","atlas":{"format":"RGB24 raw","width":64,"height":64},"faces":[]}
    (r/"a").write_text(json.dumps(a));(r/"l").write_text(json.dumps(l));M.build(r/"a",r/"l",r/"o",None);p=json.loads((r/"o").read_text())
    self.assertEqual([len(x["faces"]) for x in p["models"]],[1,1]);self.assertEqual(p["models"][1]["faces"][0]["face"],1);self.assertEqual(p["models"][1]["faces"][0]["uv2"],[{"x":-1.,"y":-1.}]*3)
+ def test_rejects_duplicate_atlas_face_records(self):
+  with tempfile.TemporaryDirectory() as d:
+   r=Path(d); a={"source":{"sha256":"a"*64},"vertices_goldsrc":[[0,0,0],[16,0,0],[16,16,0]],"texinfo":[[1,0,0,0,0,1,0,0,0,0]],"textures":[{"name":"STONE","width":64,"height":64}],"faces":[{"index":0,"texture_index":0,"texinfo_index":0,"vertex_indices":[0,1,2]}],"models":[{"index":0,"first_face":0,"face_count":1}]}; f={"face":0,"uv2":[[.1,.2],[.3,.4],[.5,.6]]}; l={"source_sha256":"a"*64,"map":"de_dust2","atlas":{"format":"RGB24 raw","width":64,"height":64},"faces":[f,f]}
+   (r/"a").write_text(json.dumps(a));(r/"l").write_text(json.dumps(l))
+   with self.assertRaisesRegex(ValueError,"duplicate"):M.build(r/"a",r/"l",r/"o",None)
+ def test_rejects_out_of_range_atlas_uv2(self):
+  with tempfile.TemporaryDirectory() as d:
+   r=Path(d); a={"source":{"sha256":"a"*64},"vertices_goldsrc":[[0,0,0],[16,0,0],[16,16,0]],"texinfo":[[1,0,0,0,0,1,0,0,0,0]],"textures":[{"name":"STONE","width":64,"height":64}],"faces":[{"index":0,"texture_index":0,"texinfo_index":0,"vertex_indices":[0,1,2]}],"models":[{"index":0,"first_face":0,"face_count":1}]}; l={"source_sha256":"a"*64,"map":"de_dust2","atlas":{"format":"RGB24 raw","width":64,"height":64},"faces":[{"face":0,"uv2":[[1.1,.2],[.3,.4],[.5,.6]]}]}
+   (r/"a").write_text(json.dumps(a));(r/"l").write_text(json.dumps(l))
+   with self.assertRaisesRegex(ValueError,"normalized atlas UV2"):M.build(r/"a",r/"l",r/"o",None)
  def test_rejects_source_mismatch(self):
   with tempfile.TemporaryDirectory() as d:
    r=Path(d);(r/"a").write_text(json.dumps({"source":{"sha256":"a"*64}}));(r/"l").write_text(json.dumps({"source_sha256":"b"*64}))
