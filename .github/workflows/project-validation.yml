@@ -1,0 +1,30 @@
+name: Project validation
+
+on:
+  push:
+    branches:
+      - main
+      - "stage-1/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-project:
+    name: Validate Unity project structure
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate project skeleton
+        run: python tools/validate_project.py
