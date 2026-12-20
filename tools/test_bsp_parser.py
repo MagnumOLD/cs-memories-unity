@@ -55,6 +55,7 @@ class BspParserTests(unittest.TestCase):
             exported = EXPORTER.export_all_models(result, output_dir)
             manifest = json.loads((output_dir / "entity_manifest.json").read_text())
             model_obj = (output_dir / "model_01.obj").read_text()
+            world_mtl_exists = (output_dir / "model_00.mtl").exists()
         self.assertEqual(result["summary"]["vertex_count"], 3)
         self.assertEqual(result["summary"]["face_count"], 1)
         self.assertEqual(result["summary"]["model_count"], 2)
@@ -69,7 +70,7 @@ class BspParserTests(unittest.TestCase):
         self.assertEqual(exported["model_count"], 2)
         self.assertIn("f ", model_obj)
         self.assertEqual(manifest["brush_model_entities"][0]["model_index"], 1)
-        self.assertTrue((output_dir / "model_00.mtl").exists())
+        self.assertTrue(world_mtl_exists)
 
     def test_rejects_non_v30_file(self):
         with tempfile.TemporaryDirectory() as td:
