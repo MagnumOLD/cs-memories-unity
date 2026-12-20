@@ -67,6 +67,7 @@ namespace CounterStrikeMemories.Editor
                     collider = filter.gameObject.AddComponent<MeshCollider>();
                 collider.sharedMesh = null;
                 collider.sharedMesh = mesh;
+                collider.convex = false;
                 filter.gameObject.isStatic = true;
                 colliderCount++;
             }

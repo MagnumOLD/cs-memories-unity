@@ -17,9 +17,9 @@ python tools/analyze_goldsrc_bsp.py /path/to/de_dust2.bsp --expected-sha256 1594
 python tools/export_goldsrc_bsp_obj.py /path/to/de_dust2.analysis.json -o Assets/_Project/Art/Maps/de_dust2/ReferenceLocal
 ```
 
-The exporter writes a folder named after the analysis file. MTL files contain
-neutral placeholders only. They do not contain original texture pixels; replace
-them with independently created project-owned materials and textures.
+By default the exporter writes beside the analysis JSON; the `-o` argument
+sets the exact output folder. MTL files contain neutral placeholders only and
+no original texture pixels.
 
 ## Transform limitation
 
