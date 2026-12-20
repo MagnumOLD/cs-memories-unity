@@ -140,7 +140,7 @@ Ground-support audit at 4 GU intervals, with a 1 GU downward probe:
 - T → A: 1,268/1,268 samples supported within 16 GU; 1,127 within 8 GU.
 - T → B: 1,259/1,259 samples supported within 16 GU; 1,091 within 8 GU.
 
-Distances are 3D graph estimates from each snapped spawn node to the nearest grounded point inside the bombsite trigger. They are not measured live traversal times. Jump arcs, ladders, dynamic doors, and player acceleration are not simulated. Route destinations are points inside the bombsite trigger, not the bombsite center. The route generator is `tools/build_dust2_grounded_routes.py`; it verifies the approved BSP SHA-256 and keeps the original BSP local-only. The generator requires NumPy and Numba (`python -m pip install numpy numba`) for the full BSP grid scan.
+Distances are 3D graph estimates from each snapped spawn node to the nearest grounded point inside the bombsite trigger. The simplified waypoint polyline is independently measured and compared with the median graph path; all four are within the 5% simplification guard (maximum absolute difference 4.18%). This cross-check measures geometric simplification, not a live traversal trace. They are not measured live traversal times. Jump arcs, ladders, dynamic doors, and player acceleration are not simulated. Route destinations are points inside the bombsite trigger, not the bombsite center. The route generator is `tools/build_dust2_grounded_routes.py`; it verifies the approved BSP SHA-256 and keeps the original BSP local-only. The generator requires NumPy and Numba (`python -m pip install numpy numba`) for the full BSP grid scan.
 
 ## Sampled collision clearance along grounded routes
 
