@@ -1,7 +1,7 @@
 # Weapon Asset Import and Integration
 
 **Project:** Counter-Strike: Memories  
-**Status:** Approved workflow; asset inspection and conversion pending  
+**Status:** Approved workflow; source archive freshly audited, AK-47 candidate identified, conversion pending  
 **Unity:** 6000.6.12f1
 
 ## 1. Approved asset baseline
@@ -15,16 +15,19 @@ The user-provided friends' GoldSrc first-person weapon models are the primary st
 - Do not publish the supplied models, extracted textures, or other proprietary/reference assets in this public repository.
 - Keep an asset provenance manifest with source filename, source hash, internal model name, model version, and conversion outputs.
 
-## 1.1. Previously verified supplied pack inventory
+## 1.1. Freshly verified supplied pack inventory
 
-The pack was inspected in the preceding working session. The recorded inventory is:
+The uploaded `smoothed-default-weapons.zip` was recovered from the project owner's Library and freshly audited without modifying the archive or any source file.
 
-- 15 first-person GoldSrc Studio Model files (`v_*.mdl`), MDL version 10.
-- 126 animation sequences across the supplied models.
-- 12 audio files; the previous inspection recorded them as readable mono PCM, 22,050 Hz, 16-bit.
-- Known identity warning: the file named `v_ak47.mdl` reported the internal model name `v_galil.mdl`. Do not assign it to AK-47 or Galil until the model's actual contents and geometry are inspected and the mismatch is resolved.
+- Archive SHA-256: `2092d10cd13b5ccb85e17401f349c8df35c29bedbf117a4e4dc7e2e1f7c47960`.
+- 15 first-person GoldSrc Studio Model files (`v_*.mdl`), all MDL version 10; every declared file length matches its actual size.
+- 126 animation sequences, 5,295 total sequence frames, 726 bones, 133 textures, 21 bodypart submodels, 133 meshes, 26,961 declared triangles, and 32 attachments.
+- All 15 models passed local structural checks for header/table ranges, bone parent references and acyclic hierarchies, model vertex/normal/bone-index ranges, texture pixel-plus-palette ranges, skin-family texture references, mesh skin references, triangle-command termination/counts, and triangle vertex/normal indices.
+- 12 WAV files; all are readable uncompressed mono PCM, 22,050 Hz, 16-bit.
+- Identity warning: `v_ak47.mdl` has the header name `v_galil.mdl`, but its `studio` bodypart contains the model name `v_ak47_ref`. It is therefore a credible AK-47 candidate, not a model that should be reassigned to Galil based only on the header. Final identity still requires visual comparison with the original CS 1.6 AK-47 reference.
+- Secondary naming anomaly: `v_p228.mdl` has the expected header name, while its body model is named `f_glock18_template`; verify the actual geometry before treating that internal submodel label as weapon identity.
 
-These are results from the earlier archive inspection, not a fresh binary re-validation in the current session. The archive bytes are not currently surfaced in the active conversation or working filesystem, so no conversion or geometry edits are claimed from this session.
+A detailed hash-based technical passport was generated locally at `weapon_asset_audit_manifest.json`. It contains source-derived model and audio metadata and must remain local-only; it is not committed to this public repository. The archive and extracted originals remain unchanged. This audit does not claim that any model has been converted or imported into Unity.
 
 ## 2. Import workflow
 
@@ -101,11 +104,11 @@ Inventory the supplied audio independently from the models.
 
 ## 7. Work order
 
-1. Recover and verify the actual supplied archive in the working environment.
-2. Inventory every model and sound; generate a hash-based local manifest.
-3. Resolve filename/internal-name mismatches.
-4. Complete AK-47 conversion and Unity import.
-5. Establish the minimal first-person presentation integration.
+1. Preserve the verified source archive and its hash-based local manifest.
+2. Complete AK-47 identity confirmation against the original CS 1.6 reference; retain the header/body-model naming discrepancy in provenance.
+3. Establish a GoldSrc-aware conversion path that preserves mesh geometry, UVs, textures, skeleton, and animation data.
+4. Complete AK-47 conversion and Unity import, including all available sequences.
+5. Configure and validate the AK-47 view-model prefab and minimal first-person presentation integration.
 6. Apply the verified conversion process to the remaining models.
 7. Validate all available animation sequences and audio assignments.
 8. Defer visual refinements until the baseline models work in-game.
@@ -123,8 +126,8 @@ Implemented in the public Unity project:
 
 Still pending:
 
-- Fresh re-inspection of the supplied MDL archive (the structural inspector is ready, but the original archive bytes are not currently available in the active working environment).
-- A verified geometry/UV/skeleton/animation conversion path; the new inspector deliberately does not pretend to convert models.
+- Fresh binary re-inspection of the supplied MDL archive is complete; the source archive remains local-only and unchanged.
+- A verified geometry/UV/skeleton/animation conversion path; the structural audit tool deliberately does not pretend to convert models.
 - Import of the verified AK-47 model, rig, and animation clips.
 - Creation/configuration of its Animator Controller and weapon prefab.
 - Unity Editor compilation/import validation and owner-requested Play Mode checks.
