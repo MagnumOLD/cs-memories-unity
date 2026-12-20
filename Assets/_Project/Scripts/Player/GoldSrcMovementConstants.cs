@@ -28,6 +28,7 @@ namespace CounterStrikeMemories.Player
         public const float JumpHeight = 45f;
         public const float JumpVelocity = 268.3282f;
         public const float GroundAcceleration = 10f;
+        public const float AirAcceleration = 10f;
         public const float GroundFriction = 4f;
         public const float StopSpeed = 100f;
         public const float AirWishSpeedCap = 30f;
