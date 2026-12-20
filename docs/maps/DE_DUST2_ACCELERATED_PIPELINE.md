@@ -78,3 +78,9 @@ The production-scene builder refuses to overwrite an existing scene. Both genera
 Breakable brush bounds are serialized with their source entity metadata and automatically restored into the collision world's broadphase when the map scene initializes. This avoids losing the broadphase optimization when the preview root is promoted or the production scene is reopened.
 
 These are Editor assembly instructions, not a claim that the Unity scene has already been generated. Unity Editor execution and visual/runtime verification remain pending.
+
+## Source lightmap atlas export
+
+`tools/build_goldsrc_lightmap_atlas.py` combines the pinned BSP's RGB light-sample lump with the face-level lighting audit. It packs one chart per lit face into a deterministic RGB24 atlas, adds a one-luxel dilated border, and writes per-face corner UV2 coordinates in a JSON sidecar. The tool rejects mismatched BSP/audit hashes, unsupported multi-style faces, invalid sample ranges, and face-corner coordinates outside their source chart.
+
+The atlas is a source-data preparation step only. It does not modify the OBJ mesh, assign Unity `Mesh.uv2`, create a Unity `LightmapSettings` entry, or claim visual parity. A Unity-side mesh importer must preserve each BSP face corner while building its mesh and apply the sidecar UV2; the atlas can then be loaded as a non-sRGB lightmap texture. The raw RGB and JSON outputs remain local-only alongside the proprietary BSP and must not be committed or redistributed.

@@ -33,6 +33,8 @@ jobs:
         run: python tools/test_bsp_parser.py
       - name: Test de_dust2 face lighting and material audit
         run: python tools/test_dust2_lighting_pipeline.py
+      - name: Test GoldSrc face-lightmap atlas exporter
+        run: python tools/test_goldsrc_lightmap_atlas.py
       - name: Test de_dust2 production scene builder integration
         run: python tools/test_dust2_production_scene_builder.py
       - name: Test local GoldSrc BSP and WAD3 texture extraction
