@@ -31,6 +31,14 @@ namespace CounterStrikeMemories.Editor
         {
             public int model_index;
             public float[] goldsrc_origin;
+            public GoldSrcBoundsRecord goldsrc_bounds;
+        }
+
+        [Serializable]
+        private sealed class GoldSrcBoundsRecord
+        {
+            public float[] mins;
+            public float[] maxs;
         }
 
         [Serializable]
@@ -156,6 +164,14 @@ namespace CounterStrikeMemories.Editor
 
                 if (record.classname == "func_breakable")
                 {
+                    ModelRecord sourceModel = FindModelRecord(manifest.models, record.model_index);
+                    if (sourceModel == null || !TryBuildUnityBounds(sourceModel.goldsrc_bounds, out Bounds localBounds) ||
+                        !collisionWorld.RegisterEntityBounds(record.entity_index, localBounds))
+                    {
+                        Debug.LogError("Could not register source BSP bounds for func_breakable entity " + record.entity_index + ".");
+                        return;
+                    }
+
                     MeshFilter[] breakableMeshes = modelInstance.GetComponentsInChildren<MeshFilter>(true);
                     int entityColliderCount = AttachStaticRaycastColliders(breakableMeshes);
                     if (entityColliderCount == 0)
@@ -412,6 +428,30 @@ namespace CounterStrikeMemories.Editor
                 }
             }
 
+            return true;
+        }
+
+        private static ModelRecord FindModelRecord(ModelRecord[] models, int modelIndex)
+        {
+            foreach (ModelRecord model in models)
+                if (model != null && model.model_index == modelIndex)
+                    return model;
+            return null;
+        }
+
+        private static bool TryBuildUnityBounds(GoldSrcBoundsRecord source, out Bounds bounds)
+        {
+            bounds = default;
+            if (source == null || source.mins == null || source.maxs == null ||
+                source.mins.Length != 3 || source.maxs.Length != 3)
+                return false;
+
+            Vector3 min = new Vector3(source.mins[0], source.mins[2], source.mins[1]) * 0.0254f;
+            Vector3 max = new Vector3(source.maxs[0], source.maxs[2], source.maxs[1]) * 0.0254f;
+            if (max.x < min.x || max.y < min.y || max.z < min.z)
+                return false;
+
+            bounds = new Bounds((min + max) * 0.5f, max - min);
             return true;
         }
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
@@ -30,6 +31,7 @@ namespace CounterStrikeMemories.Maps
         private ClipNodeRecord[] clipNodes;
         private CollisionModelRecord[] collisionModels;
         private bool[] collisionModelEnabled;
+        private readonly Dictionary<int, Bounds> entityLocalBounds = new Dictionary<int, Bounds>();
 
         public bool IsInitialized { get; private set; }
         public string InitializationError { get; private set; }
@@ -75,6 +77,7 @@ namespace CounterStrikeMemories.Maps
             collisionData = data;
             IsInitialized = false;
             InitializationError = null;
+            entityLocalBounds.Clear();
             return Initialize();
         }
 
@@ -223,6 +226,11 @@ namespace CounterStrikeMemories.Maps
                     continue;
 
                 CollisionModelRecord model = collisionModels[i];
+                if (model.entityIndex >= 0 &&
+                    entityLocalBounds.TryGetValue(model.entityIndex, out Bounds localBounds) &&
+                    !SegmentIntersectsExpandedBounds(startLocal, endLocal, localBounds, crouched))
+                    continue;
+
                 int root = crouched ? model.crouchedRoot : model.standingRoot;
                 TraceResult hit = TraceSingleModel(model.modelIndex, root, startGoldSrc, endGoldSrc);
 
@@ -262,7 +270,13 @@ namespace CounterStrikeMemories.Maps
                 if (!collisionModelEnabled[i])
                     continue;
 
-                int root = crouched ? collisionModels[i].crouchedRoot : collisionModels[i].standingRoot;
+                CollisionModelRecord model = collisionModels[i];
+                if (model.entityIndex >= 0 &&
+                    entityLocalBounds.TryGetValue(model.entityIndex, out Bounds localBounds) &&
+                    !ExpandedBoundsContains(localBounds, local, crouched))
+                    continue;
+
+                int root = crouched ? model.crouchedRoot : model.standingRoot;
                 if (PointContents(root, point) == SolidContents)
                 {
                     isSolid = true;
@@ -271,6 +285,55 @@ namespace CounterStrikeMemories.Maps
             }
 
             return true;
+        }
+
+        public bool RegisterEntityBounds(int entityIndex, Bounds localBounds)
+        {
+            if (!Initialize() || entityIndex < 0 ||
+                !IsFinite(localBounds.center.x) || !IsFinite(localBounds.center.y) || !IsFinite(localBounds.center.z) ||
+                !IsFinite(localBounds.size.x) || !IsFinite(localBounds.size.y) || !IsFinite(localBounds.size.z) ||
+                localBounds.size.x < 0f || localBounds.size.y < 0f || localBounds.size.z < 0f)
+                return false;
+
+            for (int i = 0; i < collisionModels.Length; i++)
+            {
+                if (collisionModels[i].entityIndex != entityIndex || (collisionModels[i].flags & 1) != 0)
+                    continue;
+
+                entityLocalBounds[entityIndex] = localBounds;
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool SegmentIntersectsExpandedBounds(Vector3 start, Vector3 end, Bounds bounds, bool crouched)
+        {
+            Bounds expanded = ExpandForPlayerHull(bounds, crouched);
+            Vector3 delta = end - start;
+            float distance = delta.magnitude;
+            if (distance < 0.000001f)
+                return expanded.Contains(start);
+
+            return expanded.IntersectRay(new Ray(start, delta / distance), out float hitDistance) &&
+                   hitDistance <= distance;
+        }
+
+        private static bool ExpandedBoundsContains(Bounds bounds, Vector3 point, bool crouched)
+        {
+            return ExpandForPlayerHull(bounds, crouched).Contains(point);
+        }
+
+        private static Bounds ExpandForPlayerHull(Bounds bounds, bool crouched)
+        {
+            float halfWidth = GoldSrcUnitsToMeters * 16f;
+            float halfHeight = GoldSrcUnitsToMeters * (crouched ? 18f : 36f);
+            float margin = GoldSrcUnitsToMeters;
+            bounds.Expand(new Vector3(
+                (halfWidth + margin) * 2f,
+                (halfHeight + margin) * 2f,
+                (halfWidth + margin) * 2f));
+            return bounds;
         }
 
         public bool SetEntityCollisionEnabled(int entityIndex, bool enabled)
