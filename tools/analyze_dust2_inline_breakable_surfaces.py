@@ -33,10 +33,10 @@ def analyze(path:Path):
         off=struct.unpack_from("<i",td,4+4*i)[0]
         if off<0: textures.append(None)
         elif off+16>len(td): raise ValueError(f"Invalid texture offset {i}")
-        else: textures.append(td[off:off+16].split(b"\\0",1)[0].decode("latin1"))
+        else: textures.append(td[off:off+16].split(b"\0",1)[0].decode("latin1"))
     entities=[]
-    for block in re.findall(r"\\{(.*?)\\}",lump(raw,0).decode("latin1"),re.S):
-        entities.append(dict(re.findall(r'"([^"]*)"\\s*"([^"]*)"',block)))
+    for block in re.findall(r"\{(.*?)\}",lump(raw,0).decode("latin1"),re.S):
+        entities.append(dict(re.findall(r'"([^"]*)"\s*"([^"]*)"',block)))
     brush=[(i,e) for i,e in enumerate(entities) if e.get("model","").startswith("*")]
     breakables=[(i,e) for i,e in brush if e.get("classname")=="func_breakable"]
     if len(breakables)!=10: raise ValueError(f"Expected 10 func_breakable entities, found {len(breakables)}")
@@ -102,6 +102,6 @@ def main():
     parser.add_argument("bsp",type=Path); parser.add_argument("-o","--output",type=Path,required=True)
     args=parser.parse_args(); result=analyze(args.bsp)
     args.output.parent.mkdir(parents=True,exist_ok=True)
-    args.output.write_text(json.dumps(result,indent=2)+"\\n",encoding="utf-8")
+    args.output.write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({"summary":result["summary"],"transform_audit":result["transform_audit"]},indent=2))
 if __name__=="__main__": main()
