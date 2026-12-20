@@ -1,28 +1,28 @@
 # de_dust2 — World-model stair and ramp surface inventory
 
-## Regenerated result — standing collision hull (schema 3)
+## Regenerated result — plane-aware standing collision hull (schema 4)
 
 The approved GoldSrc BSP v30 was re-read directly and its SHA-256 verified:
 
 `15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286`
 
-The world-model analyzer now uses the actual standing-player collision hull (hull 1) for its nine-position surface-support filter. Its output schema is version 3; the previous schema 2 used render-BSP point-hull probes and is superseded. Each candidate player-center position follows the source face plane height before the collision query. This replaces the earlier render-BSP point-hull probes, which were not the correct collision representation for a standing player.
+The world-model analyzer uses the actual standing-player collision hull (hull 1). For each source-face normal, it derives the standing hull center's vertical support height from the GoldSrc hull-1 extents (X/Y ±16 GU, Z ±36 GU), then probes the collision clip hull. All nine candidate positions follow the source face plane and use this normal-dependent support height. Output schema 4 supersedes schema 3 and earlier point-hull probes.
 
 | World-model inventory | Count |
 |---|---:|
 | Upward-facing render polygons | 1,680 |
 | Centers supported by standing hull within 18 GU | 619 |
-| Surfaces passing all nine standing-hull center probes | 475 |
+| Surfaces passing all nine standing-hull center probes | 480 |
 | Horizontal tread candidates | 799 |
 | Tread centers supported by standing hull | 506 |
-| Treads passing all nine standing-hull center probes | 394 |
+| Treads passing all nine standing-hull center probes | 395 |
 | Flat-surface patches from center-supported treads | 49 |
 | Faces in those flat-surface patches | 277 |
 | Inclined ramp-face candidates | 158 |
 | Ramp centers supported by standing hull | 108 |
-| Ramps passing all nine standing-hull center probes | 78 |
-| Ramp clusters requiring all nine probes | 10 |
-| Faces in those ramp clusters | 26 |
+| Ramps passing all nine standing-hull center probes | 81 |
+| Ramp clusters requiring all nine probes | 9 |
+| Faces in those ramp clusters | 24 |
 | Geometric stair candidate groups | 6 |
 | Center-supported faces in those stair groups | 24 |
 
@@ -43,18 +43,18 @@ Candidate groups, in GoldSrc coordinates:
 
 A separate analyzer checks the ten inline `func_breakable` models using their actual GoldSrc standing collision hull (hull 1). The source contains 42 inline brush entities; all 42 model origin vectors are zero and all 42 entities omit `origin`, `angles`, and `angle`, so identity placement is verified for this BSP.
 
-The scan found **19 upward-facing face candidates** across the ten breakable models. Ten face centers pass the standing-hull support check. **Nine faces pass all nine standing-player hull-center probes** at 15 GU offsets. Each of those nine faces has a 1 GU support gap at all nine positions. One additional face passes six of nine positions and is not classified as fully supported; lower faces and surfaces obstructed by stacked geometry fail the support test.
+The scan found **19 upward-facing face candidates** across the ten breakable models. Ten face centers pass the standing-hull support check, and **all ten pass all nine standing-player hull-center probes** at 15 GU offsets using the normal-dependent hull support height. Each supported position has a 1 GU support gap. Lower faces and surfaces obstructed by stacked geometry fail the support test.
 
-The inline analyzer writes schema-version-3 detailed face coordinates and per-probe support gaps to a local-only JSON file. Its code and tests are committed; the generated source-derived geometry remains local-only.
+The inline analyzer writes schema-version-4 detailed face coordinates and per-probe support gaps to a local-only JSON file. Its code and tests are committed; the generated source-derived geometry remains local-only.
 
 ## Reproduction
 
 Keep the original BSP and detailed output local-only:
 
 ```bash
-python tools/analyze_dust2_walkable_surfaces.py /path/to/de_dust2.bsp -o /path/to/local/de_dust2_WalkableSurfaceReference.schema3.json
+python tools/analyze_dust2_walkable_surfaces.py /path/to/de_dust2.bsp -o /path/to/local/de_dust2_WalkableSurfaceReference.schema4.json
 python tools/test_dust2_walkable_surfaces.py
-python tools/analyze_dust2_inline_breakable_surfaces.py /path/to/de_dust2.bsp -o /path/to/local/de_dust2_InlineBreakableSurfaceReference.schema3.json
+python tools/analyze_dust2_inline_breakable_surfaces.py /path/to/de_dust2.bsp -o /path/to/local/de_dust2_InlineBreakableSurfaceReference.schema4.json
 python tools/test_dust2_inline_breakable_surfaces.py
 ```
 
