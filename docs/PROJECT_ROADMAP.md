@@ -170,3 +170,9 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 Each stage must produce a working, verifiable result. A successful compile alone is not proof that gameplay works. Reports must distinguish implemented, tested, partially tested, and unverified work.
 
 The discussed two-day target for the initial prototype is a short-term milestone, not a promise that the full game can be completed in two days. Multiplayer is explicitly excluded from that initial offline prototype target.
+
+
+## de_dust2 production acceleration
+- A pinned, reproducible local reference pipeline now regenerates BSP analysis, all model OBJ/MTL references, face-level material/lightmap audit, and output integrity manifest in one command. See `docs/maps/DE_DUST2_ACCELERATED_PIPELINE.md`.
+- Geometry/entity extraction, lighting/material analysis, and gameplay/collision reference analysis remain separate work packages with a shared approved BSP hash; this allows independent work without conflicting outputs.
+- The pipeline is reference preparation only. It does not claim a finished Unity production scene, Unity lightmap import, visual fidelity, or runtime validation.

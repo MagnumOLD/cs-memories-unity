@@ -157,6 +157,20 @@ require("DEVELOPMENT_RULES.md", "development rules")
 require("docs/APPROVED_PROJECT_DECISIONS.md", "approved project decisions")
 require("docs/PROJECT_ROADMAP.md", "project roadmap")
 
+lighting_tool = require("tools/analyze_goldsrc_bsp_lighting.py", "GoldSrc BSP lighting analyzer")
+pipeline_tool = require("tools/build_dust2_reference_pipeline.py", "Dust2 reference pipeline")
+lighting_tests = require("tools/test_dust2_lighting_pipeline.py", "Dust2 lighting analyzer tests")
+pipeline_doc = require("docs/maps/DE_DUST2_ACCELERATED_PIPELINE.md", "Dust2 accelerated pipeline documentation")
+for token in ("lightmap_luxel_size_gu", "light_data_range_valid", "EXPECTED_SHA256", "world_lighting_entities"):
+    if lighting_tool and token not in lighting_tool:
+        errors.append(f"Dust2 lighting analyzer is missing: {token}")
+for token in ("EXPECTED", "analyze_goldsrc_bsp_lighting.py", "pipeline_manifest.json", "Refusing unapproved BSP"):
+    if pipeline_tool and token not in pipeline_tool:
+        errors.append(f"Dust2 reference pipeline is missing: {token}")
+for token in ("test_face_extents_styles_and_rgb_sample_range", "test_rejects_bad_expected_hash"):
+    if lighting_tests and token not in lighting_tests:
+        errors.append(f"Dust2 lighting tests are missing: {token}")
+
 if errors:
     print("Repository validation failed:")
     for error in errors:
