@@ -36,12 +36,14 @@ for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight 
         errors.append(f"GoldSrc reference constants are missing: {token}")
 
 controller = require("Assets/_Project/Scripts/Player/CSMPlayerController.cs", "player controller")
-for token in ("SetWeaponMaximumSpeed", "ApplyWeaponRecoil", "recoilYawOffset", "CharacterController", "HandleLook", "SimulateMovement", "SimulateMovementStep", "MaxMovementStepSeconds", "Mathf.CeilToInt", "UpdateCrouch", "duckTransitionActive", "Mathf.SmoothStep", "FinishCrouch", "SetStandingHull", "HasStandingClearance(bool preserveCenter)", "FinishCrouch(true)", "SetStandingHull(!grounded)", "MinimumWalkableGroundNormal", "Mathf.Acos",
+for token in ("using CounterStrikeMemories.Maps;", "TryBindGoldSrcCollisionWorld", "MoveWithGoldSrcCollision", "SlideMove", "CategorizeGoldSrcGround", "TryTracePlayerCenter", "IsPlayerCenterSolid", "MaximumSlideBumps", "MaximumClipPlanes", "SetWeaponMaximumSpeed", "ApplyWeaponRecoil", "recoilYawOffset", "CharacterController", "HandleLook", "SimulateMovement", "SimulateMovementStep", "MaxMovementStepSeconds", "Mathf.CeilToInt", "UpdateCrouch", "duckTransitionActive", "Mathf.SmoothStep", "FinishCrouch", "SetStandingHull", "HasStandingClearance(bool preserveCenter)", "FinishCrouch(true)", "SetStandingHull(!grounded)", "MinimumWalkableGroundNormal", "Mathf.Acos",
               "ApplyGroundFriction", "AccelerateGround", "AccelerateAir", "airAcceleration",
               "jumpWasHeld", "staminaTimerMilliseconds", "mouseSensitivity * mouseYaw", "mouseSensitivity * mousePitch", "ApplyBunnyHopSpeedPenalty", "GetStaminaVelocityScale", "SimulateLadderMovement", "OnTriggerEnter", "OnTriggerStay", "OnTriggerExit", "UpdateActiveLadder", "jumpHeld, grounded", "if (onFloor && intoLadder > 0f)", "LadderJumpOffVelocity", "including the first movement command immediately after a jump", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
     if controller and token not in controller:
         errors.append(f"Player controller is missing expected implementation marker: {token}")
 if controller:
+    if "character.enabled = false;" not in controller:
+        errors.append("GoldSrc BSP collision binding must disable the fallback CharacterController to avoid double collision resolution")
     if "float deltaTime = Time.deltaTime;" not in controller:
         errors.append("Controller must simulate the full Unity frame delta instead of silently dropping time at low frame rates")
     if "Mathf.Min(Time.deltaTime, 0.1f)" in controller:

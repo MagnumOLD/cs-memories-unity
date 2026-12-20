@@ -708,8 +708,6 @@ namespace CounterStrikeMemories.Player
                     break;
                 }
 
-                if (!clipped && planeCount > 1)
-                    velocity = Vector3.zero;
             }
         }
 

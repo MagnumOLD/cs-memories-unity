@@ -4,7 +4,7 @@
 
 The initial arbitrary movement values have been replaced with a source-informed CS 1.6 movement model. The implementation uses the standard knife/pistol speed baseline and includes CS-specific jump stamina and the bunny-hop speed limiter.
 
-**Implemented in source; not yet verified in Unity Editor or against a running CS 1.6 reference.** Unity's CharacterController is being used as a practical first collision layer. Its stair, slope, collision and skin-width behavior is not identical to GoldSrc's custom player hull tracing and step-slide code, so matching the reference still requires in-engine testing and tuning.
+**Source implementation includes two collision paths; neither has yet been verified in Unity Editor or against a running CS 1.6 reference.** The movement prototype retains Unity CharacterController as a fallback. When a source-hash-verified `CSMGoldSrcBspCollisionWorld` is present (the local Dust2 scene path), the controller disables that fallback and resolves movement through GoldSrc standing/crouched clipnode hulls. The Unity Editor and Play Mode have not been run, so compilation and runtime behavior remain unverified.
 
 ## World scale
 
@@ -65,10 +65,13 @@ The 250 GU/s value is the normal CS 1.6 movement cap for a knife or pistol, not 
 - 72 GU standing hull, 36 GU crouched hull, 16 GU half-width, 53 GU standing eye height, 30 GU crouched eye height, and 18 GU step height.
 - Movement is integrated across the full Unity frame delta in substeps no larger than 10 ms (100 Hz ceiling), avoiding the previous 100 ms frame-time truncation and reducing acceleration/gravity variation between render frame rates. Each substep reduces stamina by its own elapsed milliseconds.
 - Gravity uses a split half-frame integration around movement, matching GoldSrc’s gravity correction order more closely than applying the full frame acceleration before displacement.
-- Unity resolves the capsule sweep, wall sliding, slopes and step traversal. The controller carries the resolved horizontal displacement into the next movement frame, avoiding a manual wall clip that could cancel valid step-up movement.
+- **GoldSrc BSP collision path:** when a verified collision world is present, player-center sweeps use original BSP clipnode hull 1 (standing) or hull 3 (crouched). Movement uses up to four slide bumps and five clipping planes, tries the original 18 GU step-up/slide/down route when grounded movement is blocked, and categorizes ground with the GoldSrc 2 GU downward hull trace and 0.7 walkable-plane threshold. The player CharacterController is disabled on this path to prevent duplicate Unity collision resolution. This is a source-informed C# implementation based on ReGameDLL's `PM_FlyMove`, `PM_WalkMove`, and `PM_CategorizePosition`; it is not yet a runtime-verified bit-for-bit port.
+- The CharacterController path remains available as a fallback for scenes without the local GoldSrc collision component.
 - The standing eye height uses the CS-specific `PM_VEC_VIEW = 17` offset with the 36 GU standing hull half-height, giving 53 GU from the feet. This deliberately differs from the generic Half-Life SDK `VEC_VIEW = 28` value; Counter-Strike-specific movement code is the reference.
 - The CharacterController slope limit is derived from GoldSrc’s ground-plane normal threshold (`normal.z >= 0.7`), approximately 45.573°, rather than using an arbitrary 45° limit. The prototype includes a 46° steep-slope rejection test.
-- A small downward velocity is applied only as a Unity CharacterController grounding aid; it is not a GoldSrc movement constant.
+- A small downward velocity is applied only by the CharacterController fallback as a Unity grounding aid; the GoldSrc clipnode path instead uses the original 2 GU ground categorization trace.
+- When the GoldSrc collision world is active, ladder volumes are detected by overlap queries because the fallback CharacterController is disabled. BSP `CONTENTS_LADDER` extraction and automatic Dust2 ladder-volume generation are still outstanding.
+- Edge friction still uses the scene's Unity world MeshCollider raycast; the core player movement collision itself uses GoldSrc clipnodes. A dedicated point-hull trace for the edge-friction probe is not yet exported.
 
 ## Ladder behavior
 
@@ -112,7 +115,8 @@ Manual command: Counter-Strike Memories > Build Movement Prototype Scene.
 - Open with Unity Editor 6000.6.12f1 and confirm the project imports and all scripts compile.
 - Confirm the generated scene and materials are created without errors.
 - Test acceleration, stopping distance, air strafing, edge friction, pre-impulse full-vector bunny-hop limiter, grounded fuser2 horizontal penalty and vertical jump-impulse scaling, jump apex, smoothstep crouch transition, immediate uncrouch and overhead clearance.
-- Test step height, stairs, 30/45/46-degree slopes, wall sliding and frame-rate variation.
+- Test step height, stairs, 30/45/46-degree slopes, wall sliding and frame-rate variation on the CharacterController fallback.
+- Test GoldSrc clipnode wall sliding, multi-plane corners, standing/crouched clearance, 18 GU step traversal, 2 GU grounding, slopes and breakable collision toggling in the imported Dust2 scene.
 - Confirm camera FOV, CS-specific standing/crouched eye heights, and mouse sensitivity against the reference client at the target display aspect ratio. The code now exposes the GoldSrc sensitivity, yaw, and pitch multipliers explicitly, but the effective hardware-to-game response is not yet calibrated in Play Mode.
 - Compare movement and mouse response against a clean CS 1.6 reference with known weapon, server and client settings.
 - Build and run Windows x64.
@@ -124,6 +128,7 @@ No Unity Editor compilation, Play Mode test, Windows player build, or direct CS 
 - CS 1.6-specific movement and stamina analysis using ReGameDLL: https://kz-rush.com/ru/page/bhop-physics
 - CS 1.6 fuser2 stamina behavior: https://www.jwchong.com/blog/posts/counter-strike-stamina/
 - CS-specific GoldSrc hull and view offsets (`PM_VEC_VIEW`, `PM_VEC_DUCK_VIEW`, and hull mins): https://github.com/rehlds/ReGameDLL_CS/blob/master/regamedll/pm_shared/pm_shared.h
+- ReGameDLL CS 1.6 movement implementation, including PM_FlyMove, PM_WalkMove, PM_CategorizePosition, PM_Duck and PM_UnDuck: https://github.com/rehlds/ReGameDLL_CS/blob/master/regamedll/pm_shared/pm_shared.cpp
 - GoldSrc movement implementation, PM_AirAccelerate, PM_Friction, PM_WalkMove and PM_Jump: https://github.com/headcrab-junkyard/OGS/blob/master/goldsrc/pm_shared/pm_shared.c
 - GoldSrc engine defaults, unit scale and distinctions between DLL constants and engine-provided movement cvars: https://bearlikelion.github.io/SUCC/explanation/engine-accuracy/
 - CS 1.6 weapon movement speeds: https://cs-love.net/articles/4659-kak-bystro-begat-v-cs-16.html

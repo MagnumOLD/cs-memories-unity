@@ -109,7 +109,9 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 - [x] Add a local import-package validator for source-hash agreement, model/face/vertex totals, identity transforms, TGA dimensions/alpha, MTL texture paths, collision binary/header/model roots, and generated-file SHA-256 manifest; synthetic regression tests run in CI.
 - [x] Export source-hash-bound GoldSrc clipnode data for standing hull 1 and crouched hull 3, including worldspawn and all 10 solid func_breakable models; add a Unity runtime trace-query component and static reference tracer.
 - [x] Validate all 40 Dust2 player spawns against standing and crouched clipnode hulls: all 40 are clear and have floor hits in both modes (crouch center lowered by 18 GU). Unity Editor execution and Play Mode movement validation remain pending.
-- [ ] Integrate CSMGoldSrcBspCollisionWorld into CSMPlayerController movement and verify slide/step/grounding behavior against GoldSrc; do not run Play Mode until the user explicitly asks.
+- [x] Integrate CSMGoldSrcBspCollisionWorld into CSMPlayerController source movement: standing/crouched hull traces, multi-plane sliding, 18 GU step-up/slide/down, and 2 GU ground categorization; source-structure checks run in CI. Unity compilation and runtime behavior remain unverified.
+- [ ] Validate slide/step/grounding against the imported Dust2 scene and compare behavior with GoldSrc when the owner requests gameplay testing.
+- [ ] Export/resolve BSP ladder contents into runtime ladder volumes and connect breakable state changes to SetEntityCollisionEnabled.
 - [ ] Adapt imported Dust2 content to Unity materials, lighting, collision, navigation, sky, and runtime gameplay systems; retain the existing BSP analyzers and source-measured references as fidelity checks.
 
 - [x] Convert measured spawn entity origins into Unity CharacterController feet-root positions using the source-derived +1 GU spawn lift and 36 GU hull half-height; preserve raw BSP origins in the reference data.

@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Static integration checks for the source-driven Dust2 player collision path."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+controller = (ROOT / "Assets/_Project/Scripts/Player/CSMPlayerController.cs").read_text(encoding="utf-8")
+collision = (ROOT / "Assets/_Project/Scripts/Maps/CSMGoldSrcBspCollisionWorld.cs").read_text(encoding="utf-8")
+baseline = (ROOT / "docs/PLAYER_CONTROLLER_BASELINE.md").read_text(encoding="utf-8")
+
+required_controller = (
+    "using CounterStrikeMemories.Maps;",
+    "TryBindGoldSrcCollisionWorld();",
+    "character.enabled = false;",
+    "MoveWithGoldSrcCollision(ref velocity, deltaTime, grounded);",
+    "SlideMove(ref downPosition, ref downVelocity, deltaTime);",
+    "SlideMove(ref upPosition, ref upVelocity, deltaTime);",
+    "CategorizeGoldSrcGround();",
+    "IsPlayerCenterSolid(candidateCenter, false, out bool isSolid)",
+    "trace.PlaneNormal.y < GoldSrcMovementConstants.MinimumWalkableGroundNormal",
+    "GoldSrcMovementConstants.ToMeters(2f)",
+    "GoldSrcMovementConstants.ToMeters(stepHeight)",
+)
+for marker in required_controller:
+    assert marker in controller, f"Missing controller collision integration: {marker}"
+
+required_collision = (
+    "TryTracePlayerCenter(",
+    "IsPlayerCenterSolid(",
+    "SetEntityCollisionEnabled(",
+    "ExpectedSourceSha256",
+    "CSMDHUL1",
+)
+for marker in required_collision:
+    assert marker in collision, f"Missing GoldSrc collision query capability: {marker}"
+
+assert "PM_FlyMove" in baseline
+assert "PM_WalkMove" in baseline
+assert "Unity Editor compilation" in baseline
+assert "Play Mode" in baseline
+
+print("Dust2 GoldSrc clipnode-to-player-controller integration checks passed.")
+print("This is source-structure validation only; Unity compilation and runtime movement remain untested.")
