@@ -88,6 +88,7 @@ GoldSrc coordinates are Z-up. The established conversion for reference inspectio
 - Both buy-zone entities and their inline brush-model bounds were extracted.
 - The 42 inline brush models are identified by their entity references. Their entity transforms are preserved in the local manifest; the OBJ exporter does not apply brush-entity pivots or rotations.
 - Collision data contains 9,582 planes and 8,321 clipnodes. The clipnode lump SHA-256 matches the recovered baseline.
+- Source model bounds for all 10 trigger-only `func_breakable` brushes are preserved in their entity metadata and restored to the clipnode collision broadphase when the Unity scene initializes; this survives scene save/reopen and promotion from the local preview.
 - Collision-hull graph validation passed for hulls 1, 2, and 3: 2,671 / 2,492 / 3,158 reachable nodes, with maximum depths 30 / 31 / 37.
 - A static point-in-hull check found all 40 spawn origins outside solid contents for hulls 1, 2, and 3. This is a placement diagnostic, not a substitute for in-game spawn or movement tests.
 

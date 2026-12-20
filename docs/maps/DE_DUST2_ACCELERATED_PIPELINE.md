@@ -62,3 +62,19 @@ The first three analyses can be regenerated independently; the wrapper executes 
 All outputs derived from the proprietary original BSP/WADs are local-only. Do not commit generated geometry, original texture pixels, BSP/WAD files, or local Unity preview scenes. Only source code, tests, and methodology documentation belong in the public repository.
 
 Automated Python tests and CI static checks are permitted. Unity Editor compilation, preview-scene generation, visual inspection, Play Mode, and live comparison against CS 1.6 remain separate checks; the owner-controlled gameplay tests are not run by this pipeline.
+
+
+## Local Unity scene assembly
+
+After the local reference package has been extracted into its matching Unity asset paths and imported:
+
+1. Run **Counter-Strike Memories → Build de_dust2 Local Reference Preview**.
+2. Run **Counter-Strike Memories → Validate de_dust2 Local Reference Preview** and resolve any missing model, collider, entity metadata, or texture assignment before continuing.
+3. Run **Counter-Strike Memories → Build de_dust2 Production Scene**. It creates a local `CSMMatchRules.asset` when needed, promotes the validated map root into `Assets/_Project/Scenes/de_dust2.unity`, and invokes the existing source-measured gameplay-layout builder.
+4. Run **Counter-Strike Memories → Validate de_dust2 Production Scene**.
+
+The production-scene builder refuses to overwrite an existing scene. Both generated scenes and all original-derived imports are local-only; `de_dust2.unity` is excluded from Git because its mesh and texture references point to local proprietary-derived assets. The builder checks world mesh/collider pairing, textured material slots, all 42 inline entities, 10 trigger-only breakables, both bomb-target links, 40 spawns, both bombsites, both buy zones, C4 objective, and match-manager references.
+
+Breakable brush bounds are serialized with their source entity metadata and automatically restored into the collision world's broadphase when the map scene initializes. This avoids losing the broadphase optimization when the preview root is promoted or the production scene is reopened.
+
+These are Editor assembly instructions, not a claim that the Unity scene has already been generated. Unity Editor execution and visual/runtime verification remain pending.
