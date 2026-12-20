@@ -28,6 +28,17 @@ These are results from the earlier archive inspection, not a fresh binary re-val
 
 ## 2. Import workflow
 
+A local-only structural inventory tool is available at `tools/inspect_goldsrc_mdl.py`. It validates MDL v10 headers and offsets, lists internal model names, bones, sequences, textures, bodyparts, model/mesh/vertex/normal/triangle counts, checks triangle-command indices and skin-family references, and records SHA-256 hashes. It can inspect a ZIP archive in place without extracting or modifying its contents; WAV metadata includes channel count, sample width, sample rate, frame count, and duration.
+
+Example commands (run from the repository root):
+
+```bash
+python tools/inspect_goldsrc_mdl.py path/to/friends_weapon_pack.zip --output local_weapon_inventory.json
+python tools/inspect_goldsrc_mdl.py path/to/extracted/models/ --output local_weapon_inventory.json
+```
+
+The JSON output is a local audit artifact and must not be committed if it contains proprietary source-derived details. This tool is an inspector, not a model converter: it does not create Unity meshes, rigs, or animation clips.
+
 For each model:
 
 1. Inventory the GoldSrc MDL header and internal name; verify the external filename matches the internal identity.
@@ -106,12 +117,14 @@ Implemented in the public Unity project:
 - Optional per-weapon view-model prefab and camera-relative local transform settings on `CSMWeaponDefinition`.
 - Optional fire, reload, and draw audio clips per weapon definition.
 - Presentation notifications from `CSMWeaponController`, while it remains authoritative for firing, reload timing, ammunition, switching, pickup/drop, spread, and recoil.
-- `CSMWeaponViewModel` to instantiate only the active weapon prefab, locate its Animator, play optional audio, and trigger Draw/Fire/Reload states.
+- `CSMWeaponViewModel` to instantiate only the active weapon prefab, locate its Animator, play optional audio, and trigger Draw/Fire/Reload plus reload completion/cancellation transitions.
+- `tools/inspect_goldsrc_mdl.py` to perform local-only MDL v10 structural inventory and ZIP/WAV metadata checks, with synthetic regression tests in CI.
 - Setup and ownership documentation in `docs/COMBAT_FOUNDATION.md`.
 
 Still pending:
 
-- Re-inspection and conversion of the supplied MDL archive.
+- Fresh re-inspection of the supplied MDL archive (the structural inspector is ready, but the original archive bytes are not currently available in the active working environment).
+- A verified geometry/UV/skeleton/animation conversion path; the new inspector deliberately does not pretend to convert models.
 - Import of the verified AK-47 model, rig, and animation clips.
 - Creation/configuration of its Animator Controller and weapon prefab.
 - Unity Editor compilation/import validation and owner-requested Play Mode checks.
