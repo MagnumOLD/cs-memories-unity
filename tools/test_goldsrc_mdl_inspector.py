@@ -95,7 +95,7 @@ class StudioModelInspectorTests(unittest.TestCase):
             wav.writeframes(bytes(22050 * 2))
         zip_buffer = io.BytesIO()
         with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-            archive.writestr("models/v_test.mdl", make_mdl())
+            archive.writestr("models/v_ak47.mdl", make_mdl())
             archive.writestr("sound/reload.wav", wav_bytes.getvalue())
         with __import__("tempfile").TemporaryDirectory() as td:
             archive_path = Path(td) / "assets.zip"
@@ -103,6 +103,8 @@ class StudioModelInspectorTests(unittest.TestCase):
             result = MODULE.inspect_archive(archive_path)
         self.assertEqual(result["model_count"], 1)
         self.assertEqual(result["audio_file_count"], 1)
+        self.assertFalse(result["assets"][0]["identity_check"]["matches"])
+        self.assertIn("do not assign", result["assets"][0]["identity_check"]["warning"])
         audio = next(item for item in result["files"] if item["kind"] == "audio")
         self.assertEqual(audio["audio"]["channels"], 1)
         self.assertEqual(audio["audio"]["sample_rate_hz"], 22050)
