@@ -18,14 +18,16 @@ Create a modern, technically maintained game that faithfully preserves the recog
 - Keep gameplay boundaries sensible so a later player-hosted Listen Server can be added without rewriting the game. Intended target: up to 10 players (host + 9), without requiring our own dedicated-server infrastructure.
 - Do not promise free relay, automatic NAT traversal, or reliable connectivity until verified.
 
-### Temporary use of original Counter-Strike 1.6 assets
-- Legally obtained original game files may be used locally as temporary development/reference assets to accelerate prototyping and compare fidelity.
-- Owning a legitimate game copy does not automatically grant redistribution rights for its assets.
-- Do not commit copyrighted game assets, extracted content, or unlicensed derivatives to the public GitHub repository.
-- Keep temporary proprietary assets outside the public source repository; document local import requirements without including the files.
-- Replace temporary assets with original project assets or assets whose licenses explicitly permit intended use and distribution.
-- Before any public release, audit every included asset and dependency for ownership, license, attribution, modification, and redistribution permissions.
-- Modifying or converting an original asset does not automatically make it freely redistributable.
+### Original project assets guided by Counter-Strike 1.6
+The approved artistic and asset-production direction is to create our own Counter-Strike: Memories assets, using the original Counter-Strike 1.6 content as a visual and gameplay reference—not simply importing the original assets as the finished project content.
+
+- **Characters:** Study the original player models as references for proportions, silhouette, recognizable design features, clothing layout, and overall visual identity. Build new character meshes and details independently; create our own textures and materials.
+- **Weapons:** Apply the same approach to weapon models: preserve the recognizable shape, proportions, and defining visual details while independently producing the project geometry, textures, and materials.
+- **Maps:** Use classic maps as references for their recognizable layout, routes, spatial relationships, gameplay positions, and atmosphere. Rebuild the environment with independently created geometry, textures, materials, lighting, and presentation rather than treating extracted original map files as distributable project assets.
+- The goal is for players to immediately recognize the visual identity and feel of Counter-Strike 1.6, while the actual project assets are independently created and maintained by Counter-Strike: Memories.
+- Original game files may be inspected or used locally as references only where they have been lawfully obtained and their use is permitted. Keep proprietary source files and extracted assets outside the public GitHub repository.
+- Do not assume that recreating, modifying, converting, or closely matching an original asset automatically makes the result legally independent or freely redistributable. Copyright and other applicable rights can also affect highly similar reproductions, designs, maps, and distinctive content.
+- Before public release, review the provenance and legal status of all references and final assets. Obtain permission where required, or revise/replace anything that cannot lawfully be distributed. Keep records of asset authorship, source references, licenses, and permissions.
 
 ## Work roadmap
 
@@ -36,7 +38,7 @@ Create a modern, technically maintained game that faithfully preserves the recog
 - [ ] Establish project folder conventions and scene structure.
 - [ ] Configure Git, .gitignore, and a clean public repository workflow.
 - [ ] Add GitHub Actions for appropriate automated validation.
-- [ ] Document local-only asset import rules.
+- [ ] Document local-only reference asset handling and original asset production rules.
 
 ### Stage 2 — Player controller and core feel
 - [ ] First-person camera.
@@ -74,14 +76,14 @@ Create a modern, technically maintained game that faithfully preserves the recog
 
 ### Stage 5 — Maps and content
 - [ ] Map loading and scene/content organization.
-- [ ] Map geometry, collision, navigation, lighting, sky, and environment.
+- [ ] Independently created map geometry, collision, navigation, lighting, sky, and environment, guided by classic CS 1.6 references.
+- [ ] Preserve recognizable classic map layouts, routes, gameplay positions, and atmosphere while producing original environment assets.
 - [ ] Spawn points, bomb sites, and hostage areas.
-- [ ] Recreate or import maps only where asset rights permit.
 - [ ] Implement classic weapon roster: pistols, shotguns, SMGs, rifles, sniper rifles, machine gun, and knife.
 - [ ] Implement HE, flashbang, and smoke grenades.
-- [ ] Player models, weapon models, animations, and third-person presentation.
+- [ ] Original project character and weapon models, textures, materials, animations, and third-person presentation, guided by CS 1.6 visual references.
 - [ ] Audio: weapons, footsteps, reloads, impacts, radio, voice lines, music, and environment.
-- [ ] Maintain clear asset provenance and license records.
+- [ ] Maintain clear asset provenance and license/permission records.
 
 ### Stage 6 — Bots and offline modes
 - [ ] Bot navigation and pathfinding.
