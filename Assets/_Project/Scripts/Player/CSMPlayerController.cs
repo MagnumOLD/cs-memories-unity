@@ -46,6 +46,7 @@ namespace CounterStrikeMemories.Player
         private CharacterController character;
         private CSMGoldSrcBspCollisionWorld goldSrcCollisionWorld;
         private readonly Vector3[] collisionPlanes = new Vector3[MaximumClipPlanes];
+        private readonly Collider[] ladderOverlapBuffer = new Collider[32];
         private bool goldSrcGrounded;
         private Vector3 planarVelocity; // GoldSrc units per second.
         private float verticalVelocity; // GoldSrc units per second.
@@ -553,13 +554,13 @@ namespace CounterStrikeMemories.Player
             float radius = PlayerRadiusMeters;
             Vector3 bottom = feet + Vector3.up * radius;
             Vector3 top = feet + Vector3.up * Mathf.Max(radius, character.height - radius);
-            Collider[] overlaps = Physics.OverlapCapsule(
-                bottom, top, radius, collisionMask, QueryTriggerInteraction.Collide);
+            int overlapCount = Physics.OverlapCapsuleNonAlloc(
+                bottom, top, radius, ladderOverlapBuffer, collisionMask, QueryTriggerInteraction.Collide);
 
             activeLadder = null;
-            for (int i = 0; i < overlaps.Length; i++)
+            for (int i = 0; i < overlapCount; i++)
             {
-                CSMLadderVolume ladder = overlaps[i].GetComponentInParent<CSMLadderVolume>();
+                CSMLadderVolume ladder = ladderOverlapBuffer[i].GetComponentInParent<CSMLadderVolume>();
                 if (ladder != null)
                 {
                     activeLadder = ladder;
