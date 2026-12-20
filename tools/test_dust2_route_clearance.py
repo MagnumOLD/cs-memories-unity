@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Unit tests for sampled Dust2 corridor bottleneck windows."""
 import importlib.util
+import json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location("route_clearance",ROOT/"tools/analyze_dust2_route_clearance.py")
