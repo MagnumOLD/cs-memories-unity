@@ -2,6 +2,12 @@
 
 This document is the persistent reference for decisions explicitly approved by the project owner. It is intended to keep work consistent across ChatGPT conversations and contributors.
 
+## Git workflow — main only
+
+- Work directly in the repository's `main` branch. Do not create or use feature/development branches for routine project work.
+- Commit approved changes directly to `main` in coherent, clearly named commits. Do not create pull requests as the normal delivery path.
+- Keep `main` usable by completing and validating each approved stage before moving on. If a change cannot safely be committed directly, stop and explain the blocker rather than silently creating a branch.
+
 ## Source of truth and handoff rule
 
 - The GitHub repository `MagnumOLD/cs-memories-unity` is the primary source of truth for approved project decisions, development rules, and roadmap.
