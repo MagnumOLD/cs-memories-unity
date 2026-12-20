@@ -44,6 +44,23 @@ namespace CounterStrikeMemories.Editor
                 return;
             }
 
+            MeshRenderer[] sourceRenderers = worldAsset.GetComponentsInChildren<MeshRenderer>(true);
+            int texturedMaterialSlots = 0;
+            foreach (MeshRenderer renderer in sourceRenderers)
+            {
+                foreach (Material material in renderer.sharedMaterials)
+                    if (material != null && material.mainTexture != null)
+                        texturedMaterialSlots++;
+            }
+
+            if (texturedMaterialSlots == 0)
+            {
+                Debug.LogError(
+                    "Cannot build de_dust2_REFERENCE_PREVIEW: no imported material has an albedo texture. " +
+                    "Check that the OBJ MTL files and sibling ReferenceLocal/Textures TGA files were extracted together.");
+                return;
+            }
+
             EnsureFolder("Assets/_Project/Scenes");
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
@@ -106,6 +123,8 @@ namespace CounterStrikeMemories.Editor
 
             int meshCount = 0;
             int colliderCount = 0;
+            int materialSlotCount = 0;
+            int texturedMaterialSlotCount = 0;
             if (mapRoot != null)
             {
                 MeshFilter[] meshes = mapRoot.GetComponentsInChildren<MeshFilter>(true);
@@ -123,10 +142,27 @@ namespace CounterStrikeMemories.Editor
                     else
                         colliderCount++;
                 }
+
+                MeshRenderer[] renderers = mapRoot.GetComponentsInChildren<MeshRenderer>(true);
+                foreach (MeshRenderer renderer in renderers)
+                {
+                    foreach (Material material in renderer.sharedMaterials)
+                    {
+                        materialSlotCount++;
+                        if (material == null)
+                            errors.Add("World renderer has a missing material slot: " + renderer.name);
+                        else if (material.mainTexture != null)
+                            texturedMaterialSlotCount++;
+                        else
+                            errors.Add("World material has no imported albedo texture: " + material.name);
+                    }
+                }
             }
 
             if (meshCount == 0)
                 errors.Add("No imported BSP world meshes were found.");
+            if (materialSlotCount == 0 || texturedMaterialSlotCount == 0)
+                errors.Add("No textured world materials were imported from the OBJ/MTL/TGA package.");
 
             if (openedHere)
                 EditorSceneManager.CloseScene(scene, true);
@@ -134,6 +170,7 @@ namespace CounterStrikeMemories.Editor
             if (errors.Count == 0)
                 Debug.Log("de_dust2 local reference preview validation passed. Meshes: " + meshCount +
                     "; matching mesh colliders: " + colliderCount +
+                    "; textured material slots: " + texturedMaterialSlotCount + "/" + materialSlotCount +
                     ". This does not validate GoldSrc player hulls, map entities, lighting, or Play Mode gameplay.");
             else
             {
