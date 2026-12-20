@@ -112,6 +112,7 @@ assert set(routes["routes"]) == {
     "info_player_deathmatch_to_A", "info_player_deathmatch_to_B",
 }
 assert routes["waypoint_validation"]["waypoints_are_ground_following"] is True
+assert routes["waypoint_validation"]["waypoints_are_ground_following"] is True
 route_builder = ROOT / "tools/build_dust2_grounded_routes.py"
 ast.parse(route_builder.read_text(encoding="utf-8"))
 assert routes["graph_summary"]["all_spawns_reachable_to_both_sites"] is True
@@ -124,7 +125,7 @@ for route in routes["routes"].values():
     assert route["reachable_spawn_count"] == 20
     assert route["distance_range_m"][0] <= route["median_distance_m"] <= route["distance_range_m"][1]
     assert len(route["median_route_waypoints_goldsrc_gu"]) >= 2
-    assert "<=4 GU intervals" in route["path_validation"]
+    assert route["ground_support_audit"]["sample_spacing_gu"] == 4
     for point in route["median_route_waypoints_goldsrc_gu"]:
         assert len(point) == 3 and all(math.isfinite(float(v)) for v in point)
 
@@ -186,10 +187,10 @@ assert sightlines["method"]["target_points_per_site"] == 5
 assert set(sightlines["summary"]) == set(routes["routes"])
 for route_key, result in sightlines["summary"].items():
     assert result["sample_count"] > 0
-    assert 0 < result["ground_supported_samples"] < result["sample_count"]
-    assert result["unsupported_or_airborne_samples"] == result["sample_count"] - result["ground_supported_samples"]
+    assert result["ground_supported_samples"] == result["sample_count"]
+    assert result["unsupported_or_airborne_samples"] == 0
     assert 0 <= result["ground_supported_visible_samples"] <= result["ground_supported_samples"]
-    assert result["airborne_or_unsupported_visible_samples"] >= 0
+    assert result["airborne_or_unsupported_visible_samples"] == 0
     assert 0 <= result["samples_with_center_sightline"] <= result["samples_with_any_site_sightline"] <= result["sample_count"]
     windows = result["ground_supported_visibility_windows"]
     assert sum(window["visible_sample_count"] for window in windows) == result["ground_supported_visible_samples"]
