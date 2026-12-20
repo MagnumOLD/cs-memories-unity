@@ -70,7 +70,7 @@ def parse_bsp(path: Path, expected_sha256: str | None = None):
     raw = path.read_bytes()
     sha256 = hashlib.sha256(raw).hexdigest()
     if expected_sha256 is not None and sha256.lower() != expected_sha256.lower():
-        raise ValueError(f\"BSP SHA-256 mismatch: expected {expected_sha256}, got {sha256}\")
+        raise ValueError(f"BSP SHA-256 mismatch: expected {expected_sha256}, got {sha256}")
     if len(raw) < HEADER_SIZE:
         raise ValueError("File is too short to contain a GoldSrc BSP header")
     version, = struct.unpack_from("<i", raw, 0)
