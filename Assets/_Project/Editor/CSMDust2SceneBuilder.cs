@@ -347,6 +347,8 @@ namespace CounterStrikeMemories.Editor
                     MeshFilter[] meshes = worldRoot.GetComponentsInChildren<MeshFilter>(true);
                     foreach (MeshFilter filter in meshes)
                     {
+                        if (filter.sharedMesh != null && filter.sharedMesh.uv2.Length != filter.sharedMesh.vertexCount)
+                            errors.Add("World mesh is missing a complete UV2 channel: " + filter.name);
                         if (filter.sharedMesh == null || filter.sharedMesh.vertexCount == 0)
                         {
                             errors.Add("An imported world MeshFilter has no geometry: " + filter.name);

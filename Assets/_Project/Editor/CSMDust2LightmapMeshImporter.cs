@@ -17,7 +17,7 @@ public static class CSMDust2LightmapMeshImporter {
   if(!File.Exists(MeshJson)||!File.Exists(AtlasRaw)||!File.Exists(AtlasJson)) throw new FileNotFoundException("Missing local Dust2 lightmap import package; run both source exporters.");
   Package p=JsonUtility.FromJson<Package>(File.ReadAllText(MeshJson)); AtlasMeta a=JsonUtility.FromJson<AtlasMeta>(File.ReadAllText(AtlasJson));
   const string hash="15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286";
-  if(p==null||p.schema_version!=1||p.map!="de_dust2"||p.faces==null||p.faces.Length!=p.face_count||p.source_sha256!=hash||
+  if(p==null||p.schema_version!=1||p.map!="de_dust2"||p.faces==null||p.faces.Length!=p.face_count||p.face_count!=5383||p.lightmapped_face_count!=4002||p.source_sha256!=hash||
      a==null||a.source_sha256!=hash||a.atlas==null||a.atlas.width!=p.atlas_width||a.atlas.height!=p.atlas_height||a.atlas.format!="RGB24 raw")
    throw new InvalidDataException("Dust2 mesh package, atlas metadata, or pinned BSP hash mismatch.");
   byte[] raw=File.ReadAllBytes(AtlasRaw); if(raw.LongLength!=(long)p.atlas_width*p.atlas_height*3) throw new InvalidDataException("Atlas byte count mismatch.");

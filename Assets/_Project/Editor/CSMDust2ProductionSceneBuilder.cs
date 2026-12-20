@@ -198,6 +198,8 @@ namespace CounterStrikeMemories.Editor
                     errors.Add("Map world geometry contains no meshes.");
                 foreach (MeshFilter filter in meshes)
                 {
+                    if (filter.sharedMesh != null && filter.sharedMesh.uv2.Length != filter.sharedMesh.vertexCount)
+                        errors.Add("World mesh is missing a complete UV2 channel: " + filter.name);
                     if (filter.sharedMesh == null || filter.sharedMesh.vertexCount == 0)
                     {
                         errors.Add("Map world contains an empty mesh: " + filter.name);

@@ -30,6 +30,7 @@ for token in (
     "de_dust2_ReferencePreview.unity",
     "de_dust2.unity",
     "CSMMatchRules.asset",
+    "CSMDust2SourceLightmapMetadata",
     "CSMDust2GameplayLayoutBuilder.BuildGameplayEntities()",
     "collision.Initialize()",
     "ValidateMapGeometryRoot(root, errors)",
