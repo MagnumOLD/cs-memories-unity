@@ -4,7 +4,8 @@ import importlib.util
 from pathlib import Path
 import tempfile
 ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location("dust2_surfaces",ROOT/"tools/analyze_dust2_walkable_surfaces.py")
+TOOL=ROOT/"tools/analyze_dust2_walkable_surfaces.py"
+spec=importlib.util.spec_from_file_location("dust2_surfaces",TOOL)
 module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
 polygon=[(0.0,0.0,0.0),(16.0,0.0,0.0),(16.0,16.0,0.0),(0.0,16.0,0.0)]
 normal,area,center=module.polygon_metrics(polygon,(0.0,0.0,1.0),1)
