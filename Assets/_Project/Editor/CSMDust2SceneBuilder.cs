@@ -124,6 +124,7 @@ namespace CounterStrikeMemories.Editor
                 modelAssets.Add(model.model_index, modelAsset);
             }
 
+            CSMDust2LightmapMeshImporter.Prepare();
             EnsureFolder("Assets/_Project/Scenes");
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
@@ -138,7 +139,6 @@ namespace CounterStrikeMemories.Editor
                 return;
             }
 
-            CSMDust2LightmapMeshImporter.Prepare();
             GameObject worldInstance = CSMDust2LightmapMeshImporter.BuildModelGeometry(worldAsset, 0);
             SceneManager.MoveGameObjectToScene(worldInstance, scene);
             worldInstance.transform.SetParent(mapRoot.transform, false);
