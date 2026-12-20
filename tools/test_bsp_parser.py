@@ -21,7 +21,7 @@ EXPORTER = load("export_goldsrc_bsp_obj", "export_goldsrc_bsp_obj.py")
 def make_bsp():
     lumps = [b""] * 15
     lumps[0] = (b'{ "classname" "worldspawn" }\n'
-                b'{ "classname" "info_player_start" "origin" "1 2 3" }\n'
+                b'{ "classname" "info_player_start" "origin" "1 2 3" "angle" "90" }\n'
                 b'{ "classname" "func_bomb_target" "model" "*1" "origin" "4 5 6" }\0')
     lumps[2] = struct.pack("<ii", 1, 8) + b"TEST\0" + b"\0" * 11 + struct.pack("<ii4i", 64, 64, 0, 0, 0, 0)
     lumps[1] = struct.pack("<3ffi", 1,0,0,0,0)
@@ -66,6 +66,8 @@ class BspParserTests(unittest.TestCase):
         self.assertEqual(result["faces"][0]["vertex_indices"], [0,1,2])
         self.assertEqual(result["faces"][0]["texture"], "TEST")
         self.assertEqual(result["spawn_entities"][0]["origin"], [1.0,2.0,3.0])
+        self.assertEqual(result["spawn_entities"][0]["angle"], "90")
+        self.assertEqual(result["bomb_target_entities"][0]["model_index"], 1)
         self.assertEqual(result["brush_model_entities"][0]["model_index"], 1)
         self.assertEqual(result["brush_model_entities"][0]["origin"], [4.0,5.0,6.0])
         self.assertEqual(exported["model_count"], 2)

@@ -179,6 +179,7 @@ def parse_bsp(path: Path, expected_sha256: str | None = None):
                 "classname": classname,
                 "origin": vector(entity.get("origin")),
                 "angles": entity.get("angles"),
+                "angle": entity.get("angle"),
                 "targetname": entity.get("targetname"),
             })
         model_match = re.fullmatch(r"\*(\d+)", entity.get("model", ""))
@@ -202,6 +203,7 @@ def parse_bsp(path: Path, expected_sha256: str | None = None):
                 "origin": vector(entity.get("origin")),
                 "targetname": entity.get("targetname"),
                 "model": entity.get("model"),
+                "model_index": int(model_match.group(1)) if model_match else None,
             })
 
     bounds = None
