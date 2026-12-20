@@ -16,6 +16,8 @@ namespace CounterStrikeMemories.Combat
         [SerializeField] private string drawTrigger = "Draw";
         [SerializeField] private string fireTrigger = "Fire";
         [SerializeField] private string reloadTrigger = "Reload";
+        [SerializeField] private string reloadFinishedTrigger = "ReloadFinished";
+        [SerializeField] private string reloadCancelledTrigger = "ReloadCancelled";
 
         private GameObject viewModelInstance;
         private Animator viewModelAnimator;
@@ -41,6 +43,8 @@ namespace CounterStrikeMemories.Combat
             weaponController.WeaponChanged += OnWeaponChanged;
             weaponController.WeaponFired += OnWeaponFired;
             weaponController.ReloadStarted += OnReloadStarted;
+            weaponController.ReloadFinished += OnReloadFinished;
+            weaponController.ReloadCancelled += OnReloadCancelled;
             if (hasStarted)
                 SetWeapon(weaponController.ActiveWeaponDefinition);
         }
@@ -59,6 +63,8 @@ namespace CounterStrikeMemories.Combat
                 weaponController.WeaponChanged -= OnWeaponChanged;
                 weaponController.WeaponFired -= OnWeaponFired;
                 weaponController.ReloadStarted -= OnReloadStarted;
+                weaponController.ReloadFinished -= OnReloadFinished;
+                weaponController.ReloadCancelled -= OnReloadCancelled;
             }
 
             DestroyViewModel();
@@ -103,6 +109,18 @@ namespace CounterStrikeMemories.Combat
 
             Trigger(reloadTrigger);
             PlayAudio(definition.ReloadAudio);
+        }
+
+        private void OnReloadFinished(CSMWeaponDefinition definition)
+        {
+            if (definition != null && definition == weaponController.ActiveWeaponDefinition)
+                Trigger(reloadFinishedTrigger);
+        }
+
+        private void OnReloadCancelled(CSMWeaponDefinition definition)
+        {
+            if (definition != null)
+                Trigger(reloadCancelledTrigger);
         }
 
         private void Trigger(string triggerName)
