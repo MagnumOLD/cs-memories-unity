@@ -49,6 +49,30 @@ def connected_components(count, links):
         groups.append(group)
     return groups
 
+def clip_contents(point, planes, clipnodes, root):
+    node = root
+    depth = 0
+    while node >= 0:
+        if depth > 128:
+            raise ValueError("Clip-hull traversal exceeded safe depth")
+        plane_index, front, back = clipnodes[node]
+        nx, ny, nz, distance, _ = planes[plane_index]
+        side = point[0] * nx + point[1] * ny + point[2] * nz - distance
+        node = front if side >= 0 else back
+        depth += 1
+    return node
+
+
+def standing_hull_support_gap(surface_center, planes, clipnodes, root, max_drop=18):
+    origin = (surface_center[0], surface_center[1], surface_center[2] + 36.0)
+    if clip_contents(origin, planes, clipnodes, root) == -2:
+        return None
+    for drop in range(1, max_drop + 1):
+        if clip_contents((origin[0], origin[1], origin[2] - drop), planes, clipnodes, root) == -2:
+            return drop
+    return None
+
+
 def analyze(path: Path):
     raw=path.read_bytes(); digest=hashlib.sha256(raw).hexdigest()
     if digest != EXPECTED_SHA256: raise ValueError(f"BSP SHA-256 mismatch: {digest}")
@@ -79,11 +103,13 @@ def analyze(path: Path):
         metrics=polygon_metrics(polygon,planes[plane_index][:3],side)
         if metrics is None: continue
         normal,area,center=metrics
+        support_gap=standing_hull_support_gap(center,planes,clipnodes,standing_hull_root)
         if normal[2]<0.55 or area<16: continue
         miptex=texinfo[texinfo_index][8]
         texture=texture_names[miptex] if 0<=miptex<len(texture_names) else None
         record={"face_index":face_index,"texture":texture,"area_sq_gu":round(area,2),
           "normal":[round(v,5) for v in normal],"center_goldsrc_gu":[round(v,2) for v in center],
+          "standing_hull_center_supported":support_gap is not None,"standing_hull_support_gap_gu":support_gap,
           "bounds_goldsrc_gu":{"min":[round(min(p[i] for p in polygon),2) for i in range(3)],
             "max":[round(max(p[i] for p in polygon),2) for i in range(3)]},
           "vertices_goldsrc_gu":[[round(v,2) for v in p] for p in polygon]}
@@ -105,6 +131,7 @@ def analyze(path: Path):
         members=[treads[i] for i in group]; zs=[m["center_goldsrc_gu"][2] for m in members]
         if max(zs)-min(zs)<12: continue
         stairs.append({"face_indices":sorted(m["face_index"] for m in members),"tread_count":len(members),
+          "standing_hull_supported_tread_centers":sum(m["standing_hull_center_supported"] for m in members),
           "elevation_range_gu":[round(min(zs),2),round(max(zs),2)],
           "bounds_goldsrc_gu":{"min":[round(min(m["bounds_goldsrc_gu"]["min"][i] for m in members),2) for i in range(3)],
             "max":[round(max(m["bounds_goldsrc_gu"]["max"][i] for m in members),2) for i in range(3)]},
@@ -116,9 +143,14 @@ def analyze(path: Path):
         "ramp_candidates":"world faces with normal.z 0.70–0.985, area >=128 GU², excluding sky",
         "stair_candidates":"adjacent horizontal world faces with 4–24 GU center elevation difference, <=3 GU projected gap, <=96 GU center spacing; groups of >=3 faces and >=12 GU total rise",
         "units":"GoldSrc units; 1 GU = 0.0254 metres"},
-      "summary":{"world_model_upward_surface_faces":len(surfaces),"horizontal_tread_candidates":len(treads),
-        "inclined_ramp_face_candidates":len(ramps),"stair_candidate_groups":len(stairs),
-        "stair_candidate_faces":sum(g["tread_count"] for g in stairs)},
+      "summary":{"world_model_upward_surface_faces":len(surfaces),
+        "standing_hull_supported_surface_centers":sum(s["standing_hull_center_supported"] for s in surfaces),
+        "horizontal_tread_candidates":len(treads),
+        "standing_hull_supported_tread_centers":sum(s["standing_hull_center_supported"] for s in treads),
+        "inclined_ramp_face_candidates":len(ramps),
+        "standing_hull_supported_ramp_centers":sum(s["standing_hull_center_supported"] for s in ramps),
+        "stair_candidate_groups":len(stairs),"stair_candidate_faces":sum(g["tread_count"] for g in stairs),
+        "standing_hull_supported_stair_tread_centers":sum(g["standing_hull_supported_tread_centers"] for g in stairs)},
       "limitations":["Render polygons are not the player collision clip hull; visible upward faces may not be walkable.",
         "Inline brush-model faces are excluded until entity origins/angles are applied.",
         "Stair clusters are geometric candidates; broad landings and adjacent ledges can create false positives.",

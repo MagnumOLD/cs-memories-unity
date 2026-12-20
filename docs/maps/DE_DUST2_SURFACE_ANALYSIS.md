@@ -9,10 +9,14 @@ The approved, unchanged GoldSrc BSP v30 was scanned directly. Its SHA-256 was ve
 | Inventory | Count |
 |---|---:|
 | Upward-facing world-model render polygons | 1,680 |
+| Centers clear and supported by standing hull within 18 GU | 619 |
 | Horizontal tread candidates | 799 |
+| Tread centers clear and supported by standing hull | 506 |
 | Inclined ramp-face candidates | 158 |
+| Ramp centers clear and supported by standing hull | 108 |
 | Stair-like geometric clusters | 14 |
 | Faces included in stair-like clusters | 87 |
+| Stair tread centers clear and supported by standing hull | 40
 
 These counts add a source-derived surface inventory to the existing route and player-hull clearance references. They do **not** mean that all candidates are confirmed walkable stairs or ramps.
 
@@ -24,10 +28,12 @@ These counts add a source-derived surface inventory to the existing route and pl
 - Keep upward-facing world-model polygons with normal Z at least 0.55 and area at least 16 GU².
 - Mark ramp-face candidates when normal Z is 0.70–0.985, area is at least 128 GU², and the texture is not sky.
 - Group horizontal faces into stair-like clusters when neighboring centers differ by 4–24 GU in elevation, their projected bounds are within 3 GU, and their centers are within 96 GU. A candidate cluster requires at least three faces and 12 GU of total elevation range.
+- For each candidate face center, place the standing GoldSrc hull origin 36 GU above the render surface. Count a center as supported only if that point is clear and a solid collision-hull sample is found within 18 GU directly below it.
 
 ## Important limitations
 
 - Render polygons are not the GoldSrc player collision clip hull. An upward-facing render surface may be decorative, obstructed, or otherwise non-walkable.
+- The standing-hull cross-check samples only each polygon center; it does not prove that the full 32 GU player footprint fits. The counts are candidate center checks, not complete traversability certification.
 - Inline brush-model faces are excluded because their entity origins and angles must be applied before world-space analysis. Their local geometry needs a separate transform-aware pass.
 - Stair clusters are geometric candidates. Broad landings, ledges, and nearby stepped geometry can create false positives.
 - Ramp candidates include sloped terrain and other inclined upward-facing surfaces; they are not yet classified by GoldSrc's actual movement slope rules.

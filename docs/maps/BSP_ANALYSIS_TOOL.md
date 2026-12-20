@@ -66,3 +66,6 @@ python tools/test_dust2_walkable_surfaces.py
 ```
 
 The analyzer inventories upward-facing world-model render polygons, horizontal tread clusters, and inclined ramp candidates. It excludes inline brush-model faces until their entity transforms are applied. The detailed JSON contains source-derived polygon geometry and must remain local-only. Render-face candidates are not proof of player walkability: compare them with the GoldSrc collision hull before authoring final collision or marking stairs/ramps as verified.
+
+
+The walkable-surface analyzer also samples each candidate polygon center against the standing-player clip hull, placing the player-hull origin 36 GU above the render surface and requiring solid support within 18 GU below. This is a center-point cross-check only; full player-footprint clearance and inline brush-model transforms remain separate work.
