@@ -206,9 +206,21 @@ def inspect_bytes(data: bytes, source_name: str = "model.mdl") -> dict:
         "bodyparts": bodyparts,
     }
 
+def add_identity_check(result: dict, source_name: str) -> dict:
+    filename_stem = Path(source_name.replace("\\", "/")).stem.casefold()
+    internal_stem = Path(result["internal_name"].replace("\\", "/")).stem.casefold()
+    result["identity_check"] = {
+        "filename_stem": filename_stem,
+        "internal_name_stem": internal_stem,
+        "matches": filename_stem == internal_stem,
+        "warning": None if filename_stem == internal_stem else
+                   "Filename and internal MDL name differ; do not assign this model by filename alone.",
+    }
+    return result
+
 def inspect_file(path: Path) -> dict:
     data = path.read_bytes()
-    result = inspect_bytes(data, path.name)
+    result = add_identity_check(inspect_bytes(data, path.name), path.name)
     result["sha256"] = hashlib.sha256(data).hexdigest()
     return result
 
@@ -246,7 +258,7 @@ def inspect_archive(path: Path) -> dict:
             item = {"source_file": info.filename, "file_size": len(raw),
                     "sha256": hashlib.sha256(raw).hexdigest()}
             if suffix == ".mdl":
-                parsed = inspect_bytes(raw, info.filename)
+                parsed = add_identity_check(inspect_bytes(raw, info.filename), info.filename)
                 parsed["sha256"] = item["sha256"]
                 assets.append(parsed)
                 item["kind"] = "GoldSrc MDL"
