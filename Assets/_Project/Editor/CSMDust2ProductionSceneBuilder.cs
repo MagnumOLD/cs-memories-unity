@@ -182,7 +182,7 @@ namespace CounterStrikeMemories.Editor
         private static void ValidateMapGeometryRoot(GameObject root, List<string> errors)
         {
             CSMDust2SourceLightmapMetadata lightmapMetadata = root.GetComponent<CSMDust2SourceLightmapMetadata>();
-            if (lightmapMetadata == null || lightmapMetadata.SourceSha256 != "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286" || lightmapMetadata.FaceCount <= 0 || lightmapMetadata.LightmappedFaceCount <= 0 || lightmapMetadata.TotalFaceCount != 5383 || lightmapMetadata.TotalLightmappedFaceCount != 4002 || lightmapMetadata.SourceLightmapAtlas == null || lightmapMetadata.RawSourceLightmapAtlas == null)
+            if (lightmapMetadata == null || lightmapMetadata.SourceSha256 != "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286" || lightmapMetadata.FaceCount <= 0 || lightmapMetadata.LightmappedFaceCount <= 0 || lightmapMetadata.TotalFaceCount != 5383 || lightmapMetadata.TotalLightmappedFaceCount != 4002 || lightmapMetadata.TotalSpecialFaceCount < 0 || lightmapMetadata.SourceLightmapAtlas == null || lightmapMetadata.RawSourceLightmapAtlas == null)
                 errors.Add("Map root is missing source-hash-bound decoded/raw lightmap provenance.");
             CSMDust2SourceSunlightMetadata sunlight = root.GetComponentInChildren<CSMDust2SourceSunlightMetadata>(true);
             Light sourceSun = sunlight == null ? null : sunlight.GetComponent<Light>();
@@ -221,7 +221,7 @@ namespace CounterStrikeMemories.Editor
                     foreach (Material material in renderer.sharedMaterials)
                     {
                         materialSlots++;
-                        if (lightmapMetadata == null || material == null || material.mainTexture == null || !material.shader.name.StartsWith("CounterStrikeMemories/GoldSrc/Source Lightmapped", System.StringComparison.Ordinal) || !material.HasProperty("_SourceLightmap") || material.GetTexture("_SourceLightmap") != lightmapMetadata.SourceLightmapAtlas)
+                        if (lightmapMetadata == null || material == null || material.mainTexture == null || !material.shader.name.StartsWith("CounterStrikeMemories/GoldSrc/Source Lightmapped", System.StringComparison.Ordinal) || !material.HasProperty("_SourceLightmap") || material.GetTexture("_SourceLightmap") != lightmapMetadata.SourceLightmapAtlas || !material.HasProperty("_GoldSrcSurfaceFlags") || !material.HasProperty("_GoldSrcSurfaceSpecial") || !material.HasProperty("_GoldSrcTextureType") || string.IsNullOrEmpty(material.GetTag("GoldSrcTextureName", false, "")))
                             errors.Add("Map world has a missing or untextured material on " + renderer.name + ".");
                     }
                 }

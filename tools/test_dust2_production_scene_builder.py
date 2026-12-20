@@ -18,7 +18,7 @@ importer=read("Assets/_Project/Editor/CSMDust2LightmapMeshImporter.cs")
 metadata=read("Assets/_Project/Scripts/Maps/CSMDust2SourceLightmapMetadata.cs")
 if "CSMDust2LightmapMeshImporter.BuildModelGeometry(worldAsset, 0, mapRoot)" not in preview or "CSMDust2LightmapMeshImporter.BuildModelGeometry(" not in preview:
     errors.append("Reference preview does not use the per-model face-aligned UV2 mesh importer.")
-for token in ("mesh.SetUVs(0,uv)","mesh.SetUVs(1,uv2)","TextureFormat.RGB24","package.source_sha256","model_count!=43","schema_version!=3","surface_flags","total_special_face_count","total!=5383","lit!=4002","DecodedFile","gamma_exponent-2.2f","light_style_scale!=264","CreateSourceMaterial"):
+for token in ("mesh.SetUVs(0,uv)","mesh.SetUVs(1,uv2)","TextureFormat.RGB24","package.source_sha256","model_count!=43","schema_version!=3","surface_flags","total_special_face_count","TotalSpecialFaceCount","_GoldSrcTextureType","GoldSrcTextureName","total!=5383","lit!=4002","DecodedFile","gamma_exponent-2.2f","light_style_scale!=264","CreateSourceMaterial"):
     if token not in importer: errors.append(f"Lightmap mesh importer is missing: {token}")
 if "CSMDust2SourceSunlightBuilder.Build(mapRoot, lightingReference)" not in preview: errors.append("Reference preview does not create its source-derived fixed sun.")
 for token in ("lightmapMetadata.FaceCount <= 0","lightmapMetadata.LightmappedFaceCount <= 0","SourceLightmapAtlas == null"):
