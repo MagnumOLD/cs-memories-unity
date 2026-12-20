@@ -170,29 +170,120 @@ namespace CounterStrikeMemories.Editor
                 return false;
             }
 
+            List<string> errors = new List<string>();
+            ValidateMapGeometryRoot(root, errors);
+            if (errors.Count == 0)
+                return true;
+            foreach (string error in errors)
+                Debug.LogError(error);
+            return false;
+        }
+
+        private static void ValidateMapGeometryRoot(GameObject root, List<string> errors)
+        {
             CSMGoldSrcBspCollisionWorld collision = root.GetComponent<CSMGoldSrcBspCollisionWorld>();
             if (collision == null || !collision.Initialize())
-            {
-                Debug.LogError("Reference preview has no initialized source-hash-bound GoldSrc collision world: " +
-                    (collision == null ? "component missing" : collision.InitializationError));
-                return false;
-            }
+                errors.Add("Map has no initialized source-hash-bound GoldSrc collision world.");
 
             Transform world = root.transform.Find("World Geometry");
-            if (world == null || world.GetComponentsInChildren<MeshFilter>(true).Length == 0)
+            if (world == null)
+                errors.Add("Map is missing imported BSP world geometry.");
+            else
             {
-                Debug.LogError("Reference preview contains no imported BSP world geometry.");
-                return false;
+                MeshFilter[] meshes = world.GetComponentsInChildren<MeshFilter>(true);
+                if (meshes.Length == 0)
+                    errors.Add("Map world geometry contains no meshes.");
+                foreach (MeshFilter filter in meshes)
+                {
+                    if (filter.sharedMesh == null || filter.sharedMesh.vertexCount == 0)
+                    {
+                        errors.Add("Map world contains an empty mesh: " + filter.name);
+                        continue;
+                    }
+                    MeshCollider collider = filter.GetComponent<MeshCollider>();
+                    if (collider == null || collider.sharedMesh != filter.sharedMesh)
+                        errors.Add("Map world mesh is missing its matching collision mesh: " + filter.name);
+                }
+
+                MeshRenderer[] renderers = world.GetComponentsInChildren<MeshRenderer>(true);
+                int materialSlots = 0;
+                foreach (MeshRenderer renderer in renderers)
+                {
+                    foreach (Material material in renderer.sharedMaterials)
+                    {
+                        materialSlots++;
+                        if (material == null || material.mainTexture == null)
+                            errors.Add("Map world has a missing or untextured material on " + renderer.name + ".");
+                    }
+                }
+                if (materialSlots == 0)
+                    errors.Add("Map world has no imported textured material slots.");
             }
 
             Transform inline = root.transform.Find("Inline Brush Entities");
-            if (inline == null || inline.GetComponentsInChildren<CSMGoldSrcBrushEntityMetadata>(true).Length != 42)
+            if (inline == null)
             {
-                Debug.LogError("Reference preview must contain all 42 source brush entities before production promotion.");
-                return false;
+                errors.Add("Map is missing its inline brush entity root.");
+                return;
             }
 
-            return true;
+            CSMGoldSrcBrushEntityMetadata[] metadata = inline.GetComponentsInChildren<CSMGoldSrcBrushEntityMetadata>(true);
+            if (metadata.Length != 42 || inline.childCount != 42)
+                errors.Add("Map must preserve all 42 inline brush entities.");
+
+            int breakables = 0, bombTargets = 0, buyZones = 0, inlineMeshes = 0;
+            HashSet<string> breakableTargets = new HashSet<string>(System.StringComparer.Ordinal);
+            HashSet<string> bombTargetsLinked = new HashSet<string>(System.StringComparer.Ordinal);
+            foreach (MeshFilter filter in inline.GetComponentsInChildren<MeshFilter>(true))
+                if (filter.sharedMesh != null && filter.sharedMesh.vertexCount > 0)
+                    inlineMeshes++;
+
+            foreach (CSMGoldSrcBrushEntityMetadata entity in metadata)
+            {
+                MeshCollider[] colliders = entity.GetComponentsInChildren<MeshCollider>(true);
+                if (entity.ClassName == "func_breakable")
+                {
+                    breakables++;
+                    if (colliders.Length == 0)
+                        errors.Add("func_breakable has no raycast collider: entity " + entity.EntityIndex + ".");
+                    if (!entity.IsTriggerOnlyBreakable || entity.GetFloat("health") != 1f ||
+                        entity.GetInt("material") != 2 || entity.GetFloat("explodemagnitude") != 100f)
+                        errors.Add("func_breakable source keyvalues mismatch: entity " + entity.EntityIndex + ".");
+                    string targetName = entity.GetValue("targetname");
+                    if (!string.IsNullOrEmpty(targetName))
+                        breakableTargets.Add(targetName);
+                }
+                else if (entity.ClassName == "func_illusionary" && colliders.Length != 0)
+                    errors.Add("func_illusionary must remain non-solid: entity " + entity.EntityIndex + ".");
+                else if (entity.ClassName == "func_bomb_target")
+                {
+                    bombTargets++;
+                    string target = entity.GetValue("target");
+                    if (!string.IsNullOrEmpty(target))
+                        bombTargetsLinked.Add(target);
+                    foreach (MeshRenderer renderer in entity.GetComponentsInChildren<MeshRenderer>(true))
+                        if (renderer.enabled)
+                            errors.Add("func_bomb_target renderers must remain hidden: entity " + entity.EntityIndex + ".");
+                }
+                else if (entity.ClassName == "func_buyzone")
+                {
+                    buyZones++;
+                    foreach (MeshRenderer renderer in entity.GetComponentsInChildren<MeshRenderer>(true))
+                        if (renderer.enabled)
+                            errors.Add("func_buyzone renderers must remain hidden: entity " + entity.EntityIndex + ".");
+                }
+            }
+
+            if (breakables != 10)
+                errors.Add("Map must contain 10 source func_breakable entities.");
+            if (bombTargets != 2)
+                errors.Add("Map must contain two source func_bomb_target entities.");
+            if (buyZones != 2)
+                errors.Add("Map must contain two source func_buyzone entities.");
+            if (!breakableTargets.SetEquals(bombTargetsLinked))
+                errors.Add("Source bomb-target links do not match func_breakable target names.");
+            if (inlineMeshes != 42)
+                errors.Add("Map must contain all 42 inline brush model meshes.");
         }
 
         private static bool ValidateBuiltProduction(Scene scene, GameObject mapRoot, CSMMatchManager manager)
@@ -203,17 +294,7 @@ namespace CounterStrikeMemories.Editor
             if (mapRoot == null)
                 errors.Add("Production map root is missing.");
             else
-            {
-                CSMGoldSrcBspCollisionWorld collision = mapRoot.GetComponent<CSMGoldSrcBspCollisionWorld>();
-                if (collision == null || !collision.Initialize())
-                    errors.Add("Production map has no initialized GoldSrc collision world.");
-                Transform world = mapRoot.transform.Find("World Geometry");
-                if (world == null || world.GetComponentsInChildren<MeshFilter>(true).Length == 0)
-                    errors.Add("Production map has no imported world mesh.");
-                Transform inline = mapRoot.transform.Find("Inline Brush Entities");
-                if (inline == null || inline.GetComponentsInChildren<CSMGoldSrcBrushEntityMetadata>(true).Length != 42)
-                    errors.Add("Production map does not preserve all 42 inline brush entities.");
-            }
+                ValidateMapGeometryRoot(mapRoot, errors);
 
             if (manager == null || manager.Rules == null)
                 errors.Add("CSMMatchManager or its CSMMatchRules asset is missing.");
