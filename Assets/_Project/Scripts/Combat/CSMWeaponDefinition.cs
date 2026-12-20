@@ -54,7 +54,7 @@ namespace CounterStrikeMemories.Combat {
   public float AccuracyRecoveryAmount=>accuracyRecoveryAmount;
   public float RecoilResetDelay=>recoilResetDelay;
   public CSMRecoilProfile GetRecoilProfile(bool airborne,bool moving,bool crouched) =>
-   airborne?airborneRecoil:(moving?movingRecoil:(crouched?crouchedRecoil:standingRecoil));
+   moving?movingRecoil:(airborne?airborneRecoil:(crouched?crouchedRecoil:standingRecoil));
   public int MagazineCapacity=>magazineCapacity; public int StartingReserveAmmo=>Mathf.Min(startingReserveAmmo,maximumReserveAmmo);
   public int MaximumReserveAmmo=>maximumReserveAmmo; public float ReloadSeconds=>reloadSeconds;
   public CSMWeaponPickup PickupPrefab=>pickupPrefab;

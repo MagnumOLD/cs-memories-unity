@@ -55,6 +55,7 @@ namespace CounterStrikeMemories.Combat {
    bool airborne=cc!=null&&!cc.isGrounded;
    Vector3 velocity=cc!=null?cc.velocity:Vector3.zero;velocity.y=0f;
    bool moving=GoldSrcMovementConstants.ToGoldSrcUnits(velocity.magnitude)>w.MovingThresholdGoldSrcUnits;
+   bool movingForRecoil=velocity.sqrMagnitude>0.0001f;
    bool crouched=Input.GetKey(KeyCode.LeftControl);
    float spread=w.GetSpread(airborne,moving,crouched,state.accuracy);
    Vector2 jitter=Random.insideUnitCircle*spread;
@@ -63,7 +64,7 @@ namespace CounterStrikeMemories.Combat {
    FireRay(playerCamera.transform.position,direction,w);
    if(state.lastShotTime>=0f&&elapsed>w.RecoilResetDelay)state.shotsFired=0;
    state.shotsFired++;state.accuracy=w.AdvanceAccuracyAfterShot(state.accuracy,state.shotsFired);
-   ApplyRecoil(state,airborne,moving,crouched);
+   ApplyRecoil(state,airborne,movingForRecoil,crouched);
    state.lastShotTime=Time.time;
   }
   void FireRay(Vector3 origin,Vector3 direction,CSMWeaponDefinition weapon){
