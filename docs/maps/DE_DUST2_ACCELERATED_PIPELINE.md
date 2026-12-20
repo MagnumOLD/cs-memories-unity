@@ -26,6 +26,26 @@ The BSP SHA-256 is pinned to `15945389528d113562ede0a2c80647ebfa799079ed1c05a253
 
 GoldSrc face lightmap extents are derived from face vertices and the two texinfo vectors using 16-GU luxels. Each active style contributes one RGB sample plane. The analyzer verifies the referenced byte range in the BSP lighting lump and reports invalid offsets. Faces with `lightofs=-1` are correctly recorded as unlit.
 
+### Approved Dust2 source audit
+
+The approved BSP was independently checked against the pinned SHA-256. The face-lighting calculation produced:
+
+| Measurement | Source result |
+|---|---:|
+| BSP faces | 5,383 |
+| Faces with light samples | 4,002 |
+| Faces without light samples (`lightofs=-1`) | 1,381 |
+| Lighting lump | 502,962 bytes |
+| RGB luxel samples referenced by lit faces | 170,017 |
+| Invalid face light-sample ranges | 0 |
+| Texture names used by faces | 36 |
+| Active light styles | Style 0 only |
+| Faces using multiple light styles | 0 |
+| World sky name | `des` |
+| Lighting entities | 1 `light_environment` + 11 `light` |
+
+This establishes that Dust2's static face lighting can be reconstructed from a single active light style without style blending. The 1,381 faces without samples must remain explicitly unlit/source-defined rather than receiving invented lightmap values. The entity values and exact per-face sample offsets remain available from the source audit; the final Unity lighting presentation is still unimplemented and unverified.
+
 This is source-data extraction, not a Unity lightmap importer or a finished lighting solution. It does not recreate GoldSrc radiosity, animated styles, entity lighting, dynamic lights, sky rendering, or final material appearance. Those require a later Unity-side implementation and visual review.
 
 ## Parallel work packages now made repeatable
