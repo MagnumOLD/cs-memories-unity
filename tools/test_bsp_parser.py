@@ -30,7 +30,7 @@ def make_bsp():
     lumps[12] = struct.pack("<6H", 0,1, 1,2, 2,0)
     lumps[13] = struct.pack("<3i", 0,1,2)
     model = (0,0,0, 1,1,0, 0,0,0, 0,0,0,0, 0,0,1)
-    lumps[14] = struct.pack("<9f7i", *model, *model)
+    lumps[14] = struct.pack("<9f7i", *model) * 2
     offset = 4 + 15 * 8
     entries = []
     body = bytearray()

@@ -155,7 +155,7 @@ def parse_bsp(path: Path):
                 "angles": entity.get("angles"),
                 "targetname": entity.get("targetname"),
             })
-        model_match = re.fullmatch(r"\\*(\\d+)", entity.get("model", ""))
+        model_match = re.fullmatch(r"\*(\d+)", entity.get("model", ""))
         if model_match:
             model_index = int(model_match.group(1))
             if model_index >= len(output_models):
