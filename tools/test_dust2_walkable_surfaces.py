@@ -2,7 +2,7 @@
 """Unit checks for the local-only de_dust2 walkable-surface analyzer."""
 import importlib.util
 from pathlib import Path
-import tempfile
+import tempfile\nfrom dust2_footprint_support import render_contents_with_normal, standing_hull_footprint_support, point_has_upward_support
 ROOT=Path(__file__).resolve().parents[1]
 TOOL=ROOT/"tools/analyze_dust2_walkable_surfaces.py"
 spec=importlib.util.spec_from_file_location("dust2_surfaces",TOOL)
@@ -19,7 +19,17 @@ assert module.clip_contents((0.0,0.0,1.0),planes,clipnodes,0)==-1
 assert module.clip_contents((0.0,0.0,-1.0),planes,clipnodes,0)==-2
 assert module.standing_hull_support_gap((0.0,0.0,-35.0),planes,clipnodes,0)==2
 
-ramp_a={"face_index":1,"normal":[0.0,0.8,0.6],"center_goldsrc_gu":[0.0,0.0,0.0],
+render_nodes=[(0,-1,-2,0,0,0,0,0,0,0,0)]
+leaves=[(-1,0,(0,0,0),(0,0,0),0,0,0,0,0,0,0,0),(-2,0,(0,0,0),(0,0,0),0,0,0,0,0,0,0,0)]
+contents,normal=render_contents_with_normal((0,0,-1),planes,render_nodes,leaves,0)
+assert contents==-2 and normal==(0.0,0.0,1.0)
+flat_footprint=standing_hull_footprint_support((0,0,0),planes,render_nodes,leaves,0)
+assert flat_footprint["supported"] and flat_footprint["supported_point_count"]==9
+wall_planes=[(1.0,0.0,0.0,0.0,0)]
+wall_nodes=[(0,-1,-2,0,0,0,0,0,0,0,0)]
+wall_leaves=[(-1,0,(0,0,0),(0,0,0),0,0,0,0,0,0,0,0),(-2,0,(0,0,0),(0,0,0),0,0,0,0,0,0,0,0)]
+assert point_has_upward_support(-1,0,0,wall_planes,wall_nodes,wall_leaves,0) is None
+\nramp_a={"face_index":1,"normal":[0.0,0.8,0.6],"center_goldsrc_gu":[0.0,0.0,0.0],
          "bounds_goldsrc_gu":{"min":[0.0,0.0,0.0],"max":[16.0,16.0,8.0]},"standing_hull_center_supported":True}
 ramp_b={"face_index":2,"normal":[0.0,0.8,0.6],"center_goldsrc_gu":[24.0,0.0,0.0],
          "bounds_goldsrc_gu":{"min":[16.0,0.0,0.0],"max":[32.0,16.0,8.0]},"standing_hull_center_supported":True}
