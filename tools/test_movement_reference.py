@@ -35,6 +35,7 @@ assert math.isclose(jump_apex_meters, 1.143, rel_tol=0, abs_tol=1e-4)
 assert constant("WalkSpeedScale") == 0.52
 assert constant("CrouchMoveScale") == 0.333
 assert constant("AirWishSpeedCap") == 30
+assert constant("AirAcceleration") == 10
 
 stamina_timer = constant("JumpStaminaTimerMilliseconds")
 stamina_penalty = constant("StaminaVelocityPenalty")
@@ -46,9 +47,15 @@ bunny_threshold = max_speed * constant("BunnyJumpMaxSpeedFactor")
 bunny_result = bunny_threshold * constant("BunnyJumpSpeedScale")
 assert math.isclose(bunny_threshold, 300.0, rel_tol=0, abs_tol=1e-6)
 assert math.isclose(bunny_result, 240.0, rel_tol=0, abs_tol=1e-6)
+# GoldSrc checks the 3D velocity after half-frame gravity, not horizontal speed alone.
+vertical_at_bhop_check = -gravity * 0.01 * 0.5
+horizontal_limit = math.sqrt(bunny_threshold ** 2 - vertical_at_bhop_check ** 2)
+assert math.isclose(horizontal_limit, 299.973332, rel_tol=0, abs_tol=1e-5)
+assert math.sqrt(horizontal_limit ** 2 + vertical_at_bhop_check ** 2) <= bunny_threshold + 1e-8
 
 print("CS 1.6 movement reference conversion tests passed.")
 print(f"250 GU/s = {250 * meters_per_unit:.3f} m/s")
 print(f"Standing hull = {72 * meters_per_unit:.4f} m; crouched hull = {36 * meters_per_unit:.4f} m")
 print(f"First jump apex = {jump_apex_meters:.4f} m; repeated-jump stamina scale = {stamina_scale:.2f}")
 print(f"Knife/pistol bunny-hop threshold = {bunny_threshold:.0f} GU/s; limiter output = {bunny_result:.0f} GU/s")
+print(f"At 100 fps, vertical speed at the bunny-hop check = {vertical_at_bhop_check:.1f} GU/s")

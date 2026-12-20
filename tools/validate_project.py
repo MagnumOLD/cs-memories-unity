@@ -31,16 +31,26 @@ if version and not re.search(r"m_EditorVersion:\s*6000\.6\.12f1\b", version):
 constants = require("Assets/_Project/Scripts/Player/GoldSrcMovementConstants.cs", "GoldSrc movement constants")
 for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight = 36f",
               "PlayerMaxSpeed = 250f", "Gravity = 800f", "JumpVelocity = 268.3282f", "JumpHeight = 45f", "JumpStaminaTimerMilliseconds = 1315.789429f", "BunnyJumpMaxSpeedFactor = 1.2f", "BunnyJumpSpeedScale = 0.8f",
-              "GroundAcceleration = 10f", "GroundFriction = 4f", "AirWishSpeedCap = 30f"):
+              "GroundAcceleration = 10f", "AirAcceleration = 10f", "GroundFriction = 4f", "AirWishSpeedCap = 30f"):
     if constants and token not in constants:
         errors.append(f"GoldSrc reference constants are missing: {token}")
 
 controller = require("Assets/_Project/Scripts/Player/CSMPlayerController.cs", "player controller")
 for token in ("CharacterController", "HandleLook", "SimulateMovement", "UpdateCrouch",
-              "ApplyGroundFriction", "AccelerateGround", "AccelerateAir",
-              "jumpWasHeld", "staminaTimerMilliseconds", "ApplyBunnyHopSpeedPenalty", "ApplyGroundStaminaPenalty", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
+              "ApplyGroundFriction", "AccelerateGround", "AccelerateAir", "airAcceleration",
+              "jumpWasHeld", "staminaTimerMilliseconds", "ApplyBunnyHopSpeedPenalty", "ApplyGroundStaminaPenalty", "jumpedThisFrame", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
     if controller and token not in controller:
         errors.append(f"Player controller is missing expected implementation marker: {token}")
+if controller:
+    stamina_at = controller.find("ApplyGroundStaminaPenalty();")
+    friction_at = controller.find("ApplyGroundFriction(deltaTime, frictionMultiplier);")
+    acceleration_at = controller.find("AccelerateGround(wishDirection, wishSpeed, deltaTime);")
+    if not (0 <= stamina_at < friction_at < acceleration_at):
+        errors.append("Ground stamina must be applied before friction and acceleration")
+    if "airAcceleration * wishSpeed * deltaTime" not in controller:
+        errors.append("Air acceleration must use its dedicated GoldSrc cvar value")
+    if "Vector3 velocity = planarVelocity + Vector3.up * verticalVelocity;" not in controller:
+        errors.append("Bunny-hop limiter must check full 3D velocity")
 
 input_manager = require("ProjectSettings/InputManager.asset", "Legacy Input Manager configuration")
 for axis in ("Horizontal", "Vertical", "Mouse X", "Mouse Y"):

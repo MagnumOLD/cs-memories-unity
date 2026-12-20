@@ -13,6 +13,7 @@ namespace CounterStrikeMemories.Player
         [Header("GoldSrc movement values (GoldSrc units)")]
         [SerializeField, Min(0f)] private float maximumSpeed = GoldSrcMovementConstants.PlayerMaxSpeed;
         [SerializeField, Min(0f)] private float groundAcceleration = GoldSrcMovementConstants.GroundAcceleration;
+        [SerializeField, Min(0f)] private float airAcceleration = GoldSrcMovementConstants.AirAcceleration;
         [SerializeField, Min(0f)] private float groundFriction = GoldSrcMovementConstants.GroundFriction;
         [SerializeField, Min(0f)] private float stopSpeed = GoldSrcMovementConstants.StopSpeed;
         [SerializeField, Min(0f)] private float airWishSpeedCap = GoldSrcMovementConstants.AirWishSpeedCap;
@@ -181,13 +182,18 @@ namespace CounterStrikeMemories.Player
             staminaTimerMilliseconds = Mathf.Max(0f, staminaTimerMilliseconds - deltaTime * 1000f);
 
             bool grounded = character.isGrounded || (lastCollisionFlags & CollisionFlags.Below) != 0;
+            bool jumpedThisFrame = false;
             if (jumpPressed && grounded)
             {
-                float jumpScale = GetStaminaVelocityScale();
-                verticalVelocity = jumpVelocity * jumpScale;
+                verticalVelocity = jumpVelocity * GetStaminaVelocityScale();
+
+                // GoldSrc applies half-frame gravity before the bunny-hop speed check.
+                verticalVelocity -= gravity * deltaTime * 0.5f;
                 ApplyBunnyHopSpeedPenalty();
+
                 staminaTimerMilliseconds = GoldSrcMovementConstants.JumpStaminaTimerMilliseconds;
                 grounded = false;
+                jumpedThisFrame = true;
             }
 
             Vector2 input = new Vector2(
@@ -211,15 +217,18 @@ namespace CounterStrikeMemories.Player
             {
                 // A small downward bias is only a Unity CharacterController grounding aid.
                 verticalVelocity = -GroundContactSpeedMetersPerSecond * GoldSrcMovementConstants.UnitsPerMeter;
+                // CS 1.6 applies fuser2's horizontal slowdown before ground friction
+                // and acceleration, not after the movement command has been processed.
+                ApplyGroundStaminaPenalty();
                 float frictionMultiplier = HasGroundAhead() ? 1f : EdgeFrictionMultiplier;
                 ApplyGroundFriction(deltaTime, frictionMultiplier);
                 AccelerateGround(wishDirection, wishSpeed, deltaTime);
-                ApplyGroundStaminaPenalty();
             }
             else
             {
+                if (!jumpedThisFrame)
+                    verticalVelocity -= gravity * deltaTime * 0.5f;
                 AccelerateAir(wishDirection, wishSpeed, deltaTime);
-                verticalVelocity -= gravity * deltaTime;
             }
 
             Vector3 velocityMeters = (planarVelocity + Vector3.up * verticalVelocity) *
@@ -233,8 +242,10 @@ namespace CounterStrikeMemories.Player
 
             if ((lastCollisionFlags & CollisionFlags.Above) != 0 && verticalVelocity > 0f)
                 verticalVelocity = 0f;
-            if ((lastCollisionFlags & CollisionFlags.Below) != 0 && verticalVelocity < 0f)
+            else if ((lastCollisionFlags & CollisionFlags.Below) != 0 && verticalVelocity < 0f)
                 verticalVelocity = 0f;
+            else if (!grounded)
+                verticalVelocity -= gravity * deltaTime * 0.5f;
         }
 
         private bool HasGroundAhead()
@@ -273,12 +284,17 @@ namespace CounterStrikeMemories.Player
 
         private void ApplyBunnyHopSpeedPenalty()
         {
-            float speed = planarVelocity.magnitude;
+            // GoldSrc tests the complete 3D velocity vector after its first
+            // half-frame gravity adjustment, then scales every component.
+            Vector3 velocity = planarVelocity + Vector3.up * verticalVelocity;
+            float speed = velocity.magnitude;
             float maximumScaledSpeed = maximumSpeed * GoldSrcMovementConstants.BunnyJumpMaxSpeedFactor;
             if (maximumScaledSpeed <= 0f || speed <= maximumScaledSpeed)
                 return;
 
-            planarVelocity *= (maximumScaledSpeed / speed) * GoldSrcMovementConstants.BunnyJumpSpeedScale;
+            velocity *= (maximumScaledSpeed / speed) * GoldSrcMovementConstants.BunnyJumpSpeedScale;
+            planarVelocity = new Vector3(velocity.x, 0f, velocity.z);
+            verticalVelocity = velocity.y;
         }
 
         private void ApplyGroundFriction(float deltaTime, float frictionMultiplier)
@@ -324,7 +340,7 @@ namespace CounterStrikeMemories.Player
 
             // GoldSrc caps the directional wish speed at 30 units, but calculates
             // acceleration from the original wish speed. Preserve that distinction.
-            float accelerationSpeed = groundAcceleration * wishSpeed * deltaTime;
+            float accelerationSpeed = airAcceleration * wishSpeed * deltaTime;
             accelerationSpeed = Mathf.Min(accelerationSpeed, addSpeed);
             planarVelocity += wishDirection * accelerationSpeed;
         }
