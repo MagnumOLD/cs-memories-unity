@@ -1,0 +1,43 @@
+# Counter-Strike: Memories — Approved Project Decisions
+
+This document is the persistent reference for decisions explicitly approved by the project owner. It is intended to keep work consistent across ChatGPT conversations and contributors.
+
+## Source of truth and handoff rule
+
+- The GitHub repository `MagnumOLD/cs-memories-unity` is the primary source of truth for approved project decisions, development rules, and roadmap.
+- At the start of every new work session or conversation about this project, read this file, `DEVELOPMENT_RULES.md`, and `docs/PROJECT_ROADMAP.md` from the repository's current default branch before proposing or changing project direction.
+- Also inspect the current repository state and relevant code/files before continuing an implementation. Do not assume that remembered chat context is newer than GitHub.
+- If chat history and repository documents conflict, treat the latest explicitly approved and committed GitHub decision as authoritative. If the conflict is unclear, stop and ask the project owner rather than silently choosing.
+- When a new decision is approved, update the appropriate GitHub document and verify the committed result. Do not rely on a chat message as the only record.
+- Keep this document concise and update it when a foundational decision changes. Detailed implementation tasks remain in the roadmap.
+
+## Approved artistic and asset direction
+
+### Own assets, guided by Counter-Strike 1.6
+- Create Counter-Strike: Memories' own character models, weapon models, maps, geometry, textures, and materials.
+- Use Counter-Strike 1.6 as the visual and gameplay reference for the recognizable design, proportions, silhouette, layouts, spatial relationships, and atmosphere.
+- Do not treat extracted original game files as the finished, distributable project assets.
+- Keep proprietary original game files and extracted reference assets out of the public GitHub repository. Use references only where lawfully obtained and permitted.
+- Independently create project meshes, details, textures, and materials. Do not assume that a small modification or conversion of a copyrighted asset makes it freely distributable.
+- Before public release, verify rights and permissions for references and final assets; obtain permission or replace anything that cannot lawfully be distributed.
+
+### Geometry and proportions must match CS 1.6
+This is a mandatory fidelity requirement, not an optional art preference.
+
+- **Maps:** Preserve the original scale and verified spatial dimensions: room sizes, corridor widths, ceiling heights, door/window openings, stairs, ramps, cover dimensions, sightlines, distances, chokepoints, bombsites/hostage areas, and gameplay-critical object placement.
+- Do not arbitrarily scale, widen, narrow, raise, lower, move, or redesign map geometry or gameplay spaces for visual convenience. A deviation requires a demonstrated technical necessity and explicit approval.
+- **Characters:** Preserve original CS 1.6 proportions, including overall height, body proportions, shoulder width, head size, limb lengths and thickness, stance, silhouette, and recognizable model-specific features. Do not modernize anatomy in a way that changes these proportions or silhouette.
+- **Weapons and held equipment:** Preserve original dimensions, proportions, silhouette, and recognizable shape.
+- Establish a consistent Unity world-unit scale and validate dimensions against trustworthy CS 1.6 measurements and in-game comparisons. Clearly distinguish verified measurements from provisional estimates.
+- Keep collision geometry, player capsule dimensions, camera/eye height, weapon scale, and map measurements consistent with the chosen reference scale.
+- Improve polygon quality, topology, texture resolution, materials, lighting, shadows, and environmental detail only when these changes do not alter the required geometry, proportions, gameplay spaces, or visual identity.
+- Maintain reference screenshots, measurement notes, and comparison tests for recreated maps and models.
+
+## Other foundational decisions
+
+- Build on a clean Unity project, not an unrelated ready-made FPS game.
+- Target Windows 64-bit initially.
+- **Offline First; multiplayer last.** Do not add networking SDKs, RPCs, replication, or speculative networking abstractions before the final multiplayer stage.
+- The intended later multiplayer target is a player-hosted Listen Server for up to 10 players (host + 9); networking technology is not selected until a practical proof of concept is tested.
+- A successful compile alone does not prove gameplay works. Reports must distinguish implemented, tested, partially tested, and unverified work.
+- Follow `DEVELOPMENT_RULES.md`: plan significant work, obtain explicit approval before implementation, work in complete stages, avoid unrelated changes, and report honestly.
