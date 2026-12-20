@@ -102,6 +102,7 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 - [x] Generate provisional CT/T spawn-to-A/B route centerlines and distance ranges from the original BSP collision hull; label the result as coarse static navigation, not gameplay timing.
 - [x] Sample standing and crouched player-hull corridor clearances along the four provisional median routes; record bottleneck candidates and limitations.\n- [ ] Measure and cross-check exact route lengths, sightlines, choke points, stairs, ramps, and map clearances against the player collision dimensions. Record provisional versus verified values.
 - [ ] Build an independently authored de_dust2 Unity scene with matching geometry, collision, navigation, lighting, sky, and environment.
+- [x] Trace static world-BSP sightline windows from the four provisional median spawn-to-site routes to five eye-height target points per bombsite; record the sampling limits.
 - [x] Convert measured spawn entity origins into Unity CharacterController feet-root positions using the source-derived +1 GU spawn lift and 36 GU hull half-height; preserve raw BSP origins in the reference data.
 - [x] Add source-measured gameplay layout data and a guarded Editor builder for 40 spawns, two bombsite triggers, two team-restricted buy zones, C4 objective creation, and CSMMatchManager wiring; no original map geometry is imported.
 - [ ] Execute the gameplay-layout builder in the saved production scene and validate all generated entities and manager references.

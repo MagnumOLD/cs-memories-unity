@@ -161,5 +161,24 @@ assert "site.Contains(player.CollisionCenter)" in bomb_objective
 assert "Vector3.Distance(player.CollisionCenter,transform.position)" in bomb_objective
 assert "Vector3.Distance(player.CollisionCenter,transform.position)" in hostage
 
-print("de_dust2 verified BSP bounds, layout coordinates, route references, player-hull corridor clearance data and GoldSrc-to-Unity conversions passed.")
+
+sightlines = json.loads((ROOT / "Assets/_Project/Data/Maps/de_dust2_SightlineReference.json").read_text(encoding="utf-8"))
+sightline_tool = ROOT / "tools/analyze_dust2_route_sightlines.py"
+ast.parse(sightline_tool.read_text(encoding="utf-8"))
+assert sightlines["source_sha256"] == layout["source"]["sha256"]
+assert sightlines["method"]["route_sample_spacing_gu"] == 32
+assert sightlines["method"]["route_eye_offset_gu"] == 17
+assert sightlines["method"]["target_points_per_site"] == 5
+assert set(sightlines["summary"]) == set(routes["routes"])
+for route_key, result in sightlines["summary"].items():
+    assert result["sample_count"] > 0
+    assert 0 <= result["samples_with_center_sightline"] <= result["samples_with_any_site_sightline"] <= result["sample_count"]
+    windows = result["visibility_windows"]
+    assert sum(window["visible_sample_count"] for window in windows) == result["samples_with_any_site_sightline"]
+    for window in windows:
+        assert window["first_sample_index"] <= window["last_sample_index"]
+        assert len(window["first_position_goldsrc_gu"]) == 3
+        assert len(window["last_position_goldsrc_gu"]) == 3
+
+print("de_dust2 verified BSP bounds, layout coordinates, route references, player-hull corridor clearance, route sightline data and GoldSrc-to-Unity conversions passed.")
 print("This checks recorded data and arithmetic only; it does not compile Unity or test gameplay.")

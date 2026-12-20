@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "map": "de_dust2",
+  "source_sha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286",
+  "method": {
+    "trace": "Recursive segment traversal through original render BSP nodes/leaves; solid leaf contents block the ray.",
+    "route_sample_spacing_gu": 32,
+    "route_eye_offset_gu": 17,
+    "site_target_eye_height": "bombsite floor +53 GU",
+    "target_points_per_site": 5,
+    "world_only": true
+  },
+  "limitations": [
+    "Static world BSP only; transparent surfaces and dynamic brush entities are not separately modeled.",
+    "Five target samples per site can miss narrow visible slivers.",
+    "Route centerlines are provisional graph paths, not verified player trajectories.",
+    "This is a geometric ray test, not a rendered-image or player-to-player visibility test."
+  ],
+  "summary": {
+    "info_player_start_to_A": {
+      "sample_count": 57,
+      "samples_with_any_site_sightline": 14,
+      "samples_with_center_sightline": 12,
+      "visibility_windows": [{"first_sample_index": 43, "last_sample_index": 56, "visible_sample_count": 14, "center_visible_sample_count": 12, "first_position_goldsrc_gu": [1343.11, 2511.11, 91.56], "last_position_goldsrc_gu": [1272, 2616, 168]}]
+    },
+    "info_player_start_to_B": {
+      "sample_count": 69,
+      "samples_with_any_site_sightline": 14,
+      "samples_with_center_sightline": 14,
+      "visibility_windows": [{"first_sample_index": 55, "last_sample_index": 68, "visible_sample_count": 14, "center_visible_sample_count": 14, "first_position_goldsrc_gu": [-1352, 2152, 40], "last_position_goldsrc_gu": [-1384, 2504, 48]}]
+    },
+    "info_player_deathmatch_to_A": {
+      "sample_count": 163,
+      "samples_with_any_site_sightline": 30,
+      "samples_with_center_sightline": 25,
+      "visibility_windows": [{"first_sample_index": 133, "last_sample_index": 162, "visible_sample_count": 30, "center_visible_sample_count": 25, "first_position_goldsrc_gu": [1336, 1998.96, 85.22], "last_position_goldsrc_gu": [1272, 2616, 168]}]
+    },
+    "info_player_deathmatch_to_B": {
+      "sample_count": 167,
+      "samples_with_any_site_sightline": 14,
+      "samples_with_center_sightline": 14,
+      "visibility_windows": [{"first_sample_index": 153, "last_sample_index": 166, "visible_sample_count": 14, "center_visible_sample_count": 14, "first_position_goldsrc_gu": [-1352, 2152, 40], "last_position_goldsrc_gu": [-1384, 2504, 48]}]
+    }
+  }
+}

@@ -174,6 +174,29 @@ These are **bottleneck candidates**, not claims that the route centerlines or li
 
 The machine-readable summary is `Assets/_Project/Data/Maps/de_dust2_CorridorClearanceReference.json`; the reproducible local-only-BSP tool is `tools/analyze_dust2_route_clearance.py`. The tool rejects a BSP whose SHA-256 differs from the approved source. Neither file contains original BSP geometry or proprietary textures.
 
+## Static route sightline windows
+
+A second source-level pass traces rays through the original **render BSP node/leaf tree** from the four provisional median routes to five target points inside each bombsite. It is separate from the collision-hull route graph.
+
+Method:
+- Route samples are spaced at 32 GU; the sampled route point is treated as the GoldSrc player origin and the eye is placed 17 GU above it.
+- Each bombsite target set uses the center and four quarter-span offsets, at 53 GU above the site's measured floor.
+- A recursive BSP segment traversal marks a ray blocked when it enters a solid world leaf.
+- The report records contiguous route-sample windows from which at least one target point is visible, plus the subset with a clear ray to the site center.
+
+| Route | Route samples | Any site point visible | Site center visible | First visible route point (GoldSrc GU) |
+|---|---:|---:|---:|---|
+| CT → A | 57 | 14 | 12 | (1343, 2511, 92) |
+| CT → B | 69 | 14 | 14 | (-1352, 2152, 40) |
+| T → A | 163 | 30 | 25 | (1336, 1999, 85) |
+| T → B | 167 | 14 | 14 | (-1352, 2152, 40) |
+
+All four current routes produce one contiguous visibility window in the sampled path. The exact first/last sample indices and endpoint coordinates are stored in `Assets/_Project/Data/Maps/de_dust2_SightlineReference.json`.
+
+This is a **static geometric ray result**, not a rendered screenshot or a full gameplay visibility test. Transparent world surfaces, dynamic brush entities such as `func_breakable`, players, weapons, smoke, and other dynamic occluders are not modeled. Five target points can miss narrow visible slivers, and the underlying route centerlines remain provisional. These results identify where sightlines begin along the estimated routes; they do not establish final choke-point balance or visual fidelity.
+
+The reproducible tool is `tools/analyze_dust2_route_sightlines.py`. It reads the approved local BSP and refuses a different source hash; the original BSP remains excluded from the repository.
+
 ## Local reference extraction
 
 The approved source was revalidated with:
