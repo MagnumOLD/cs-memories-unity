@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System;
 using UnityEngine;
 using CounterStrikeMemories.Player;
 using CounterStrikeMemories.Match;
@@ -23,7 +22,7 @@ namespace CounterStrikeMemories.Combat {
   public int ReserveAmmo=>activeWeapon!=null?activeWeapon.reserve:0;
   public bool IsReloading=>reloadRoutine!=null;
   public CSMWeaponDefinition ActiveWeaponDefinition=>activeWeapon!=null?activeWeapon.definition:null;
-  public event Action<CSMWeaponDefinition> WeaponChanged;
+  public event System.Action<CSMWeaponDefinition> WeaponChanged;
   public event Action<CSMWeaponDefinition> WeaponFired;
   public event Action<CSMWeaponDefinition> ReloadStarted;
   public event Action<CSMWeaponDefinition> ReloadFinished;
