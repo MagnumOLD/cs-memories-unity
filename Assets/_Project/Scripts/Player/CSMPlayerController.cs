@@ -127,7 +127,17 @@ namespace CounterStrikeMemories.Player
             playerCamera.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
         }
 
+        private void OnTriggerEnter(Collider other)
+        {
+            UpdateActiveLadder(other);
+        }
+
         private void OnTriggerStay(Collider other)
+        {
+            UpdateActiveLadder(other);
+        }
+
+        private void UpdateActiveLadder(Collider other)
         {
             CSMLadderVolume ladder = other.GetComponent<CSMLadderVolume>();
             if (ladder != null)
