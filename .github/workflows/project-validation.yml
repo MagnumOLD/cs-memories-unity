@@ -31,6 +31,8 @@ jobs:
         run: python -m py_compile tools/validate_dust2_reference.py
       - name: Test GoldSrc BSP parser
         run: python tools/test_bsp_parser.py
+      - name: Test de_dust2 face lighting and material audit
+        run: python tools/test_dust2_lighting_pipeline.py
       - name: Test local GoldSrc BSP and WAD3 texture extraction
         run: python tools/test_goldsrc_textures.py
       - name: Test local de_dust2 OBJ/MTL/TGA import package validation
