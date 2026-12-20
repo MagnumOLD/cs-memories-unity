@@ -22,6 +22,7 @@ required_controller = (
     "Vector3.Dot(velocity, primalVelocity) <= 0f",
     "allFraction == 0f",
     "CategorizeGoldSrcGround();",
+    "if (!trace.StartSolid && !trace.AllSolid)",
     "IsPlayerCenterSolid(candidateCenter, false, out bool isSolid)",
     "trace.PlaneNormal.y < GoldSrcMovementConstants.MinimumWalkableGroundNormal",
     "GoldSrcMovementConstants.ToMeters(2f)",
