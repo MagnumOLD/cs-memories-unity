@@ -43,6 +43,12 @@ namespace CounterStrikeMemories.Combat {
   [SerializeField,Min(0.1f)] float reloadSeconds=2.4f;
   [Header("World")]
   [SerializeField] CSMWeaponPickup pickupPrefab;
+  [Header("First-person presentation (optional)")]
+  [SerializeField] GameObject viewModelPrefab;
+  [SerializeField] Vector3 viewModelLocalPosition;
+  [SerializeField] Vector3 viewModelLocalEulerAngles;
+  [SerializeField] Vector3 viewModelLocalScale=Vector3.one;
+  [SerializeField] AudioClip fireAudio,reloadAudio,drawAudio;
   public string WeaponId=>weaponId; public CSMWeaponSlot Slot=>slot; public bool Automatic=>automatic;
   public float SecondsPerShot=>60f/Mathf.Max(1f,roundsPerMinute);
   public float Damage=>damage; public float RangeModifier=>rangeModifier;
@@ -58,6 +64,13 @@ namespace CounterStrikeMemories.Combat {
   public int MagazineCapacity=>magazineCapacity; public int StartingReserveAmmo=>Mathf.Min(startingReserveAmmo,maximumReserveAmmo);
   public int MaximumReserveAmmo=>maximumReserveAmmo; public float ReloadSeconds=>reloadSeconds;
   public CSMWeaponPickup PickupPrefab=>pickupPrefab;
+  public GameObject ViewModelPrefab=>viewModelPrefab;
+  public Vector3 ViewModelLocalPosition=>viewModelLocalPosition;
+  public Vector3 ViewModelLocalEulerAngles=>viewModelLocalEulerAngles;
+  public Vector3 ViewModelLocalScale=>viewModelLocalScale;
+  public AudioClip FireAudio=>fireAudio;
+  public AudioClip ReloadAudio=>reloadAudio;
+  public AudioClip DrawAudio=>drawAudio;
   public float GetSpread(bool airborne,bool moving,bool crouched,float accuracy) {
    Vector2 profile=airborne?airborneSpread:(moving?movingSpread:(crouched?crouchedSpread:standingSpread));
    float factor=spreadAccuracyMode==CSMSpreadAccuracyMode.MultiplyInaccuracy?1f-accuracy:accuracy;
