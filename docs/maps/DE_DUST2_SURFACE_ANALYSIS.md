@@ -1,46 +1,55 @@
 # de_dust2 — World-model stair and ramp surface inventory
 
-## Result
+## Regenerated result
 
 The approved, unchanged GoldSrc BSP v30 was scanned directly. Its SHA-256 was verified as:
 
 `15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286`
 
+The analyzer now applies a nine-point standing-player footprint support filter in addition to the standing collision-hull center support check. The following counts are from the regenerated local-only JSON:
+
 | Inventory | Count |
 |---|---:|
 | Upward-facing world-model render polygons | 1,680 |
-| Centers clear and supported by standing hull within 18 GU | 619 |
+| Centers clear and supported by standing collision hull within 18 GU | 619 |
+| Surfaces passing all nine footprint support probes | 464 |
 | Horizontal tread candidates | 799 |
-| Tread centers clear and supported by standing hull | 506 |
-| Connected flat-floor surface patches | 49 |
-| Faces in those flat-floor patches | 277 |
+| Tread centers clear and supported by standing collision hull | 506 |
+| Horizontal treads passing all nine footprint probes | 366 |
+| Connected flat-surface patches after footprint filtering | 38 |
+| Faces in those flat-surface patches | 218 |
 | Inclined ramp-face candidates | 158 |
-| Ramp centers clear and supported by standing hull | 108 |
-| Coplanar supported ramp surface clusters | 22 |
-| Faces in those ramp clusters | 59 |
-| Stair-like geometric clusters | 14 |
-| Faces included in stair-like clusters | 87 |
-| Stair tread centers clear and supported by standing hull | 40
+| Ramp centers clear and supported by standing collision hull | 108 |
+| Ramp faces passing all nine footprint probes | 98 |
+| Coplanar/adjacent supported ramp surface clusters | 22 |
+| Faces in those ramp clusters | 56 |
+| Geometric stair candidate groups after footprint filtering | 1 |
+| Faces in that stair candidate | 3 |
 
-These counts add a source-derived surface inventory to the existing route and player-hull clearance references. They do **not** mean that all candidates are confirmed walkable stairs or ramps.
+The single retained stair candidate consists of three horizontal faces with center elevations from 128.00 to 145.87 GU (17.87 GU total rise). Its bounds are X -1136 to -960 GU, Y -512 to -272 GU, Z 128 to 158 GU. This is a geometric candidate only; it is not proof of a confirmed playable staircase.
+
+The earlier center-only inventory (14 stair-like clusters / 87 faces, 49 flat patches / 277 faces, 22 ramp patches / 59 faces) is superseded for footprint-qualified counts. Center-only counts remain useful diagnostics but should not be presented as full-player-footprint support.
 
 ## Method
 
-- Read GoldSrc BSP v30 planes, vertices, edges, surfedges, faces, texinfo, textures, and world-model face range directly.
+- Read GoldSrc BSP v30 planes, vertices, edges, surfedges, faces, texinfo, textures, and the world-model face range directly.
 - Verify the source SHA-256 before parsing.
 - Calculate each polygon's outward-facing normal, area, centroid, and bounds in original GoldSrc coordinates.
 - Keep upward-facing world-model polygons with normal Z at least 0.55 and area at least 16 GU².
-- Mark ramp-face candidates when normal Z is 0.70–0.985, area is at least 128 GU², and the texture is not sky.
-- First require the face center to pass the standing-hull support check. Then group those supported horizontal faces when neighboring centers differ by 4–24 GU in elevation, their projected bounds are within 3 GU, and their centers are within 96 GU. A candidate cluster requires at least three faces and 12 GU of total elevation range.
-- For each candidate face center, place the standing GoldSrc hull origin 36 GU above the render surface. Count a center as supported only if that point is clear and a solid collision-hull sample is found within 18 GU directly below it.
+- For each eligible polygon center, require the standing GoldSrc collision hull to be clear at 36 GU above the surface and to encounter solid support within 18 GU below it.
+- Then sample the 32×32 GU standing-player footprint at nine XY positions: center, four edge midpoints, and four corners (15 GU radius). Each point must have an upward render-BSP support surface within 18 GU and support normal Z at least 0.55.
+- Ramp-face candidates have normal Z from 0.70 to below 0.985, area at least 128 GU², and a non-sky texture. Ramp clusters are formed only from full-footprint-supported faces with near-identical normals/planes and nearby bounds/centers.
+- Stair candidates are connected groups of full-footprint-supported horizontal faces. Adjacent tread centers must differ by 4–24 GU in elevation, projected bounds must be within 3 GU, and centers within 96 GU. A group needs at least three faces and 12 GU total elevation range.
+- Flat-surface patches group full-footprint-supported horizontal faces at matching elevation with nearby projected bounds and centers.
 
 ## Important limitations
 
 - Render polygons are not the GoldSrc player collision clip hull. An upward-facing render surface may be decorative, obstructed, or otherwise non-walkable.
-- The numeric counts in this document were generated before the full-footprint refinement and are center-only results. The analyzer now performs a separate nine-point player-footprint support check; those updated counts still need to be regenerated from the approved local BSP before they can replace the existing table.
+- The nine footprint probes are discrete samples, not continuous coverage of the entire 32×32 GU support polygon. They are a stronger candidate filter, not proof of full-footprint clearance.
+- The center support test uses the standing collision hull, while the nine offset footprint probes use the render BSP point hull and upward-facing render surfaces. This combination is a candidate filter, not a complete collision simulation.
 - Inline brush-model faces are excluded because their entity origins and angles must be applied before world-space analysis. Their local geometry needs a separate transform-aware pass.
-- Stair clusters are geometric candidates. Broad landings, ledges, and nearby stepped geometry can create false positives. The largest detected candidate contains nine tread faces across 128 GU of elevation; its detailed coordinates remain local-only.
-- Ramp candidates include sloped terrain and other inclined upward-facing surfaces; they are not yet classified by GoldSrc's actual movement slope rules. The 108 supported face centers form 22 coplanar/adjacent candidate patches (59 faces); the largest patch contains 12 faces.
+- Stair clusters are geometric candidates. Broad landings, ledges, and nearby stepped geometry can create false positives. The one retained footprint-qualified candidate is small and must be inspected against the original map before being treated as a staircase.
+- Ramp candidates include sloped terrain and other inclined upward-facing surfaces; they are not yet classified by GoldSrc's actual movement rules.
 - The analysis does not measure rendered visibility, live player traversal, or gameplay timing.
 
 ## Reproduction
@@ -54,4 +63,4 @@ python tools/test_dust2_walkable_surfaces.py
 
 The generated JSON includes exact source-derived polygon coordinates, bounds, normals, texture names, and candidate clusters. It must not be committed to the public repository. Use it as a local measurement reference, then cross-check candidate stairs and ramps against the original collision hull before creating project-owned geometry and collision.
 
-This inventory does not complete the full route, choke-point, stair, ramp, and clearance measurement task. It narrows the next collision-hull cross-check and geometry-authoring work.
+This inventory improves the floor/stair/ramp reference but does not complete the full route, choke-point, stair, ramp, and clearance task. Inline brush-model transforms and GoldSrc movement-level traversal validation remain outstanding.
