@@ -47,6 +47,7 @@ namespace CounterStrikeMemories.Player
         private bool jumpWasHeld;
         private bool crouching;
         private CollisionFlags lastCollisionFlags;
+        private CSMLadderVolume activeLadder;
 
         private float StandingHeightMeters => GoldSrcMovementConstants.ToMeters(standingHullHeight);
         private float CrouchingHeightMeters => GoldSrcMovementConstants.ToMeters(crouchingHullHeight);
@@ -122,6 +123,20 @@ namespace CounterStrikeMemories.Player
             transform.Rotate(Vector3.up, mouseX, Space.Self);
             pitch = Mathf.Clamp(pitch - mouseY, minimumPitch, maximumPitch);
             playerCamera.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        }
+
+        private void OnTriggerStay(Collider other)
+        {
+            CSMLadderVolume ladder = other.GetComponent<CSMLadderVolume>();
+            if (ladder != null)
+                activeLadder = ladder;
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            CSMLadderVolume ladder = other.GetComponent<CSMLadderVolume>();
+            if (ladder != null && activeLadder == ladder)
+                activeLadder = null;
         }
 
         private void UpdateCrouch(float deltaTime)
@@ -229,6 +244,12 @@ namespace CounterStrikeMemories.Player
 
             float wishSpeed = maximumSpeed * input.magnitude;
 
+            if (activeLadder != null)
+            {
+                SimulateLadderMovement(input, deltaTime, jumpPressed);
+                return;
+            }
+
             if (grounded)
             {
                 // A small downward bias is only a Unity CharacterController grounding aid.
@@ -260,6 +281,44 @@ namespace CounterStrikeMemories.Player
                 verticalVelocity = 0f;
             else if (!grounded)
                 verticalVelocity -= gravity * deltaTime * 0.5f;
+        }
+
+        private void SimulateLadderMovement(Vector2 input, float deltaTime, bool jumpPressed)
+        {
+            Vector3 normal = activeLadder.transform.forward.normalized;
+
+            if (jumpPressed)
+            {
+                Vector3 launchVelocity = normal * 270f;
+                lastCollisionFlags = character.Move(
+                    launchVelocity * GoldSrcMovementConstants.MetersPerUnit * deltaTime);
+                planarVelocity = Vector3.zero;
+                verticalVelocity = 0f;
+                activeLadder = null;
+                return;
+            }
+
+            float climbSpeed = Mathf.Min(200f, maximumSpeed);
+            if (crouching)
+                climbSpeed *= crouchMoveScale;
+
+            Vector3 viewForward = playerCamera != null ? playerCamera.transform.forward : transform.forward;
+            Vector3 requestedVelocity = viewForward * (input.y * climbSpeed) +
+                                        transform.right * (input.x * climbSpeed);
+            Vector3 perpendicular = Vector3.Cross(Vector3.up, normal).normalized;
+            float intoLadder = Vector3.Dot(requestedVelocity, normal);
+            Vector3 lateralVelocity = requestedVelocity - normal * intoLadder;
+            Vector3 climbAxis = Vector3.Cross(normal, perpendicular).normalized;
+            Vector3 ladderVelocity = lateralVelocity - intoLadder * climbAxis;
+
+            if (input.sqrMagnitude < 0.0001f)
+                ladderVelocity = Vector3.zero;
+
+            lastCollisionFlags = character.Move(
+                ladderVelocity * GoldSrcMovementConstants.MetersPerUnit * deltaTime);
+            Vector3 resolvedVelocity = character.velocity * GoldSrcMovementConstants.UnitsPerMeter;
+            planarVelocity = new Vector3(resolvedVelocity.x, 0f, resolvedVelocity.z);
+            verticalVelocity = resolvedVelocity.y;
         }
 
         private bool HasGroundAhead()

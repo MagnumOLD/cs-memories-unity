@@ -44,6 +44,7 @@ namespace CounterStrikeMemories.Editor
             BuildCrouchTunnel(wall, accent);
             BuildCorridor(wall);
             BuildEdgeFrictionTest(wall);
+            BuildLadderTest(wall, accent);
 
             GameObject player = new GameObject("Player");
             player.transform.position = new Vector3(0f, 0.02f, -18f);

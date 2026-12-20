@@ -38,7 +38,7 @@ for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight 
 controller = require("Assets/_Project/Scripts/Player/CSMPlayerController.cs", "player controller")
 for token in ("CharacterController", "HandleLook", "SimulateMovement", "SimulateMovementStep", "MaxMovementStepSeconds", "Mathf.CeilToInt", "UpdateCrouch",
               "ApplyGroundFriction", "AccelerateGround", "AccelerateAir", "airAcceleration",
-              "jumpWasHeld", "staminaTimerMilliseconds", "mouseSensitivity * mouseYaw", "mouseSensitivity * mousePitch", "ApplyBunnyHopSpeedPenalty", "GetStaminaVelocityScale", "including the first movement command immediately after a jump", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
+              "jumpWasHeld", "staminaTimerMilliseconds", "mouseSensitivity * mouseYaw", "mouseSensitivity * mousePitch", "ApplyBunnyHopSpeedPenalty", "GetStaminaVelocityScale", "SimulateLadderMovement", "OnTriggerStay", "OnTriggerExit", "including the first movement command immediately after a jump", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
     if controller and token not in controller:
         errors.append(f"Player controller is missing expected implementation marker: {token}")
 if controller:
@@ -72,7 +72,7 @@ builder = require("Assets/_Project/Editor/CSMPrototypeSceneBuilder.cs", "prototy
 for token in ("MovementPrototype.unity", "Build Movement Prototype Scene", "CharacterController",
               "CreatePrimitive", "GoldSrcMovementConstants.ToMeters", "18 GU Step Test",
               "JumpHeight", "Crouch Tunnel Roof", "BuildEdgeFrictionTest",
-              "BuildSlopeTests", "30 Degree Slope Test", "45 Degree Slope Limit Test",
+              "BuildSlopeTests", "30 Degree Slope Test", "45 Degree Slope Limit Test", "BuildLadderTest", "GoldSrc Ladder Test",
               "camera.fieldOfView = 74f"):
     if builder and token not in builder:
         errors.append(f"Scene builder is missing expected implementation marker: {token}")
@@ -82,6 +82,7 @@ for token in ("250 GU/s", "0.333", "0.52", "268.3282 GU/s", "World scale", "Veri
     if baseline and token not in baseline:
         errors.append(f"Controller baseline documentation is missing: {token}")
 require("Assets/_Project/Editor/CSMPrototypeSceneValidator.cs", "prototype scene validator")
+require("Assets/_Project/Scripts/Player/CSMLadderVolume.cs", "ladder trigger volume")
 require("DEVELOPMENT_RULES.md", "development rules")
 require("docs/APPROVED_PROJECT_DECISIONS.md", "approved project decisions")
 require("docs/PROJECT_ROADMAP.md", "project roadmap")

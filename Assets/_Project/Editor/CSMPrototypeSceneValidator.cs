@@ -59,7 +59,8 @@ namespace CounterStrikeMemories.Editor
                 "30 Degree Slope Test",
                 "45 Degree Slope Limit Test",
                 "Crouch Tunnel Roof",
-                "Edge Friction Platform"
+                "Edge Friction Platform",
+                "GoldSrc Ladder Test"
             };
 
             foreach (string objectName in requiredObjects)
