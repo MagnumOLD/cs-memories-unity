@@ -143,16 +143,16 @@ Distances are 3D graph estimates from each snapped spawn node to the nearest gro
 
 ## Sampled collision clearance along grounded routes
 
-Clearance probes use ground-supported samples of the rebuilt paths. Standing hull 1 and crouched-player hull 3 are checked at 16 GU intervals. Width is the 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center. Headroom is estimated by translating the standing hull upward in 4 GU increments and adding its 72 GU height. The support probe searches downward at 1 GU precision and accepts up to 18 GU.
+Clearance probes use ground-supported samples of the rebuilt paths. Standing hull 1 and crouched-player hull 3 are checked at 8 GU intervals. Lateral clearance is sampled every 2 GU, and headroom is estimated by translating the standing hull upward in 2 GU increments and adding its 72 GU height. The support probe searches downward at 1 GU precision and accepts up to 18 GU. Width is the 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center.
 
 | Route | Ground-supported clearance samples | Minimum equivalent width | Minimum estimated headroom |
 |---|---:|---:|---:|
-| CT → A | 118 / 118 | 72 GU (1.8288 m) | 136 GU (3.4544 m) |
-| CT → B | 135 / 135 | 80 GU (2.0320 m) | 148 GU (3.7592 m) |
-| T → A | 325 / 325 | 72 GU (1.8288 m) | 116 GU (2.9464 m) |
-| T → B | 322 / 322 | 80 GU (2.0320 m) | 148 GU (3.7592 m) |
+| CT → A | 251 / 251 | 76 GU (1.9304 m) | 132 GU (3.3528 m) |
+| CT → B | 278 / 278 | 74 GU (1.8796 m) | 150 GU (3.8100 m) |
+| T → A | 677 / 677 | 74 GU (1.8796 m) | 104 GU (2.6416 m) |
+| T → B | 686 / 686 | 60 GU (1.5240 m) | 104 GU (2.6416 m) |
 
-These are sampled collision-hull clearances, not direct render-polygon measurements. Lateral probes are capped at 256 GU per side, so broad open areas can hit the cap. The narrowest samples are bottleneck candidates for later geometry inspection, not proof that no tighter unsampled section exists. Dynamic breakable models and live player movement are not simulated in this clearance pass.
+These are denser sampled collision-hull clearances, not direct render-polygon measurements. Lateral probes are capped at 256 GU per side, so broad open areas can hit the cap. The narrowest sample is 60 GU on the T → B representative route; this is a bottleneck candidate for inspection, not proof that no tighter unsampled section exists. Dynamic breakable models, ladders, jumps, and live player movement are not simulated in this clearance pass.
 
 ## Static route sightline windows
 

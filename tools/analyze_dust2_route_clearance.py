@@ -92,7 +92,7 @@ def ground_support_gap(standing_hull, point, max_drop=64, step=1):
     return None
 
 
-def vertical_headroom(standing_hull, point, max_rise=512, step=4):
+def vertical_headroom(standing_hull, point, max_rise=512, step=2):
     last_clear_rise = 0
     for rise in range(step, max_rise + 1, step):
         candidate = (point[0], point[1], point[2] + rise)
@@ -106,7 +106,7 @@ def analyze_route(route, standing_hull, crouched_hull):
     waypoints = route["median_route_waypoints_goldsrc_gu"]
     if len(waypoints) < 2:
         raise ValueError("A route must contain at least two waypoints")
-    samples = sample_polyline(waypoints, spacing=16.0)
+    samples = sample_polyline(waypoints, spacing=8.0)
     measurements = []
     for index, point in enumerate(samples):
         if index == 0:
@@ -189,10 +189,10 @@ def main():
         "map": "de_dust2",
         "source_sha256": digest,
         "method": {
-            "route_sampling_spacing_gu": 16,
-            "lateral_sampling_step_gu": 4,
+            "route_sampling_spacing_gu": 8,
+            "lateral_sampling_step_gu": 2,
             "maximum_lateral_probe_gu": 256,
-            "vertical_probe_step_gu": 4,
+            "vertical_probe_step_gu": 2,
             "maximum_vertical_probe_gu": 512,
             "ground_support_probe_step_gu": 1,
             "maximum_ground_support_probe_gu": 64,
@@ -206,7 +206,7 @@ def main():
         "limitations": [
             "Equivalent width is 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center; it is a sampled estimate, not a direct polygon-to-polygon measurement.",
             "Headroom is estimated by moving the standing hull upward in 4 GU increments from the route sample; the result is the last safe offset plus 72 GU hull height, not a direct ceiling-surface measurement.",
-            "Width and headroom summaries use only samples with standing-hull ground support within 8 GU; the provisional centerline itself is not a continuous grounded trajectory.",
+            "Width and headroom summaries use only samples with standing-hull ground support within 18 GU; the provisional centerline itself is not a continuous grounded trajectory.",
             "Dynamic func_breakable models, jumps, ladders, floor-following corrections, and player movement are not simulated.",
             "Route centerlines are provisional median graph paths, not verified player trajectories.",
         ],

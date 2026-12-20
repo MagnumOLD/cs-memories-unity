@@ -1,1 +1,228 @@
-{"schema_version":1,"map":"de_dust2","source_sha256":"15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286","method":{"route_sampling_spacing_gu":16,"lateral_sampling_step_gu":4,"maximum_lateral_probe_gu":256,"vertical_probe_step_gu":4,"maximum_vertical_probe_gu":512,"ground_support_probe_step_gu":1,"maximum_ground_support_probe_gu":64,"ground_support_tolerance_gu":18,"standing_hull_height_gu":72,"standing_player_hull":1,"crouched_player_hull":3,"world_hull_1_root":0,"world_hull_3_root":4521},"limitations":["Equivalent width is the 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center; it is a sampled cross-section estimate, not a direct polygon-to-polygon measurement.","Headroom is estimated by translating the standing hull upward in 4 GU increments and adding its 72 GU height; it is not a direct ceiling-surface measurement.","Width and headroom summaries use only samples with standing-hull ground support within 18 GU; the route polylines are separately validated at 4 GU intervals.","Dynamic func_breakable models, jumps, ladders, floor-following corrections, and player movement are not simulated."],"routes":{"info_player_start_to_A":{"sample_count":118,"standing_clear_samples":118,"crouched_clear_samples":118,"ground_supported_samples":118,"unsupported_or_airborne_samples":0,"ground_support_coverage":1.0,"clearance_scope":"Ground-supported samples only; sampled estimates along a grounded graph route.","equivalent_corridor_width_gu":{"min":72,"p10":156,"median":280,"p90":468},"vertical_headroom_gu":{"min":136,"p10":184,"median":288,"p90":384,"unbounded_within_probe_samples":0},"narrowest_sample":{"point_goldsrc_gu":[1304.0,2776.0,160.0],"standing_clear":true,"crouched_clear":true,"left_center_clearance_gu":12,"right_center_clearance_gu":28,"equivalent_corridor_width_gu":72,"ground_support_gap_gu":7,"vertical_headroom_gu":192},"lowest_headroom_sample":{"point_goldsrc_gu":[552.0,2248.0,-80.0],"standing_clear":true,"crouched_clear":true,"left_center_clearance_gu":40,"right_center_clearance_gu":136,"equivalent_corridor_width_gu":208,"ground_support_gap_gu":3,"vertical_headroom_gu":136}},"info_player_deathmatch_to_A":{"sample_count":325,"standing_clear_samples":325,"crouched_clear_samples":325,"ground_supported_samples":325,"unsupported_or_airborne_samples":0,"ground_support_coverage":1.0,"clearance_scope":"Ground-supported samples only; sampled estimates along a grounded graph route.","equivalent_corridor_width_gu":{"min":72,"p10":160,"median":304,"p90":512},"vertical_headroom_gu":{"min":116,"p10":184,"median":248,"p90":344,"unbounded_within_probe_samples":0},"narrowest_sample":{"point_goldsrc_gu":[1304.0,2776.0,160.0],"standing_clear":true,"crouched_clear":true,"left_center_clearance_gu":12,"right_center_clearance_gu":28,"equivalent_corridor_width_gu":72,"ground_support_gap_gu":7,"vertical_headroom_gu":192},"lowest_headroom_sample":{"point_goldsrc_gu":[712.0,792.0,40.0],"standing_clear":true,"crouched_clear":true,"left_center_clearance_gu":240,"right_center_clearance_gu":8,"equivalent_corridor_width_gu":280,"ground_support_gap_gu":5,"vertical_headroom_gu":116}},"info_player_start_to_B":{"sample_count":135,"standing_clear_samples":135,"crouched_clear_samples":135,"ground_supported_samples":135,"unsupported_or_airborne_samples":0,"ground_support_coverage":1.0,"clearance_scope":"Ground-supported samples only; sampled estimates along a grounded graph route.","equivalent_corridor_width_gu":{"min":80,"p10":220,"median":316,"p90":544},"vertical_headroom_gu":{"min":148,"p10":152,"median":248,"p90":372,"unbounded_within_probe_samples":0},"narrowest_sample":{"point_goldsrc_gu":[-1300.8,2177.6,40.0],"standing_clear":true,"crouched_clear":true,"left_center_clearance_gu":12,"right_center_clearance_gu":36,"equivalent_corridor_width_gu":80,"ground_support_gap_gu":5,"vertical_headroom_gu":152},"lowest_headroom_sample":{"point_goldsrc_gu":[-224.0,2112.0,-84.0],"standing_clear":true,"crouched_clear":true,"left_center_clearance_gu":112,"right_center_clearance_gu":80,"equivalent_corridor_width_gu":224,"ground_support_gap_gu":9,"vertical_headroom_gu":148}},"info_player_deathmatch_to_B":{"sample_count":322,"standing_clear_samples":322,"crouched_clear_samples":322,"ground_supported_samples":322,"unsupported_or_airborne_samples":0,"ground_support_coverage":1.0,"clearance_scope":"Ground-supported samples only; sampled estimates along a grounded graph route.","equivalent_corridor_width_gu":{"min":80,"p10":216,"median":296,"p90":336},"vertical_headroom_gu":{"min":148,"p10":216,"median":344,"p90":408,"unbounded_within_probe_samples":0},"narrowest_sample":{"point_goldsrc_gu":[-1300.8,2177.6,40.0],"standing_clear":true,"crouched_clear":true,"left_center_clearance_gu":12,"right_center_clearance_gu":36,"equivalent_corridor_width_gu":80,"ground_support_gap_gu":5,"vertical_headroom_gu":152},"lowest_headroom_sample":{"point_goldsrc_gu":[-1352.0,2152.0,40.0],"standing_clear":true,"crouched_clear":true,"left_center_clearance_gu":56,"right_center_clearance_gu":16,"equivalent_corridor_width_gu":104,"ground_support_gap_gu":5,"vertical_headroom_gu":148}}}}
+{
+  "schema_version": 1,
+  "map": "de_dust2",
+  "source_sha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286",
+  "method": {
+    "route_sampling_spacing_gu": 8,
+    "lateral_sampling_step_gu": 2,
+    "maximum_lateral_probe_gu": 256,
+    "vertical_probe_step_gu": 2,
+    "maximum_vertical_probe_gu": 512,
+    "ground_support_probe_step_gu": 1,
+    "maximum_ground_support_probe_gu": 64,
+    "ground_support_tolerance_gu": 18,
+    "standing_hull_height_gu": 72,
+    "standing_player_hull": 1,
+    "crouched_player_hull": 3,
+    "world_hull_1_root": 0,
+    "world_hull_3_root": 4521
+  },
+  "limitations": [
+    "Equivalent width is the 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center; it is a sampled cross-section estimate, not a direct polygon-to-polygon measurement.",
+    "Dynamic func_breakable models, jumps, ladders, floor-following corrections, and player movement are not simulated.",
+    "The route centerlines are provisional median graph paths, not verified player trajectories.",
+    "Width and headroom summaries use only samples with standing-hull ground support within 18 GU; the provisional centerline itself is not a continuous grounded trajectory."
+  ],
+  "routes": {
+    "info_player_start_to_A": {
+      "sample_count": 251,
+      "standing_clear_samples": 251,
+      "crouched_clear_samples": 251,
+      "ground_supported_samples": 251,
+      "unsupported_or_airborne_samples": 0,
+      "ground_support_coverage": 1,
+      "clearance_scope": "Ground-supported samples only; not a continuous grounded route measurement.",
+      "equivalent_corridor_width_gu": {
+        "min": 76,
+        "p10": 156,
+        "median": 288,
+        "p90": 456
+      },
+      "vertical_headroom_gu": {
+        "min": 132,
+        "p10": 186,
+        "median": 296,
+        "p90": 390,
+        "unbounded_within_probe_samples": 0
+      },
+      "narrowest_sample": {
+        "point_goldsrc_gu": [
+          589.33,
+          2269.33,
+          -69.33
+        ],
+        "standing_clear": true,
+        "crouched_clear": true,
+        "left_center_clearance_gu": 26,
+        "right_center_clearance_gu": 18,
+        "equivalent_corridor_width_gu": 76,
+        "ground_support_gap_gu": 4,
+        "vertical_headroom_gu": 424
+      },
+      "lowest_headroom_sample": {
+        "point_goldsrc_gu": [
+          557.33,
+          2253.33,
+          -77.33
+        ],
+        "standing_clear": true,
+        "crouched_clear": true,
+        "left_center_clearance_gu": 48,
+        "right_center_clearance_gu": 18,
+        "equivalent_corridor_width_gu": 98,
+        "ground_support_gap_gu": 4,
+        "vertical_headroom_gu": 132
+      }
+    },
+    "info_player_start_to_B": {
+      "sample_count": 278,
+      "standing_clear_samples": 278,
+      "crouched_clear_samples": 278,
+      "ground_supported_samples": 278,
+      "unsupported_or_airborne_samples": 0,
+      "ground_support_coverage": 1,
+      "clearance_scope": "Ground-supported samples only; not a continuous grounded route measurement.",
+      "equivalent_corridor_width_gu": {
+        "min": 74,
+        "p10": 202,
+        "median": 304,
+        "p90": 400
+      },
+      "vertical_headroom_gu": {
+        "min": 150,
+        "p10": 186,
+        "median": 250,
+        "p90": 378,
+        "unbounded_within_probe_samples": 0
+      },
+      "narrowest_sample": {
+        "point_goldsrc_gu": [
+          -1293.33,
+          2178.67,
+          40
+        ],
+        "standing_clear": true,
+        "crouched_clear": true,
+        "left_center_clearance_gu": 4,
+        "right_center_clearance_gu": 38,
+        "equivalent_corridor_width_gu": 74,
+        "ground_support_gap_gu": 5,
+        "vertical_headroom_gu": 154
+      },
+      "lowest_headroom_sample": {
+        "point_goldsrc_gu": [
+          -1320,
+          2152,
+          40
+        ],
+        "standing_clear": true,
+        "crouched_clear": true,
+        "left_center_clearance_gu": 24,
+        "right_center_clearance_gu": 32,
+        "equivalent_corridor_width_gu": 88,
+        "ground_support_gap_gu": 5,
+        "vertical_headroom_gu": 150
+      }
+    },
+    "info_player_deathmatch_to_A": {
+      "sample_count": 677,
+      "standing_clear_samples": 677,
+      "crouched_clear_samples": 677,
+      "ground_supported_samples": 677,
+      "unsupported_or_airborne_samples": 0,
+      "ground_support_coverage": 1,
+      "clearance_scope": "Ground-supported samples only; not a continuous grounded route measurement.",
+      "equivalent_corridor_width_gu": {
+        "min": 74,
+        "p10": 238,
+        "median": 290,
+        "p90": 488
+      },
+      "vertical_headroom_gu": {
+        "min": 104,
+        "p10": 186,
+        "median": 250,
+        "p90": 346,
+        "unbounded_within_probe_samples": 0
+      },
+      "narrowest_sample": {
+        "point_goldsrc_gu": [
+          632,
+          264,
+          40
+        ],
+        "standing_clear": true,
+        "crouched_clear": true,
+        "left_center_clearance_gu": 40,
+        "right_center_clearance_gu": 2,
+        "equivalent_corridor_width_gu": 74,
+        "ground_support_gap_gu": 5,
+        "vertical_headroom_gu": 154
+      },
+      "lowest_headroom_sample": {
+        "point_goldsrc_gu": [
+          717.33,
+          797.33,
+          40
+        ],
+        "standing_clear": true,
+        "crouched_clear": true,
+        "left_center_clearance_gu": 256,
+        "right_center_clearance_gu": 2,
+        "equivalent_corridor_width_gu": 290,
+        "ground_support_gap_gu": 5,
+        "vertical_headroom_gu": 104
+      }
+    },
+    "info_player_deathmatch_to_B": {
+      "sample_count": 686,
+      "standing_clear_samples": 686,
+      "crouched_clear_samples": 686,
+      "ground_supported_samples": 686,
+      "unsupported_or_airborne_samples": 0,
+      "ground_support_coverage": 1,
+      "clearance_scope": "Ground-supported samples only; not a continuous grounded route measurement.",
+      "equivalent_corridor_width_gu": {
+        "min": 60,
+        "p10": 190,
+        "median": 294,
+        "p90": 338
+      },
+      "vertical_headroom_gu": {
+        "min": 104,
+        "p10": 218,
+        "median": 346,
+        "p90": 418,
+        "unbounded_within_probe_samples": 0
+      },
+      "narrowest_sample": {
+        "point_goldsrc_gu": [
+          -290.67,
+          786.67,
+          34.67
+        ],
+        "standing_clear": true,
+        "crouched_clear": true,
+        "left_center_clearance_gu": 2,
+        "right_center_clearance_gu": 26,
+        "equivalent_corridor_width_gu": 60,
+        "ground_support_gap_gu": 4,
+        "vertical_headroom_gu": 352
+      },
+      "lowest_headroom_sample": {
+        "point_goldsrc_gu": [
+          -461.33,
+          1693.33,
+          -88
+        ],
+        "standing_clear": true,
+        "crouched_clear": true,
+        "left_center_clearance_gu": 2,
+        "right_center_clearance_gu": 256,
+        "equivalent_corridor_width_gu": 290,
+        "ground_support_gap_gu": 5,
+        "vertical_headroom_gu": 104
+      }
+    }
+  }
+}
