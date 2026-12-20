@@ -3,6 +3,7 @@
 import importlib.util
 import io
 import struct
+import tempfile
 import wave
 import zipfile
 import unittest
@@ -85,8 +86,6 @@ class StudioModelInspectorTests(unittest.TestCase):
         self.assertEqual(result["textures"][0]["name"], "weapon_skin")
 
     def test_audits_zip_models_and_pcm_wav_without_extracting(self):
-        with zipfile.ZipFile(io.BytesIO(), "w") as archive:
-            pass
         wav_bytes = io.BytesIO()
         with wave.open(wav_bytes, "wb") as wav:
             wav.setnchannels(1)
@@ -97,7 +96,7 @@ class StudioModelInspectorTests(unittest.TestCase):
         with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as archive:
             archive.writestr("models/v_ak47.mdl", make_mdl())
             archive.writestr("sound/reload.wav", wav_bytes.getvalue())
-        with __import__("tempfile").TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory() as td:
             archive_path = Path(td) / "assets.zip"
             archive_path.write_bytes(zip_buffer.getvalue())
             result = MODULE.inspect_archive(archive_path)
