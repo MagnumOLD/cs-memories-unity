@@ -27,7 +27,7 @@ for token in (
     "bombTargets != 2",
     "buyZones != 2",
     "breakableTargets.SetEquals(bombTargetsLinked)",
-    "GetComponentsInChildren<CSMGoldSrcBrushEntityMetadata>(true).Length != 42",
+    "metadata.Length != 42 || inline.childCount != 42",
     "if (spawns.Length != 40)",
     "if (sites.Length != 2 || !HasBombsite(sites, \"A\") || !HasBombsite(sites, \"B\"))",
     "if (zones.Length != 2)",
