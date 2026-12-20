@@ -107,3 +107,10 @@ Relevant renderer source:
 - Gamma rebuild entry point: https://github.com/FWGS/xash3d/blob/master/engine/client/gl_rmain.c
 
 This is a renderer-source reference from Xash3D, not proof that every detail matches the original retail CS 1.6 renderer. Dust2's BSP audit has only light style 0, so animated lightstyle channels are absent, but gamma conversion, style scaling, overbright behavior, material blending, and dynamic lighting still matter. Keep the original raw samples intact; implement and validate the Unity renderer path separately rather than baking an assumed gamma transform into the atlas exporter.
+
+
+## Route-clearance regeneration
+
+The same pipeline also regenerates `de_dust2_CorridorClearanceReference.schema2.json` from the pinned BSP and the committed source-hash-bound route reference. The clearance analyzer now rejects a route file with a different BSP hash, wrong map name, missing/extra CT/T-to-A/B route, or malformed waypoint. This prevents an older clearance file from being mistaken for measurements of the current route centerlines.
+
+The schema-2 output is local-only and is included in `pipeline_manifest.json` with its SHA-256. It replaces older local clearance exports; do not commit the generated file or treat historical schema-1 summary numbers as current schema-2 choke-window measurements. The pipeline requires the approved original BSP locally; it does not fetch or publish proprietary source assets.
