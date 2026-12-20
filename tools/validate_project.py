@@ -114,7 +114,7 @@ for source, tokens, label in (
     (weaponPickup, ("Configure", "MagazineAmmo", "ReserveAmmo"), "weapon pickup"),
     (combatDefinition, ("viewModelPrefab", "ViewModelLocalPosition", "FireAudio", "ReloadAudio", "DrawAudio"), "weapon presentation definition"),
     (combatController, ("WeaponChanged?.Invoke", "WeaponFired?.Invoke", "ReloadStarted?.Invoke", "ReloadFinished?.Invoke", "ReloadCancelled?.Invoke", "ActiveWeaponDefinition"), "weapon presentation notifications"),
-    (viewModel, ("WeaponChanged +=", "WeaponFired +=", "ReloadStarted +=", "ReloadFinished +=", "ReloadCancelled +=", "Instantiate(definition.ViewModelPrefab, playerCamera.transform, false)", "SetTrigger", "PlayOneShot", "OnDisable"), "first-person weapon presentation"),
+    (viewModel, ("WeaponChanged +=", "WeaponFired +=", "ReloadStarted +=", "ReloadFinished +=", "ReloadCancelled +=", "reloadFinishedTrigger", "reloadCancelledTrigger", "OnReloadFinished", "OnReloadCancelled", "Instantiate(definition.ViewModelPrefab, playerCamera.transform, false)", "SetTrigger", "PlayOneShot", "OnDisable"), "first-person weapon presentation"),
     (impactSurface, ("SpawnImpact", "impactPrefab"), "impact surface"),
 ):
     for token in tokens:
