@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System;
 using UnityEngine;
 using CounterStrikeMemories.Player;
 using CounterStrikeMemories.Match;
@@ -21,6 +22,12 @@ namespace CounterStrikeMemories.Combat {
   public int MagazineAmmo=>activeWeapon!=null?activeWeapon.magazine:0;
   public int ReserveAmmo=>activeWeapon!=null?activeWeapon.reserve:0;
   public bool IsReloading=>reloadRoutine!=null;
+  public CSMWeaponDefinition ActiveWeaponDefinition=>activeWeapon!=null?activeWeapon.definition:null;
+  public event Action<CSMWeaponDefinition> WeaponChanged;
+  public event Action<CSMWeaponDefinition> WeaponFired;
+  public event Action<CSMWeaponDefinition> ReloadStarted;
+  public event Action<CSMWeaponDefinition> ReloadFinished;
+  public event Action<CSMWeaponDefinition> ReloadCancelled;
   void Awake(){
    if(playerCamera==null)playerCamera=GetComponentInChildren<Camera>();if(playerRoot==null)playerRoot=transform;
    AddStarting(startingPrimary);AddStarting(startingSecondary);SelectSlot(CSMWeaponSlot.Primary);
@@ -41,12 +48,12 @@ namespace CounterStrikeMemories.Combat {
   public bool GiveWeapon(CSMWeaponDefinition definition){if(definition==null)return false;WeaponState old=FindSlot(definition.Slot);if(old!=null)inventory.Remove(old);var state=new WeaponState(definition,definition.MagazineCapacity,definition.StartingReserveAmmo);inventory.Add(state);SelectSlot(definition.Slot);return true;}
   public bool AddReserveAmmo(int amount){if(activeWeapon==null||amount<=0)return false;int before=activeWeapon.reserve;activeWeapon.reserve=Mathf.Min(activeWeapon.definition.MaximumReserveAmmo,before+amount);return activeWeapon.reserve>before;}
   public void ResetForRound(){CancelReload();nextFireTime=Time.time;combatAllowed=false;}
-  public void ClearInventory(){CancelReload();inventory.Clear();activeWeapon=null;ApplyMovementSpeed();}
+  public void ClearInventory(){CancelReload();inventory.Clear();activeWeapon=null;ApplyMovementSpeed();WeaponChanged?.Invoke(null);}
   void AddStarting(CSMWeaponDefinition d){if(d!=null&&FindSlot(d.Slot)==null)inventory.Add(new WeaponState(d,d.MagazineCapacity,d.StartingReserveAmmo));}
   WeaponState FindSlot(CSMWeaponSlot slot){return inventory.Find(w=>w.definition.Slot==slot);}
   void SelectSlot(CSMWeaponSlot slot){
    WeaponState selected=FindSlot(slot);if(selected==null||selected==activeWeapon)return;
-   CancelReload();activeWeapon=selected;activeWeapon.accuracy=activeWeapon.definition.InitialAccuracy;activeWeapon.shotsFired=0;activeWeapon.lastShotTime=-1f;nextFireTime=Time.time+0.15f;if(initialized)ApplyMovementSpeed();
+   CancelReload();activeWeapon=selected;activeWeapon.accuracy=activeWeapon.definition.InitialAccuracy;activeWeapon.shotsFired=0;activeWeapon.lastShotTime=-1f;nextFireTime=Time.time+0.15f;if(initialized)ApplyMovementSpeed();WeaponChanged?.Invoke(activeWeapon.definition);
   }
   void ApplyMovementSpeed(){
    CSMPlayerController movement=GetComponent<CSMPlayerController>();
@@ -71,6 +78,7 @@ namespace CounterStrikeMemories.Combat {
    Vector3 direction=(playerCamera.transform.forward+playerCamera.transform.right*jitter.x+playerCamera.transform.up*jitter.y).normalized;
    state.magazine--;nextFireTime=Time.time+w.SecondsPerShot;
    FireRay(playerCamera.transform.position,direction,w);
+   WeaponFired?.Invoke(w);
    if(state.lastShotTime>=0f&&elapsed>w.RecoilResetDelay)state.shotsFired=0;
    state.shotsFired++;state.accuracy=w.AdvanceAccuracyAfterShot(state.accuracy,state.shotsFired);
    ApplyRecoil(state,airborne,movingForRecoil,crouched);
@@ -106,7 +114,7 @@ namespace CounterStrikeMemories.Combat {
    if(movement!=null)movement.ApplyWeaponRecoil(pitch,yaw,profile.upMaximum,profile.lateralMaximum,direction);
    else if(playerRoot!=null)playerRoot.Rotate(Vector3.up,direction*yaw,Space.Self);
   }
-  void BeginReload(){if(activeWeapon==null||reloadRoutine!=null||activeWeapon.magazine>=activeWeapon.definition.MagazineCapacity||activeWeapon.reserve<=0)return;reloadRoutine=StartCoroutine(ReloadRoutine(activeWeapon));}
+  void BeginReload(){if(activeWeapon==null||reloadRoutine!=null||activeWeapon.magazine>=activeWeapon.definition.MagazineCapacity||activeWeapon.reserve<=0)return;ReloadStarted?.Invoke(activeWeapon.definition);reloadRoutine=StartCoroutine(ReloadRoutine(activeWeapon));}
   IEnumerator ReloadRoutine(WeaponState state){
    yield return new WaitForSeconds(state.definition.ReloadSeconds);
    if(state==activeWeapon){int amount=Mathf.Min(state.definition.MagazineCapacity-state.magazine,state.reserve);state.magazine+=amount;state.reserve-=amount;state.accuracy=state.definition.InitialAccuracy;state.shotsFired=0;state.lastShotTime=-1f;}
