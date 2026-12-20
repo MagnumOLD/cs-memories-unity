@@ -91,7 +91,7 @@ The Editor utility creates Assets/_Project/Scenes/MovementPrototype.unity if it 
 - a long flat runway with 250 GU distance markers;
 - an edge-friction platform crossing the ground boundary;
 - a single 18 GU step and a six-step staircase with 18 GU risers;
-- 30-degree and 45-degree slope tests;
+- 30-degree, 45-degree, and 46-degree slope tests;
 - a 74-degree vertical camera FOV, corresponding approximately to a 90-degree horizontal FOV at 4:3;
 - jump-height platforms at 24, 36 and 45 GU;
 - a 40 GU-high crouch tunnel;
@@ -105,7 +105,7 @@ Manual command: Counter-Strike Memories > Build Movement Prototype Scene.
 - Open with Unity Editor 6000.6.12f1 and confirm the project imports and all scripts compile.
 - Confirm the generated scene and materials are created without errors.
 - Test acceleration, stopping distance, air strafing, edge friction, pre-impulse full-vector bunny-hop limiter, grounded fuser2 horizontal penalty and vertical jump-impulse scaling, jump apex, smoothstep crouch transition, immediate uncrouch and overhead clearance.
-- Test step height, stairs, 30/45-degree slopes, wall sliding and frame-rate variation.
+- Test step height, stairs, 30/45/46-degree slopes, wall sliding and frame-rate variation.
 - Confirm camera FOV and mouse sensitivity against the reference client at the target display aspect ratio. The code now exposes the GoldSrc sensitivity, yaw, and pitch multipliers explicitly, but the effective hardware-to-game response is not yet calibrated in Play Mode.
 - Compare movement and mouse response against a clean CS 1.6 reference with known weapon, server and client settings.
 - Build and run Windows x64.

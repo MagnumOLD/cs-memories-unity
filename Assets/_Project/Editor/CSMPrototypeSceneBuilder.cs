@@ -124,7 +124,7 @@ namespace CounterStrikeMemories.Editor
             // Validate the CharacterController's 45-degree walkable-slope boundary.
             CreateRamp("30 Degree Slope Test", new Vector3(13f, 0.78f, 0f), 3f, 3f, 30f, wall);
             CreateRamp("45 Degree Slope Limit Test", new Vector3(19f, 1.08f, 0f), 3f, 3f, 45f, accent);
-            CreateRamp("46 Degree Steep Slope Test", new Vector3(25f, 1.2f, 0f), 3f, 3f, 46f, wall);
+            CreateRamp("46 Degree Steep Slope Test", new Vector3(23f, 1.2f, 0f), 3f, 3f, 46f, wall);
         }
 
         private static void CreateRamp(string name, Vector3 position, float width, float length, float angle, Material material)
