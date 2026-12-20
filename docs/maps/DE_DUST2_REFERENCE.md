@@ -66,7 +66,7 @@ GoldSrc coordinates are Z-up. The established conversion for reference inspectio
 - Collision-hull graph validation passed for hulls 1, 2, and 3: 2,671 / 2,492 / 3,158 reachable nodes, with maximum depths 30 / 31 / 37.
 - A static point-in-hull check found all 40 spawn origins outside solid contents for hulls 1, 2, and 3. This is a placement diagnostic, not a substitute for in-game spawn or movement tests.
 
-Exact entity coordinates, complete face data, UV data, brush-model bounds, and collision records are retained in the local analysis package, not in this public repository.
+Full entity tables, all face/UV data, all 42 inline brush-model records, and full collision records remain in the local analysis package. The project-owned `Assets/_Project/Data/Maps/de_dust2_ReferenceLayout.json` contains only the 40 spawn positions/angles and the two bombsite/two buy-zone bounds needed for match integration; it is numeric reference data, not extracted geometry.
 
 ## Local reference extraction
 
@@ -80,13 +80,13 @@ python tools/export_goldsrc_bsp_obj.py /path/to/de_dust2.analysis.json -o Assets
 
 The local export contains 43 OBJ/MTL model pairs. World model 0 contains 5,130 faces and 6,217 referenced vertices. Materials are neutral placeholders; no original texture pixels are exported. The extracted geometry and the temporary `de_dust2_REFERENCE_PREVIEW` scene are reference-only and ignored by Git.
 
-The Unity Editor preview builder has not yet been executed in this environment. No claim is made that the preview scene exists, that Unity has compiled the builder, or that its colliders reproduce GoldSrc player hulls.
+The Unity Editor preview builder and gameplay-layout builder have not yet been executed in this environment. No claim is made that either scene workflow has been compiled or run in Unity, or that Unity colliders reproduce GoldSrc player hulls. The gameplay-layout builder creates only measured spawn points and trigger volumes in an already-saved production scene; it does not create or alter map geometry.
 
 ## Production requirements
 
 1. Complete route, sightline, choke-point, stair, ramp, and player-scale measurements using the verified source and local reference.
 2. Independently author the playable de_dust2 geometry, collision, project-owned materials, textures, lighting, sky, and environment. Do not ship the original BSP, WADs, extracted OBJ/MTL, or converted proprietary assets.
-3. Configure team spawns, buy zones, bombsites, and CSMMatchManager in the production scene.
+3. In the saved production scene, use `Counter-Strike Memories/Build de_dust2 Gameplay Entities In Open Scene` to create the measured team spawns, buy zones, bombsites, and wire their arrays into CSMMatchManager. The yaw conversion remains subject to later runtime validation.
 4. Validate the authored map against the verified measurements and local reference. Runtime gameplay testing remains owner-controlled.
 
 No guessed or generic blockout may be described as a faithful de_dust2 recreation. Do not start another map before de_dust2 reaches the agreed quality.

@@ -5,12 +5,14 @@ This verifies recorded source measurements and scale arithmetic. It does not
 compile Unity, build the production map, or run gameplay tests.
 """
 from pathlib import Path
+import json
 import math
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
 doc = (ROOT / "docs/maps/DE_DUST2_REFERENCE.md").read_text(encoding="utf-8")
 scale_source = (ROOT / "Assets/_Project/Scripts/Player/GoldSrcMovementConstants.cs").read_text(encoding="utf-8")
+layout = json.loads((ROOT / "Assets/_Project/Data/Maps/de_dust2_ReferenceLayout.json").read_text(encoding="utf-8"))
 
 units = re.search(r"public const float UnitsPerMeter\s*=\s*([0-9.]+)f;", scale_source)
 if not units:
@@ -61,5 +63,31 @@ for marker in (
 ):
     assert marker.lower() in doc.lower(), f"Reference verification note missing: {marker}"
 
-print("de_dust2 verified BSP bounds and GoldSrc-to-Unity conversion checks passed.")
-print("This checks recorded metadata and arithmetic only; it does not build or test Unity gameplay.")
+assert layout["source"]["sha256"] == "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286"
+assert len(layout["spawns"]["counter_terrorists"]) == 20
+assert len(layout["spawns"]["terrorists"]) == 20
+for group in layout["spawns"].values():
+    for spawn in group:
+        gx, gy, gz = spawn["goldsrc_origin"]
+        expected_position = (gx * 0.0254, gz * 0.0254, gy * 0.0254)
+        for actual, expected_value in zip(spawn["unity_position_m"], expected_position):
+            assert math.isclose(actual, expected_value, rel_tol=0, abs_tol=1e-6)
+        assert math.isclose(
+            spawn["unity_yaw_degrees"], 90.0 - spawn["goldsrc_angles"][1],
+            rel_tol=0, abs_tol=1e-6
+        )
+
+assert {site["id"] for site in layout["bomb_sites"]} == {"A", "B"}
+assert {zone["team"] for zone in layout["buy_zones"]} == {"Terrorists", "CounterTerrorists"}
+for volume in layout["bomb_sites"] + layout["buy_zones"]:
+    gs_min = volume["goldsrc_bounds"]["min"]
+    gs_max = volume["goldsrc_bounds"]["max"]
+    expected_min = (gs_min[0] * 0.0254, gs_min[2] * 0.0254, gs_min[1] * 0.0254)
+    expected_max = (gs_max[0] * 0.0254, gs_max[2] * 0.0254, gs_max[1] * 0.0254)
+    for actual, expected_value in zip(volume["unity_bounds_m"]["min"], expected_min):
+        assert math.isclose(actual, expected_value, rel_tol=0, abs_tol=1e-6)
+    for actual, expected_value in zip(volume["unity_bounds_m"]["max"], expected_max):
+        assert math.isclose(actual, expected_value, rel_tol=0, abs_tol=1e-6)
+
+print("de_dust2 verified BSP bounds, layout coordinates and GoldSrc-to-Unity conversions passed.")
+print("This checks recorded data and arithmetic only; it does not compile Unity or test gameplay.")

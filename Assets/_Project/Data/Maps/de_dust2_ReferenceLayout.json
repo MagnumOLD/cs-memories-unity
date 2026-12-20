@@ -1,0 +1,965 @@
+{
+  "schema_version": 1,
+  "map": "de_dust2",
+  "data_kind": "source-measured gameplay layout reference; not geometry or a playable scene",
+  "source": {
+    "filename": "de_dust2.bsp",
+    "bsp_version": 30,
+    "size_bytes": 2057288,
+    "sha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286"
+  },
+  "coordinate_conversion": {
+    "goldsrc_units_to_meters": 0.0254,
+    "goldsrc_axis_order": "X east-west, Y north-south, Z up",
+    "unity_position_formula": "Unity(x, y, z) = GoldSrc(x, z, y) * 0.0254",
+    "unity_yaw_formula_degrees": "90 - GoldSrc yaw; preserve source angles for later validation"
+  },
+  "spawns": {
+    "counter_terrorists": [
+      {
+        "entity_index": 55,
+        "goldsrc_origin": [
+          448,
+          2464,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          255,
+          0
+        ],
+        "unity_position_m": [
+          11.3792,
+          -2.2352,
+          62.5856
+        ],
+        "unity_yaw_degrees": -165
+      },
+      {
+        "entity_index": 56,
+        "goldsrc_origin": [
+          352,
+          2464,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          255,
+          0
+        ],
+        "unity_position_m": [
+          8.9408,
+          -2.2352,
+          62.5856
+        ],
+        "unity_yaw_degrees": -165
+      },
+      {
+        "entity_index": 57,
+        "goldsrc_origin": [
+          256,
+          2464,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          255,
+          0
+        ],
+        "unity_position_m": [
+          6.5024,
+          -2.2352,
+          62.5856
+        ],
+        "unity_yaw_degrees": -165
+      },
+      {
+        "entity_index": 58,
+        "goldsrc_origin": [
+          448,
+          2112,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          72,
+          0
+        ],
+        "unity_position_m": [
+          11.3792,
+          -2.2352,
+          53.6448
+        ],
+        "unity_yaw_degrees": 18
+      },
+      {
+        "entity_index": 59,
+        "goldsrc_origin": [
+          160,
+          2464,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          255,
+          0
+        ],
+        "unity_position_m": [
+          4.064,
+          -2.2352,
+          62.5856
+        ],
+        "unity_yaw_degrees": -165
+      },
+      {
+        "entity_index": 60,
+        "goldsrc_origin": [
+          352,
+          2112,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          72,
+          0
+        ],
+        "unity_position_m": [
+          8.9408,
+          -2.2352,
+          53.6448
+        ],
+        "unity_yaw_degrees": 18
+      },
+      {
+        "entity_index": 61,
+        "goldsrc_origin": [
+          256,
+          2112,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          72,
+          0
+        ],
+        "unity_position_m": [
+          6.5024,
+          -2.2352,
+          53.6448
+        ],
+        "unity_yaw_degrees": 18
+      },
+      {
+        "entity_index": 62,
+        "goldsrc_origin": [
+          160,
+          2112,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          105,
+          0
+        ],
+        "unity_position_m": [
+          4.064,
+          -2.2352,
+          53.6448
+        ],
+        "unity_yaw_degrees": -15
+      },
+      {
+        "entity_index": 63,
+        "goldsrc_origin": [
+          64,
+          2112,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          105,
+          0
+        ],
+        "unity_position_m": [
+          1.6256,
+          -2.2352,
+          53.6448
+        ],
+        "unity_yaw_degrees": -15
+      },
+      {
+        "entity_index": 64,
+        "goldsrc_origin": [
+          -96,
+          2240,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          305,
+          0
+        ],
+        "unity_position_m": [
+          -2.4384,
+          -2.2352,
+          56.896
+        ],
+        "unity_yaw_degrees": -215
+      },
+      {
+        "entity_index": 65,
+        "goldsrc_origin": [
+          448,
+          2240,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          41,
+          0
+        ],
+        "unity_position_m": [
+          11.3792,
+          -2.2352,
+          56.896
+        ],
+        "unity_yaw_degrees": 49
+      },
+      {
+        "entity_index": 66,
+        "goldsrc_origin": [
+          352,
+          2240,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          333,
+          0
+        ],
+        "unity_position_m": [
+          8.9408,
+          -2.2352,
+          56.896
+        ],
+        "unity_yaw_degrees": -243
+      },
+      {
+        "entity_index": 67,
+        "goldsrc_origin": [
+          256,
+          2240,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          178,
+          0
+        ],
+        "unity_position_m": [
+          6.5024,
+          -2.2352,
+          56.896
+        ],
+        "unity_yaw_degrees": -88
+      },
+      {
+        "entity_index": 68,
+        "goldsrc_origin": [
+          160,
+          2240,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          186,
+          0
+        ],
+        "unity_position_m": [
+          4.064,
+          -2.2352,
+          56.896
+        ],
+        "unity_yaw_degrees": -96
+      },
+      {
+        "entity_index": 69,
+        "goldsrc_origin": [
+          544,
+          2240,
+          -64
+        ],
+        "goldsrc_angles": [
+          0,
+          200,
+          0
+        ],
+        "unity_position_m": [
+          13.8176,
+          -1.6256,
+          56.896
+        ],
+        "unity_yaw_degrees": -110
+      },
+      {
+        "entity_index": 70,
+        "goldsrc_origin": [
+          544,
+          2128,
+          -64
+        ],
+        "goldsrc_angles": [
+          0,
+          200,
+          0
+        ],
+        "unity_position_m": [
+          13.8176,
+          -1.6256,
+          54.0512
+        ],
+        "unity_yaw_degrees": -110
+      },
+      {
+        "entity_index": 71,
+        "goldsrc_origin": [
+          160,
+          2368,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          255,
+          0
+        ],
+        "unity_position_m": [
+          4.064,
+          -2.2352,
+          60.1472
+        ],
+        "unity_yaw_degrees": -165
+      },
+      {
+        "entity_index": 72,
+        "goldsrc_origin": [
+          256,
+          2368,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          255,
+          0
+        ],
+        "unity_position_m": [
+          6.5024,
+          -2.2352,
+          60.1472
+        ],
+        "unity_yaw_degrees": -165
+      },
+      {
+        "entity_index": 73,
+        "goldsrc_origin": [
+          352,
+          2368,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          255,
+          0
+        ],
+        "unity_position_m": [
+          8.9408,
+          -2.2352,
+          60.1472
+        ],
+        "unity_yaw_degrees": -165
+      },
+      {
+        "entity_index": 74,
+        "goldsrc_origin": [
+          448,
+          2368,
+          -88
+        ],
+        "goldsrc_angles": [
+          0,
+          255,
+          0
+        ],
+        "unity_position_m": [
+          11.3792,
+          -2.2352,
+          60.1472
+        ],
+        "unity_yaw_degrees": -165
+      }
+    ],
+    "terrorists": [
+      {
+        "entity_index": 75,
+        "goldsrc_origin": [
+          -832,
+          -704,
+          176
+        ],
+        "goldsrc_angles": [
+          0,
+          159,
+          0
+        ],
+        "unity_position_m": [
+          -21.1328,
+          4.4704,
+          -17.8816
+        ],
+        "unity_yaw_degrees": -69
+      },
+      {
+        "entity_index": 76,
+        "goldsrc_origin": [
+          -832,
+          -800,
+          176
+        ],
+        "goldsrc_angles": [
+          0,
+          10,
+          0
+        ],
+        "unity_position_m": [
+          -21.1328,
+          4.4704,
+          -20.32
+        ],
+        "unity_yaw_degrees": 80
+      },
+      {
+        "entity_index": 77,
+        "goldsrc_origin": [
+          -832,
+          -896,
+          192
+        ],
+        "goldsrc_angles": [
+          0,
+          159,
+          0
+        ],
+        "unity_position_m": [
+          -21.1328,
+          4.8768,
+          -22.7584
+        ],
+        "unity_yaw_degrees": -69
+      },
+      {
+        "entity_index": 78,
+        "goldsrc_origin": [
+          -736,
+          -896,
+          192
+        ],
+        "goldsrc_angles": [
+          0,
+          170,
+          0
+        ],
+        "unity_position_m": [
+          -18.6944,
+          4.8768,
+          -22.7584
+        ],
+        "unity_yaw_degrees": -80
+      },
+      {
+        "entity_index": 79,
+        "goldsrc_origin": [
+          -736,
+          -800,
+          176
+        ],
+        "goldsrc_angles": [
+          0,
+          356,
+          0
+        ],
+        "unity_position_m": [
+          -18.6944,
+          4.4704,
+          -20.32
+        ],
+        "unity_yaw_degrees": -266
+      },
+      {
+        "entity_index": 80,
+        "goldsrc_origin": [
+          -736,
+          -704,
+          176
+        ],
+        "goldsrc_angles": [
+          0,
+          0,
+          0
+        ],
+        "unity_position_m": [
+          -18.6944,
+          4.4704,
+          -17.8816
+        ],
+        "unity_yaw_degrees": 90
+      },
+      {
+        "entity_index": 81,
+        "goldsrc_origin": [
+          -640,
+          -896,
+          192
+        ],
+        "goldsrc_angles": [
+          0,
+          43,
+          0
+        ],
+        "unity_position_m": [
+          -16.256,
+          4.8768,
+          -22.7584
+        ],
+        "unity_yaw_degrees": 47
+      },
+      {
+        "entity_index": 82,
+        "goldsrc_origin": [
+          -640,
+          -800,
+          176
+        ],
+        "goldsrc_angles": [
+          0,
+          22,
+          0
+        ],
+        "unity_position_m": [
+          -16.256,
+          4.4704,
+          -20.32
+        ],
+        "unity_yaw_degrees": 68
+      },
+      {
+        "entity_index": 83,
+        "goldsrc_origin": [
+          -640,
+          -704,
+          176
+        ],
+        "goldsrc_angles": [
+          0,
+          170,
+          0
+        ],
+        "unity_position_m": [
+          -16.256,
+          4.4704,
+          -17.8816
+        ],
+        "unity_yaw_degrees": -80
+      },
+      {
+        "entity_index": 84,
+        "goldsrc_origin": [
+          -544,
+          -896,
+          192
+        ],
+        "goldsrc_angles": [
+          0,
+          43,
+          0
+        ],
+        "unity_position_m": [
+          -13.8176,
+          4.8768,
+          -22.7584
+        ],
+        "unity_yaw_degrees": 47
+      },
+      {
+        "entity_index": 85,
+        "goldsrc_origin": [
+          -544,
+          -800,
+          176
+        ],
+        "goldsrc_angles": [
+          0,
+          165,
+          0
+        ],
+        "unity_position_m": [
+          -13.8176,
+          4.4704,
+          -20.32
+        ],
+        "unity_yaw_degrees": -75
+      },
+      {
+        "entity_index": 86,
+        "goldsrc_origin": [
+          -544,
+          -704,
+          176
+        ],
+        "goldsrc_angles": [
+          0,
+          43,
+          0
+        ],
+        "unity_position_m": [
+          -13.8176,
+          4.4704,
+          -17.8816
+        ],
+        "unity_yaw_degrees": 47
+      },
+      {
+        "entity_index": 87,
+        "goldsrc_origin": [
+          -448,
+          -896,
+          176
+        ],
+        "goldsrc_angles": [
+          0,
+          43,
+          0
+        ],
+        "unity_position_m": [
+          -11.3792,
+          4.4704,
+          -22.7584
+        ],
+        "unity_yaw_degrees": 47
+      },
+      {
+        "entity_index": 88,
+        "goldsrc_origin": [
+          -448,
+          -800,
+          160
+        ],
+        "goldsrc_angles": [
+          0,
+          43,
+          0
+        ],
+        "unity_position_m": [
+          -11.3792,
+          4.064,
+          -20.32
+        ],
+        "unity_yaw_degrees": 47
+      },
+      {
+        "entity_index": 89,
+        "goldsrc_origin": [
+          -448,
+          -704,
+          160
+        ],
+        "goldsrc_angles": [
+          0,
+          43,
+          0
+        ],
+        "unity_position_m": [
+          -11.3792,
+          4.064,
+          -17.8816
+        ],
+        "unity_yaw_degrees": 47
+      },
+      {
+        "entity_index": 90,
+        "goldsrc_origin": [
+          -928,
+          -720,
+          176
+        ],
+        "goldsrc_angles": [
+          0,
+          140,
+          0
+        ],
+        "unity_position_m": [
+          -23.5712,
+          4.4704,
+          -18.288
+        ],
+        "unity_yaw_degrees": -50
+      },
+      {
+        "entity_index": 91,
+        "goldsrc_origin": [
+          -928,
+          -816,
+          176
+        ],
+        "goldsrc_angles": [
+          0,
+          140,
+          0
+        ],
+        "unity_position_m": [
+          -23.5712,
+          4.4704,
+          -20.7264
+        ],
+        "unity_yaw_degrees": -50
+      },
+      {
+        "entity_index": 92,
+        "goldsrc_origin": [
+          -1024,
+          -800,
+          176
+        ],
+        "goldsrc_angles": [
+          0,
+          21,
+          0
+        ],
+        "unity_position_m": [
+          -26.0096,
+          4.4704,
+          -20.32
+        ],
+        "unity_yaw_degrees": 69
+      },
+      {
+        "entity_index": 93,
+        "goldsrc_origin": [
+          -1024,
+          -704,
+          176
+        ],
+        "goldsrc_angles": [
+          0,
+          140,
+          0
+        ],
+        "unity_position_m": [
+          -26.0096,
+          4.4704,
+          -17.8816
+        ],
+        "unity_yaw_degrees": -50
+      },
+      {
+        "entity_index": 94,
+        "goldsrc_origin": [
+          -1024,
+          -896,
+          192
+        ],
+        "goldsrc_angles": [
+          0,
+          140,
+          0
+        ],
+        "unity_position_m": [
+          -26.0096,
+          4.8768,
+          -22.7584
+        ],
+        "unity_yaw_degrees": -50
+      }
+    ]
+  },
+  "bomb_sites": [
+    {
+      "entity_index": 54,
+      "model_index": 42,
+      "goldsrc_bounds": {
+        "min": [
+          1024,
+          2304,
+          96
+        ],
+        "max": [
+          1280,
+          2624,
+          192
+        ]
+      },
+      "unity_bounds_m": {
+        "min": [
+          26.0096,
+          2.4384,
+          58.5216
+        ],
+        "max": [
+          32.512,
+          4.8768,
+          66.6496
+        ]
+      },
+      "unity_box_collider": {
+        "center_m": [
+          29.2608,
+          3.6576,
+          62.5856
+        ],
+        "size_m": [
+          6.5024,
+          2.4384,
+          8.128
+        ]
+      },
+      "id": "A",
+      "target": "tgt_a",
+      "face_count": 6
+    },
+    {
+      "entity_index": 20,
+      "model_index": 16,
+      "goldsrc_bounds": {
+        "min": [
+          -1728,
+          2496,
+          0
+        ],
+        "max": [
+          -1344,
+          2880,
+          96
+        ]
+      },
+      "unity_bounds_m": {
+        "min": [
+          -43.8912,
+          0,
+          63.3984
+        ],
+        "max": [
+          -34.1376,
+          2.4384,
+          73.152
+        ]
+      },
+      "unity_box_collider": {
+        "center_m": [
+          -39.0144,
+          1.2192,
+          68.2752
+        ],
+        "size_m": [
+          9.7536,
+          2.4384,
+          9.7536
+        ]
+      },
+      "id": "B",
+      "target": "tgt_b",
+      "face_count": 7
+    }
+  ],
+  "buy_zones": [
+    {
+      "entity_index": 36,
+      "model_index": 29,
+      "goldsrc_bounds": {
+        "min": [
+          -192,
+          1984,
+          -128
+        ],
+        "max": [
+          592,
+          2560,
+          -32
+        ]
+      },
+      "unity_bounds_m": {
+        "min": [
+          -4.8768,
+          -3.2512,
+          50.3936
+        ],
+        "max": [
+          15.0368,
+          -0.8128,
+          65.024
+        ]
+      },
+      "unity_box_collider": {
+        "center_m": [
+          5.08,
+          -2.032,
+          57.7088
+        ],
+        "size_m": [
+          19.9136,
+          2.4384,
+          14.6304
+        ]
+      },
+      "team": "CounterTerrorists",
+      "goldsrc_team_number": 2,
+      "face_count": 6
+    },
+    {
+      "entity_index": 37,
+      "model_index": 30,
+      "goldsrc_bounds": {
+        "min": [
+          -1088,
+          -960,
+          0
+        ],
+        "max": [
+          -384,
+          -576,
+          288
+        ]
+      },
+      "unity_bounds_m": {
+        "min": [
+          -27.6352,
+          0,
+          -24.384
+        ],
+        "max": [
+          -9.7536,
+          7.3152,
+          -14.6304
+        ]
+      },
+      "unity_box_collider": {
+        "center_m": [
+          -18.6944,
+          3.6576,
+          -19.5072
+        ],
+        "size_m": [
+          17.8816,
+          7.3152,
+          9.7536
+        ]
+      },
+      "team": "Terrorists",
+      "goldsrc_team_number": 1,
+      "face_count": 6
+    }
+  ],
+  "notes": [
+    "All coordinates and volumes are extracted from the hash-verified original BSP.",
+    "Unity positions and BoxCollider bounds are derived using the project scale and Z-up to Y-up axis conversion.",
+    "Unity yaw is a coordinate-basis conversion; it has not been validated in Unity or against a running CS 1.6 client.",
+    "This file contains numeric gameplay reference data only; it contains no BSP geometry, original textures, models, or audio."
+  ]
+}
