@@ -12,7 +12,7 @@ class ImportPackageTests(unittest.TestCase):
         tga=bytearray(21); tga[2]=2; struct.pack_into("<HH",tga,12,1,1); tga[16]=24; tga[17]=0x20
         (textures/"TEST.tga").write_bytes(tga)
         (models/"model_00.obj").write_text("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1/1 2/2 3/3\n")
-        mtl="newmtl TEST\nmap_Kd ../Textures/TEST.tga\n" if with_texture else "newmtl TEST\n"
+        mtl="newmtl TEST\nmap_Kd ../Textures/TEST.tga\n" if with_texture else "newmtl TEST\nmap_Kd ../Textures/MISSING.tga\n"
         (models/"model_00.mtl").write_text(mtl)
         analysis={"source":{"sha256":"a"*64,"bsp_version":30,"size_bytes":100},"summary":{"vertex_count":3,"face_count":1},
                   "models":[{"index":0,"face_count":1}],"brush_model_entities":[]}
