@@ -89,3 +89,17 @@ python tools/extract_goldsrc_textures.py de_dust2.bsp \
 ```
 
 Generated textures and manifests are local reference/import inputs, not distributable project assets. Verify rights before redistribution. This tool does not yet complete the Unity BSP scene importer, brush-entity transforms, collision-hull conversion, or final material setup.
+
+
+## Verified de_dust2 local conversion result
+
+The approved source BSP was re-read from the recovered reference artifact and its SHA-256 matched the approved value. The current local pipeline produced:
+
+- 43 OBJ/MTL model pairs, representing all 43 BSP models.
+- 5,383 exported faces and 6,555 exported vertices.
+- 44 required TGA textures: 15 embedded in the BSP and all 29 external WAD slots resolved; zero missing texture names.
+- 84 MTL albedo texture references across the model exports; every referenced TGA path resolves.
+- The world-model OBJ bounds match the source BSP render-vertex bounds after the documented 0.0254 m scale and axis conversion.
+- The entity manifest contains 42 inline brush-model entity references, 40 spawn entities, and 2 bomb-target entities.
+
+The output was kept outside GitHub in the local-only import package. This verifies source extraction and conversion, not the Unity Editor import or final scene. Brush-model entity pivots/origins/angles are not applied to the separate submodel OBJs; the preview builder currently instantiates only the world model. Its render-mesh colliders are inspection-only and are not the GoldSrc player collision hull. Collision-hull conversion, entity transforms, lighting, and Unity scene validation remain pending.
