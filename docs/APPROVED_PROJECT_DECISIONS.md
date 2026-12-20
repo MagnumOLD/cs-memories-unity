@@ -43,6 +43,12 @@ This document is the persistent reference for decisions explicitly approved by t
 - Record which dimensions and placements are directly verified from a lawful original reference and which remain provisional.
 - Keep original proprietary map files and extracted assets out of the public repository; independently create distributable project geometry and content.
 
+### de_dust2 environment lighting and sky
+- Keep the sun/directional light static; do not animate its position or direction.
+- Derive its fixed direction from the original de_dust2 lighting reference so the map's characteristic shadow direction is preserved.
+- The project owner has a separate, predefined concept for the sky and clouds. Do not invent, select, or implement a sky/cloud design until the owner provides it.
+- Keep the environment implementation compatible with the fixed sunlight and the later owner-defined sky/cloud presentation.
+
 ### Geometry and proportions must match CS 1.6
 This is a mandatory fidelity requirement, not an optional art preference.
 

@@ -114,7 +114,9 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 - [ ] Validate slide/step/grounding against the imported Dust2 scene and compare behavior with GoldSrc when the owner requests gameplay testing.
 - [x] Audit de_dust2 for GoldSrc ladder contents: no inline brush entity has `skin=CONTENTS_LADDER (-16)` and no BSP leaf has `contents=-16`; no Dust2 ladder volumes are required. Keep the generic ladder-volume implementation for maps that actually contain ladder brushes.
 - [ ] Connect source-defined trigger-only breakable target events to SetEntityCollisionEnabled only after the original CS 1.6 bomb-target trigger behavior is verified (ReGameDLL's bomb-target firing path is conditional on REGAMEDLL_FIXES).
-- [ ] Adapt imported Dust2 content to Unity materials, lighting, collision, navigation, sky, and runtime gameplay systems; retain the existing BSP analyzers and source-measured references as fidelity checks.
+- [ ] Adapt imported Dust2 content to Unity materials, collision, navigation, and runtime gameplay systems; retain the existing BSP analyzers and source-measured references as fidelity checks.
+- [ ] Establish a fixed directional sun from the original de_dust2 lighting reference to preserve the original shadow direction. Do not animate the sun.
+- [ ] Implement the sky and cloud presentation only after the project owner supplies the approved concept.
 
 - [x] Convert measured spawn entity origins into Unity CharacterController feet-root positions using the source-derived +1 GU spawn lift and 36 GU hull half-height; preserve raw BSP origins in the reference data.
 - [x] Add source-measured gameplay layout data and a guarded Editor builder for 40 spawns, two bombsite triggers, two team-restricted buy zones, C4 objective creation, and CSMMatchManager wiring; no original map geometry is imported.
