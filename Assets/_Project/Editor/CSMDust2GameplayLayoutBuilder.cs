@@ -104,6 +104,13 @@ namespace CounterStrikeMemories.Editor
                 }
             }
 
+            SerializedObject currentManagerData = new SerializedObject(manager);
+            if (HasExistingReferences(currentManagerData))
+            {
+                Debug.LogError("CSMMatchManager already has gameplay references assigned. Refusing to overwrite them.");
+                return;
+            }
+
             GameObject root = new GameObject(RootName);
             Undo.RegisterCreatedObjectUndo(root, "Build de_dust2 gameplay entities");
             SceneManager.MoveGameObjectToScene(root, scene);
@@ -237,6 +244,21 @@ namespace CounterStrikeMemories.Editor
                     return manager;
             }
             return null;
+        }
+
+        private static bool HasExistingReferences(SerializedObject serialized)
+        {
+            SerializedProperty bomb = serialized.FindProperty("bomb");
+            if (bomb != null && bomb.objectReferenceValue != null)
+                return true;
+
+            foreach (string propertyName in new[] { "spawnPoints", "bombSites", "buyZones" })
+            {
+                SerializedProperty property = serialized.FindProperty(propertyName);
+                if (property != null && property.isArray && property.arraySize > 0)
+                    return true;
+            }
+            return false;
         }
 
         private static void ValidateReferenceArray(

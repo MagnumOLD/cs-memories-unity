@@ -52,6 +52,15 @@ Two different BSP measurements must be retained; they are not interchangeable:
 
 The world-model bounds are broader than the render-vertex bounds. Keep both source measurements and do not silently substitute one for the other. The exact coordinate origin is offset; do not center the map or apply a guessed translation.
 
+## Material and environment reference
+
+- The BSP contains 44 texture slots: 15 embedded entries and 29 external WAD references.
+- All 29 external texture entries were matched in the local archive audit; their 5,226 face references were resolved.
+- The referenced WAD archives are `halflife.wad`, `decals.wad`, and `cs_dust.wad`.
+- The original worldspawn uses sky name `des`; the BSP contains one `light_environment` and 11 `light` entities.
+- Texture names, dimensions, face-use counts, WAD provenance, and original lighting entity values are recorded in the local reference package. No original texture pixels, WADs, or skybox images are included in the repository.
+- The final map must use project-owned materials, textures, and sky assets; the source metadata is a reference checklist only.
+
 ## Player-scale baseline for map clearance
 
 The current project controller uses the following GoldSrc-scale dimensions. These are the project's controller reference values; live calibration against CS 1.6 remains owner-controlled.

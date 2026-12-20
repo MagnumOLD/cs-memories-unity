@@ -35,7 +35,7 @@ for token in ("CSMTeam team=CSMTeam.None", "public CSMTeam Team=>team", "p.Team=
     assert token in buy_zone, f"Team-specific buy-zone behavior missing {token}"
 for token in ('record.team == "CounterTerrorists"', 'record.team == "Terrorists"'):
     assert token in dust2_builder, f"Dust2 team buy-zone assignment missing {token}"
-for token in ("CreateBombObjective", 'FindProperty("bomb")', 'FindProperty("match")', "ValidateReferenceArray"):
+for token in ("CreateBombObjective", 'FindProperty("bomb")', 'FindProperty("match")', "ValidateReferenceArray", "HasExistingReferences", "Refusing to overwrite them"):
     assert token in dust2_builder, f"Dust2 C4 objective wiring or validation missing {token}"
 print("Offline match source checks passed.")
 print("Unity compilation, Play Mode, and live gameplay are not tested by this script.")
