@@ -54,3 +54,15 @@ as final placed scene objects.
 - Tests use synthetic BSP fixtures; they do not claim to validate the original
   de_dust2 file or runtime gameplay.
 - Unity Play Mode and live CS 1.6 comparisons remain owner-controlled.
+
+
+## de_dust2 walkable-surface inventory
+
+Run the read-only, source-hash-bound surface inventory after recovering the approved local BSP:
+
+```bash
+python tools/analyze_dust2_walkable_surfaces.py /path/to/de_dust2.bsp -o /path/to/local/de_dust2_WalkableSurfaceReference.json
+python tools/test_dust2_walkable_surfaces.py
+```
+
+The analyzer inventories upward-facing world-model render polygons, horizontal tread clusters, and inclined ramp candidates. It excludes inline brush-model faces until their entity transforms are applied. The detailed JSON contains source-derived polygon geometry and must remain local-only. Render-face candidates are not proof of player walkability: compare them with the GoldSrc collision hull before authoring final collision or marking stairs/ramps as verified.

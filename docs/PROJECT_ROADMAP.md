@@ -101,6 +101,7 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 - [x] Inventory the original texture slots, WAD provenance, face-use counts, sky name, and lighting entity metadata; keep original pixels and archives local-only.
 - [x] Generate CT/T spawn-to-A/B grounded route centerlines and distance ranges from the original BSP standing-player collision hull; validate path support and label distances as static estimates, not gameplay timing.
 - [x] Run standing/crouched clearance and static world-BSP sightline probes along the rebuilt grounded centerlines; document sampling and dynamic-occluder limits.\n- [x] Replace collision-clear but airborne simplified polylines with continuous ground-supported graph paths and regenerate route, clearance, and sightline references.
+- [x] Generate a source-hash-bound, read-only world-model surface inventory for upward faces, stair-tread clusters, and ramp candidates; keep detailed source-derived geometry local-only and cross-check candidates against collision hulls before treating them as walkable.
 - [ ] Measure and cross-check exact route lengths, sightlines, choke points, stairs, ramps, and map clearances against the player collision dimensions. Record provisional versus verified values.
 - [ ] Build an independently authored de_dust2 Unity scene with matching geometry, collision, navigation, lighting, sky, and environment.
 

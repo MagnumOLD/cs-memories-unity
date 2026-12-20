@@ -191,3 +191,8 @@ The Unity Editor preview builder and gameplay-layout builder have not yet been e
 4. Validate the authored map against the verified measurements and local reference. Runtime gameplay testing remains owner-controlled.
 
 No guessed or generic blockout may be described as a faithful de_dust2 recreation. Do not start another map before de_dust2 reaches the agreed quality.
+
+
+## World-model stair and ramp surface inventory
+
+A separate read-only analyzer now inventories upward-facing world-model render polygons from the approved BSP. On the verified source it found **1,680 upward-facing surface polygons**, including **799 horizontal tread candidates**, **158 inclined ramp-face candidates**, and **14 geometric stair-like clusters** containing 87 tread faces. These are candidate counts, not a claim that every face is walkable or that all stairs/ramps have been found. The analyzer excludes inline brush models because their entity transforms have not yet been applied. Detailed polygon coordinates and face geometry are generated into a local-only JSON file and are not committed. Methodology and limitations: `docs/maps/DE_DUST2_SURFACE_ANALYSIS.md`.
