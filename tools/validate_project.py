@@ -36,7 +36,7 @@ for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight 
         errors.append(f"GoldSrc reference constants are missing: {token}")
 
 controller = require("Assets/_Project/Scripts/Player/CSMPlayerController.cs", "player controller")
-for token in ("CharacterController", "HandleLook", "SimulateMovement", "SimulateMovementStep", "MaxMovementStepSeconds", "Mathf.CeilToInt", "UpdateCrouch", "duckTransitionActive", "Mathf.SmoothStep", "FinishCrouch", "SetStandingHull", "MinimumWalkableGroundNormal", "Mathf.Acos",
+for token in ("CharacterController", "HandleLook", "SimulateMovement", "SimulateMovementStep", "MaxMovementStepSeconds", "Mathf.CeilToInt", "UpdateCrouch", "duckTransitionActive", "Mathf.SmoothStep", "FinishCrouch", "SetStandingHull", "HasStandingClearance(bool preserveCenter)", "FinishCrouch(true)", "SetStandingHull(!grounded)", "MinimumWalkableGroundNormal", "Mathf.Acos",
               "ApplyGroundFriction", "AccelerateGround", "AccelerateAir", "airAcceleration",
               "jumpWasHeld", "staminaTimerMilliseconds", "mouseSensitivity * mouseYaw", "mouseSensitivity * mousePitch", "ApplyBunnyHopSpeedPenalty", "GetStaminaVelocityScale", "SimulateLadderMovement", "OnTriggerStay", "OnTriggerExit", "jumpHeld, grounded", "if (onFloor && intoLadder > 0f)", "LadderJumpOffVelocity", "including the first movement command immediately after a jump", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
     if controller and token not in controller:

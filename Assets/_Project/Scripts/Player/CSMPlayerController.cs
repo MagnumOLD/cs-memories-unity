@@ -144,6 +144,7 @@ namespace CounterStrikeMemories.Player
         private void UpdateCrouch(float deltaTime)
         {
             bool wantsCrouch = Input.GetKey(KeyCode.LeftControl);
+            bool grounded = character.isGrounded || (lastCollisionFlags & CollisionFlags.Below) != 0;
 
             if (wantsCrouch)
             {
@@ -155,28 +156,28 @@ namespace CounterStrikeMemories.Player
 
                 if (duckTransitionActive)
                 {
-                    bool grounded = character.isGrounded || (lastCollisionFlags & CollisionFlags.Below) != 0;
                     if (!grounded)
                     {
-                        FinishCrouch();
+                        // In the air GoldSrc changes hulls without moving the player origin.
+                        FinishCrouch(true);
                     }
                     else
                     {
                         duckTransitionElapsed += deltaTime;
                         if (duckTransitionElapsed >= duckTransitionSeconds)
-                            FinishCrouch();
+                            FinishCrouch(false);
                     }
                 }
             }
             else if (duckTransitionActive)
             {
                 // GoldSrc cancels an unfinished duck transition immediately on release.
-                SetStandingHull();
+                SetStandingHull(!grounded);
             }
-            else if (crouching && HasStandingClearance())
+            else if (crouching && HasStandingClearance(!grounded))
             {
                 // PM_UnDuck restores the standing hull as soon as the space is clear.
-                SetStandingHull();
+                SetStandingHull(!grounded);
             }
 
             crouching = wantsCrouch || duckTransitionActive ||
@@ -198,8 +199,12 @@ namespace CounterStrikeMemories.Player
             playerCamera.transform.localPosition = localPosition;
         }
 
-        private void FinishCrouch()
+        private void FinishCrouch(bool preserveCenter)
         {
+            float oldHeight = character.height;
+            if (preserveCenter)
+                transform.position += Vector3.up * ((oldHeight - CrouchingHeightMeters) * 0.5f);
+
             character.height = CrouchingHeightMeters;
             character.center = Vector3.up * (CrouchingHeightMeters * 0.5f);
             duckTransitionActive = false;
@@ -207,8 +212,12 @@ namespace CounterStrikeMemories.Player
             crouching = true;
         }
 
-        private void SetStandingHull()
+        private void SetStandingHull(bool preserveCenter)
         {
+            float oldHeight = character.height;
+            if (preserveCenter)
+                transform.position += Vector3.up * ((oldHeight - StandingHeightMeters) * 0.5f);
+
             character.height = StandingHeightMeters;
             character.center = Vector3.up * (StandingHeightMeters * 0.5f);
             duckTransitionActive = false;
@@ -216,10 +225,12 @@ namespace CounterStrikeMemories.Player
             crouching = false;
         }
 
-        private bool HasStandingClearance()
+        private bool HasStandingClearance(bool preserveCenter)
         {
             float queryRadius = Mathf.Max(0.01f, character.radius - character.skinWidth);
             Vector3 feet = transform.position;
+            if (preserveCenter)
+                feet += Vector3.up * ((character.height - StandingHeightMeters) * 0.5f);
             Vector3 bottom = feet + Vector3.up * (character.radius + character.skinWidth + 0.01f);
             Vector3 top = feet + Vector3.up * (StandingHeightMeters - queryRadius);
 
