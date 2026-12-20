@@ -126,7 +126,6 @@ Implemented in the public Unity project:
 
 Still pending:
 
-- Fresh binary re-inspection of the supplied MDL archive is complete; the source archive remains local-only and unchanged.
 - A verified geometry/UV/skeleton/animation conversion path; the structural audit tool deliberately does not pretend to convert models.
 - Import of the verified AK-47 model, rig, and animation clips.
 - Creation/configuration of its Animator Controller and weapon prefab.
