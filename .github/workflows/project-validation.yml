@@ -25,7 +25,7 @@ jobs:
         run: python tools/test_movement_reference.py
       - name: Test de_dust2 reference bounds and scale
         run: python tools/test_map_reference.py
-      - name: Test combat source and reference calculations
+      - name: Test GoldSrc BSP parser\n        run: python tools/test_bsp_parser.py\n      - name: Test combat source and reference calculations
         run: python tools/test_combat_reference.py
       - name: Test offline match and round rules
         run: python tools/test_match_reference.py
