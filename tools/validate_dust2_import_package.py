@@ -19,7 +19,7 @@ def sha256(path):
 
 def validate_package(analysis_path, texture_manifest_path, entity_manifest_path,
                      models_dir, textures_dir, collision_data_path, collision_manifest_path,
-                     expected_sha256=None, output_path=None):
+                     collision_validation_path, expected_sha256=None, output_path=None):
     analysis=read_json(analysis_path)
     texture_manifest=read_json(texture_manifest_path)
     entity_manifest=read_json(entity_manifest_path)
@@ -121,7 +121,15 @@ def validate_package(analysis_path, texture_manifest_path, entity_manifest_path,
         source_model=analysis["models"][record["model_index"]]
         if values[1]!=source_model["headnodes"][1] or values[2]!=source_model["headnodes"][3]:
             raise ValueError("Collision binary player hull roots differ from the source BSP analysis")
-    files.extend((texture_manifest_path,entity_manifest_path,collision_data_path,collision_manifest_path))
+    collision_validation_path=Path(collision_validation_path)
+    collision_validation=read_json(collision_validation_path)
+    if collision_validation.get("source_bsp_sha256")!=source_hash or collision_validation.get("spawn_count")!=40:
+        raise ValueError("Collision spawn-validation report does not match the approved BSP or 40-spawn source")
+    for hull_name in ("standing","crouched"):
+        hull_report=collision_validation.get(hull_name,{})
+        if hull_report.get("clear_spawns")!=40 or hull_report.get("floor_supported_spawns")!=40:
+            raise ValueError("Collision spawn-validation report failed for the " + hull_name + " hull")
+    files.extend((texture_manifest_path,entity_manifest_path,collision_data_path,collision_manifest_path,collision_validation_path))
     file_records=[]
     for path in sorted(set(p.resolve() for p in files),key=lambda p:p.as_posix().lower()):
         file_records.append({"path":path.name,"bytes":path.stat().st_size,"sha256":sha256(path)})
@@ -142,6 +150,8 @@ def validate_package(analysis_path, texture_manifest_path, entity_manifest_path,
         "collision_hulls":{"plane_count":plane_count,"clipnode_count":clipnode_count,
                            "collision_model_count":collision_model_count,
                            "standing_hull":1,"crouched_hull":3},
+        "spawn_validation":{"spawn_count":40,"standing_clear_and_supported":40,
+                            "crouched_clear_and_supported":40},
         "coordinate_conversion":"Unity(x,y,z) = GoldSrc(x,z,y) * 0.0254",
         "brush_transform_policy":"Identity placement is accepted only after zero model pivots and absent entity origin/angle keys are verified.",
         "files":file_records,
@@ -161,12 +171,13 @@ def main():
     parser.add_argument("--textures-dir",type=Path,required=True)
     parser.add_argument("--collision-data",type=Path,required=True)
     parser.add_argument("--collision-manifest",type=Path,required=True)
+    parser.add_argument("--collision-validation",type=Path,required=True)
     parser.add_argument("--expected-sha256")
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
     report=validate_package(args.analysis,args.texture_manifest,args.entity_manifest,
         args.models_dir,args.textures_dir,args.collision_data,args.collision_manifest,
-        args.expected_sha256,args.output)
+        args.collision_validation,args.expected_sha256,args.output)
     print(json.dumps(report["verified_counts"],indent=2))
 
 if __name__=="__main__": main()

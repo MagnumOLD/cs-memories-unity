@@ -125,6 +125,7 @@ python tools/validate_dust2_import_package.py \
   --textures-dir /path/to/ReferenceLocal/Textures \
   --collision-data /path/to/ReferenceLocal/collision_hulls.bytes \
   --collision-manifest /path/to/ReferenceLocal/collision_hulls_manifest.json \
+  --collision-validation /path/to/ReferenceLocal/collision_trace_validation.json \
   --expected-sha256 15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286 \
   --output /path/to/ReferenceLocal/import_manifest.json
 ```

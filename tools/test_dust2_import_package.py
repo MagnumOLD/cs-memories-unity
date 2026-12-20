@@ -26,26 +26,30 @@ class ImportPackageTests(unittest.TestCase):
             struct.pack("<4f",0,0,1,0)+struct.pack("<3i",0,-1,-2)+struct.pack("<5i",0,0,0,-1,1))
         collision_manifest.write_text(json.dumps({"source_bsp":{"sha256":"a"*64},"plane_count":1,"clipnode_count":1,
             "collision_models":[{"model_index":0,"standing_root":0,"crouched_root":0,"entity_index":-1,"flags":1,"classname":"worldspawn"}]}))
+        collision_validation=root/"collision_trace_validation.json"
+        collision_validation.write_text(json.dumps({"source_bsp_sha256":"a"*64,"spawn_count":40,
+            "standing":{"clear_spawns":40,"floor_supported_spawns":40},
+            "crouched":{"clear_spawns":40,"floor_supported_spawns":40}}))
         a=root/"analysis.json"; t=root/"texture_manifest.json"; e=root/"entity_manifest.json"
         a.write_text(json.dumps(analysis)); t.write_text(json.dumps(texture_manifest)); e.write_text(json.dumps(entity_manifest))
-        return a,t,e,models,textures,collision_data,collision_manifest
+        return a,t,e,models,textures,collision_data,collision_manifest,collision_validation
     def test_valid_package_and_file_hashes(self):
         with tempfile.TemporaryDirectory() as td:
-            root=Path(td); a,t,e,m,tx,cd,cm=self.make_package(root); out=root/"import_manifest.json"
-            result=MODULE.validate_package(a,t,e,m,tx,cd,cm,"a"*64,out)
+            root=Path(td); a,t,e,m,tx,cd,cm,cv=self.make_package(root); out=root/"import_manifest.json"
+            result=MODULE.validate_package(a,t,e,m,tx,cd,cm,cv,"a"*64,out)
             self.assertEqual(result["verified_counts"]["faces"],1)
             self.assertTrue(out.is_file())
-            self.assertEqual(len(result["files"]),7)
+            self.assertEqual(len(result["files"]),8)
     def test_rejects_missing_mtl_texture(self):
         with tempfile.TemporaryDirectory() as td:
-            root=Path(td); a,t,e,m,tx,cd,cm=self.make_package(root,False)
+            root=Path(td); a,t,e,m,tx,cd,cm,cv=self.make_package(root,False)
             with self.assertRaisesRegex(ValueError,"MTL texture reference"):
-                MODULE.validate_package(a,t,e,m,tx,cd,cm)
+                MODULE.validate_package(a,t,e,m,tx,cd,cm,cv)
     def test_rejects_nonzero_brush_transform(self):
         with tempfile.TemporaryDirectory() as td:
-            root=Path(td); a,t,e,m,tx,cd,cm=self.make_package(root)
+            root=Path(td); a,t,e,m,tx,cd,cm,cv=self.make_package(root)
             data=json.loads(e.read_text()); data["models"][0]["goldsrc_origin"]=[1,0,0]; e.write_text(json.dumps(data))
             with self.assertRaisesRegex(ValueError,"non-zero or invalid pivot"):
-                MODULE.validate_package(a,t,e,m,tx,cd,cm)
+                MODULE.validate_package(a,t,e,m,tx,cd,cm,cv)
 
 if __name__=="__main__": unittest.main()
