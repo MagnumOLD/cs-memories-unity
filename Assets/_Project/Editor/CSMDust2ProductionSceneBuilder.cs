@@ -185,7 +185,8 @@ namespace CounterStrikeMemories.Editor
             if (lightmapMetadata == null || lightmapMetadata.SourceSha256 != "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286" || lightmapMetadata.FaceCount <= 0 || lightmapMetadata.LightmappedFaceCount <= 0 || lightmapMetadata.TotalFaceCount != 5383 || lightmapMetadata.TotalLightmappedFaceCount != 4002 || lightmapMetadata.SourceLightmapAtlas == null || lightmapMetadata.RawSourceLightmapAtlas == null)
                 errors.Add("Map root is missing source-hash-bound decoded/raw lightmap provenance.");
             CSMDust2SourceSunlightMetadata sunlight = root.GetComponentInChildren<CSMDust2SourceSunlightMetadata>(true);
-            if (sunlight == null || sunlight.SourceSha256 != "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286" || Vector3.Dot(sunlight.transform.forward, sunlight.SourceDirectionUnity) < 0.999f)
+            Light sourceSun = sunlight == null ? null : sunlight.GetComponent<Light>();
+            if (sunlight == null || sunlight.SourceSha256 != "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286" || Vector3.Dot(sunlight.transform.forward, sunlight.SourceDirectionUnity) < 0.999f || sourceSun == null || sourceSun.type != LightType.Directional || sourceSun.lightmapBakeType != LightmapBakeType.Realtime || sourceSun.shadows == LightShadows.None)
                 errors.Add("Map is missing its fixed source-derived light_environment directional sun.");
             CSMGoldSrcBspCollisionWorld collision = root.GetComponent<CSMGoldSrcBspCollisionWorld>();
             if (collision == null || !collision.Initialize())
