@@ -143,3 +143,10 @@ Run the local spawn validation after producing `de_dust2.analysis.json`:
 python tools/validate_dust2_collision_spawns.py /path/to/de_dust2.analysis.json \
   --output /path/to/ReferenceLocal/collision_trace_validation.json
 ```
+
+
+## Preserved inline brush entity keyvalues
+
+The BSP analyzer now exports each inline brush entity's original keyvalues as an ordered `properties` array, while retaining the convenience fields used by the importer. This preserves entity links and behavior parameters rather than discarding them during geometry conversion. The Unity local preview attaches `CSMGoldSrcBrushEntityMetadata` to each of the 42 inline entity objects; it exposes exact source keyvalues for later behavior adapters and does not execute guessed behavior.
+
+For the approved Dust2 BSP, the source contains 10 `func_breakable` entities with `health=1`, `material=2`, `explodemagnitude=100`, and `spawnflags=1` (trigger-only). Their targetnames are `tgt_a` or `tgt_b`. The two `func_bomb_target` entities preserve their `target` links to those names. This is metadata preservation only: target dispatch, breakable visuals/effects, and the exact bomb-explosion trigger path remain unimplemented pending source-behavior verification.

@@ -168,6 +168,9 @@ def parse_bsp(path: Path, expected_sha256: str | None = None):
         except (ValueError, AttributeError):
             return None
 
+    def keyvalues(entity):
+        return [{"key": str(key), "value": str(value)} for key, value in entity.items()]
+
     spawns = []
     objectives = []
     brush_model_entities = []
@@ -181,6 +184,7 @@ def parse_bsp(path: Path, expected_sha256: str | None = None):
                 "angles": entity.get("angles"),
                 "angle": entity.get("angle"),
                 "targetname": entity.get("targetname"),
+                "properties": keyvalues(entity),
             })
         model_match = re.fullmatch(r"\*(\d+)", entity.get("model", ""))
         if model_match:
@@ -195,6 +199,7 @@ def parse_bsp(path: Path, expected_sha256: str | None = None):
                 "angles": entity.get("angles"),
                 "angle": entity.get("angle"),
                 "targetname": entity.get("targetname"),
+                "properties": keyvalues(entity),
             })
         if classname in ("func_bomb_target", "info_bomb_target"):
             objectives.append({
@@ -204,6 +209,8 @@ def parse_bsp(path: Path, expected_sha256: str | None = None):
                 "targetname": entity.get("targetname"),
                 "model": entity.get("model"),
                 "model_index": int(model_match.group(1)) if model_match else None,
+                "target": entity.get("target"),
+                "properties": keyvalues(entity),
             })
 
     bounds = None

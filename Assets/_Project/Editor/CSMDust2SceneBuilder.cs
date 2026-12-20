@@ -42,6 +42,14 @@ namespace CounterStrikeMemories.Editor
             public float[] origin;
             public string angles;
             public string angle;
+            public EntityPropertyRecord[] properties;
+        }
+
+        [Serializable]
+        private sealed class EntityPropertyRecord
+        {
+            public string key;
+            public string value;
         }
 
         [MenuItem("Counter-Strike Memories/Build de_dust2 Local Reference Preview")]
@@ -144,6 +152,9 @@ namespace CounterStrikeMemories.Editor
                     "_model_" + record.model_index.ToString("00"));
                 entityObject.transform.SetParent(inlineRoot.transform, false);
 
+                CSMGoldSrcBrushEntityMetadata metadata = entityObject.AddComponent<CSMGoldSrcBrushEntityMetadata>();
+                metadata.Configure(record.entity_index, record.model_index, record.classname, record.properties);
+
                 GameObject modelInstance = (GameObject)PrefabUtility.InstantiatePrefab(
                     modelAssets[record.model_index], scene);
                 modelInstance.name = "Geometry";
@@ -185,6 +196,7 @@ namespace CounterStrikeMemories.Editor
                 "Created a LOCAL-ONLY de_dust2 reference preview from extracted original-BSP geometry. Do not ship or commit this scene or its source mesh. " +
                 "World mesh colliders: " + colliderCount +
                 "; inline brush entities: " + inlineEntityCount +
+                "; source entity metadata: " + inlineRoot.GetComponentsInChildren<CSMGoldSrcBrushEntityMetadata>(true).Length +
                 "; hidden trigger renderers: " + hiddenTriggerRendererCount +
                 ". Inline transforms are identity only because this Dust2 BSP has zero model pivots and no entity origin/angle keys. " +
                 "The source-hash-verified clipnode query is attached; PlayerController movement integration and breakable behavior remain pending.");
@@ -236,6 +248,29 @@ namespace CounterStrikeMemories.Editor
                 else
                 {
                     inlineEntityCount = inlineRoot.childCount;
+                    CSMGoldSrcBrushEntityMetadata[] metadata = inlineRoot.GetComponentsInChildren<CSMGoldSrcBrushEntityMetadata>(true);
+                    if (metadata.Length != 42)
+                        errors.Add("Expected metadata for all 42 inline BSP entities, found " + metadata.Length + ".");
+                    int breakableCount = 0;
+                    int bombTargetCount = 0;
+                    foreach (CSMGoldSrcBrushEntityMetadata entity in metadata)
+                    {
+                        if (entity.ClassName == "func_breakable")
+                        {
+                            breakableCount++;
+                            if (!entity.IsTriggerOnlyBreakable || entity.GetFloat("health") != 1f ||
+                                entity.GetInt("material") != 2 || entity.GetFloat("explodemagnitude") != 100f)
+                                errors.Add("func_breakable source keyvalues differ from the approved Dust2 BSP at entity " + entity.EntityIndex + ".");
+                        }
+                        else if (entity.ClassName == "func_bomb_target")
+                        {
+                            bombTargetCount++;
+                            if (string.IsNullOrEmpty(entity.GetValue("target")))
+                                errors.Add("func_bomb_target has no preserved target key at entity " + entity.EntityIndex + ".");
+                        }
+                    }
+                    if (breakableCount != 10) errors.Add("Expected 10 metadata-backed func_breakable entities, found " + breakableCount + ".");
+                    if (bombTargetCount != 2) errors.Add("Expected 2 metadata-backed func_bomb_target entities, found " + bombTargetCount + ".");
                     if (inlineEntityCount != 42)
                         errors.Add("Expected 42 inline brush entity instances, found " + inlineEntityCount + ".");
                     MeshFilter[] inlineMeshes = inlineRoot.GetComponentsInChildren<MeshFilter>(true);

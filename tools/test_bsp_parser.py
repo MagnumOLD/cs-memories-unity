@@ -22,7 +22,8 @@ def make_bsp():
     lumps = [b""] * 15
     lumps[0] = (b'{ "classname" "worldspawn" }\n'
                 b'{ "classname" "info_player_start" "origin" "1 2 3" "angle" "90" }\n'
-                b'{ "classname" "func_bomb_target" "model" "*1" "origin" "4 5 6" }\0')
+                b'{ "classname" "func_bomb_target" "model" "*1" "origin" "4 5 6" "target" "tgt_a" }\n'
+                b'{ "classname" "func_breakable" "model" "*1" "health" "1" "material" "2" "spawnflags" "1" "targetname" "tgt_a" }\0')
     lumps[2] = struct.pack("<ii", 1, 8) + b"TEST\0" + b"\0" * 11 + struct.pack("<ii4i", 64, 64, 0, 0, 0, 0)
     lumps[1] = struct.pack("<3ffi", 1,0,0,0,0)
     lumps[3] = struct.pack("<9f", 0,0,0, 1,0,0, 0,1,0)
@@ -74,13 +75,22 @@ class BspParserTests(unittest.TestCase):
         self.assertEqual(result["spawn_entities"][0]["origin"], [1.0,2.0,3.0])
         self.assertEqual(result["spawn_entities"][0]["angle"], "90")
         self.assertEqual(result["bomb_target_entities"][0]["model_index"], 1)
+        self.assertEqual(result["bomb_target_entities"][0]["target"], "tgt_a")
+        self.assertIn({"key": "target", "value": "tgt_a"}, result["bomb_target_entities"][0]["properties"])
         self.assertEqual(result["brush_model_entities"][0]["model_index"], 1)
+        breakable = next(entity for entity in result["brush_model_entities"] if entity["classname"] == "func_breakable")
+        self.assertIn({"key": "health", "value": "1"}, breakable["properties"])
+        self.assertIn({"key": "material", "value": "2"}, breakable["properties"])
+        self.assertIn({"key": "spawnflags", "value": "1"}, breakable["properties"])
+        self.assertEqual(breakable["targetname"], "tgt_a")
         self.assertEqual(result["brush_model_entities"][0]["origin"], [4.0,5.0,6.0])
         self.assertEqual(exported["model_count"], 2)
         self.assertIn("f ", model_obj)
         self.assertEqual(manifest["brush_model_entities"][0]["model_index"], 1)
         self.assertEqual(manifest["spawn_entities"][0]["angle"], "90")
         self.assertEqual(manifest["bomb_target_entities"][0]["model_index"], 1)
+        self.assertEqual(manifest["bomb_target_entities"][0]["target"], "tgt_a")
+        self.assertEqual(len(manifest["brush_model_entities"][1]["properties"]), 6)
         self.assertTrue(world_mtl_exists)
         self.assertIn("map_Kd ../Textures/TEST.tga", world_mtl)
 
