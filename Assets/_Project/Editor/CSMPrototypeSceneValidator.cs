@@ -51,7 +51,12 @@ namespace CounterStrikeMemories.Editor
                 if (camera == null)
                     errors.Add("Player camera is missing.");
                 else
+                {
                     CheckNear(camera.fieldOfView, 74f, "Vertical camera FOV", errors);
+                    CheckNear(camera.transform.localPosition.y,
+                        GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.StandingViewOffset),
+                        "Standing camera eye height", errors);
+                }
             }
 
             string[] requiredObjects =

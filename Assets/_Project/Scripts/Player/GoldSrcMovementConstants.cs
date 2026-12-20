@@ -14,7 +14,7 @@ namespace CounterStrikeMemories.Player
         public const float StandingHullHeight = 72f;
         public const float CrouchingHullHeight = 36f;
         public const float PlayerHalfWidth = 16f;
-        public const float StandingViewOffset = 64f;
+        public const float StandingViewOffset = 53f;
         public const float CrouchingViewOffset = 30f;
         public const float StepHeight = 18f;
         public const float MinimumWalkableGroundNormal = 0.7f;

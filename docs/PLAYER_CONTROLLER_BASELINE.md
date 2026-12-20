@@ -32,7 +32,7 @@ The inch convention is documented by the Half-Life world gravity comment and the
 | First jump impulse | 268.3282 GU/s | 6.8175 m/s | sqrt(2 × 800 × 45); 45 GU theoretical apex |
 | Standing hull height | 72 GU | 1.8288 m | GoldSrc player hull |
 | Crouching hull height | 36 GU | 0.9144 m | GoldSrc duck hull |
-| Standing eye height from feet | 64 GU | 1.6256 m | Hull centre + 28 GU view offset |
+| Standing eye height from feet | 53 GU | 1.3462 m | CS-specific ReGameDLL `PM_VEC_HULL_MIN = -36` plus `PM_VEC_VIEW = 17` |
 | Crouched eye height from feet | 30 GU | 0.762 m | Duck hull centre + 12 GU view offset |
 | Maximum step height | 18 GU | 0.4572 m | Half-Life game DLL step size |
 | Walkable ground threshold | normal Z ≥ 0.7 | slope ≤ 45.573° | GoldSrc `PM_GroundTrace` / `PM_FlyMove` floor-plane threshold |
@@ -56,10 +56,11 @@ The 250 GU/s value is the normal CS 1.6 movement cap for a knife or pistol, not 
 - CS 1.6 bunny-hop limiter: before assigning the new jump impulse, the complete 3D velocity is checked with the half-frame gravity correction's small downward component; if it exceeds 1.2 × current maxspeed, all components are scaled to 80% of that threshold. The jump impulse and fuser2 vertical multiplier are applied afterwards.
 - Standard running by default; Left Shift applies the 0.52 walk modifier.
 - Left Ctrl crouch applies the 0.333 movement-input multiplier. GoldSrc's duck transition uses a 0.4-second smoothstep for the eye-height change while retaining the standing collision hull until the transition completes; entering duck while airborne switches the hull immediately. Releasing during an unfinished transition cancels it immediately, while fully crouched players stand as soon as overhead clearance is available.
-- 72 GU standing hull, 36 GU crouched hull, 16 GU half-width, 64 GU standing eye height, 30 GU crouched eye height, and 18 GU step height.
+- 72 GU standing hull, 36 GU crouched hull, 16 GU half-width, 53 GU standing eye height, 30 GU crouched eye height, and 18 GU step height.
 - Movement is integrated across the full Unity frame delta in substeps no larger than 10 ms (100 Hz ceiling), avoiding the previous 100 ms frame-time truncation and reducing acceleration/gravity variation between render frame rates. Each substep reduces stamina by its own elapsed milliseconds.
 - Gravity uses a split half-frame integration around movement, matching GoldSrc’s gravity correction order more closely than applying the full frame acceleration before displacement.
 - Unity resolves the capsule sweep, wall sliding, slopes and step traversal. The controller carries the resolved horizontal displacement into the next movement frame, avoiding a manual wall clip that could cancel valid step-up movement.
+- The standing eye height uses the CS-specific `PM_VEC_VIEW = 17` offset with the 36 GU standing hull half-height, giving 53 GU from the feet. This deliberately differs from the generic Half-Life SDK `VEC_VIEW = 28` value; Counter-Strike-specific movement code is the reference.
 - The CharacterController slope limit is derived from GoldSrc’s ground-plane normal threshold (`normal.z >= 0.7`), approximately 45.573°, rather than using an arbitrary 45° limit. The prototype includes a 46° steep-slope rejection test.
 - A small downward velocity is applied only as a Unity CharacterController grounding aid; it is not a GoldSrc movement constant.
 
@@ -106,7 +107,7 @@ Manual command: Counter-Strike Memories > Build Movement Prototype Scene.
 - Confirm the generated scene and materials are created without errors.
 - Test acceleration, stopping distance, air strafing, edge friction, pre-impulse full-vector bunny-hop limiter, grounded fuser2 horizontal penalty and vertical jump-impulse scaling, jump apex, smoothstep crouch transition, immediate uncrouch and overhead clearance.
 - Test step height, stairs, 30/45/46-degree slopes, wall sliding and frame-rate variation.
-- Confirm camera FOV and mouse sensitivity against the reference client at the target display aspect ratio. The code now exposes the GoldSrc sensitivity, yaw, and pitch multipliers explicitly, but the effective hardware-to-game response is not yet calibrated in Play Mode.
+- Confirm camera FOV, CS-specific standing/crouched eye heights, and mouse sensitivity against the reference client at the target display aspect ratio. The code now exposes the GoldSrc sensitivity, yaw, and pitch multipliers explicitly, but the effective hardware-to-game response is not yet calibrated in Play Mode.
 - Compare movement and mouse response against a clean CS 1.6 reference with known weapon, server and client settings.
 - Build and run Windows x64.
 

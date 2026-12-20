@@ -29,7 +29,7 @@ if version and not re.search(r"m_EditorVersion:\s*6000\.6\.12f1\b", version):
     errors.append("Unity editor version does not match the pinned 6000.6.12f1")
 
 constants = require("Assets/_Project/Scripts/Player/GoldSrcMovementConstants.cs", "GoldSrc movement constants")
-for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight = 36f", "MinimumWalkableGroundNormal = 0.7f",
+for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight = 36f", "StandingViewOffset = 53f", "CrouchingViewOffset = 30f", "MinimumWalkableGroundNormal = 0.7f",
               "PlayerMaxSpeed = 250f", "LadderMaxClimbSpeed = 200f", "LadderJumpOffVelocity = 270f", "DefaultMouseSensitivity = 3f", "MouseYaw = 0.022f", "MousePitch = 0.022f", "Gravity = 800f", "JumpVelocity = 268.3282f", "JumpHeight = 45f", "JumpStaminaTimerMilliseconds = 1315.789429f", "BunnyJumpMaxSpeedFactor = 1.2f", "BunnyJumpSpeedScale = 0.8f",
               "GroundAcceleration = 10f", "AirAcceleration = 10f", "GroundFriction = 4f", "AirWishSpeedCap = 30f"):
     if constants and token not in constants:
@@ -87,7 +87,7 @@ for token in ("250 GU/s", "0.333", "0.52", "268.3282 GU/s", "World scale", "Veri
     if baseline and token not in baseline:
         errors.append(f"Controller baseline documentation is missing: {token}")
 scene_validator = require("Assets/_Project/Editor/CSMPrototypeSceneValidator.cs", "prototype scene validator")
-for token in ("CSMLadderVolume", "ladderCollider.isTrigger", "ladderBody.isKinematic", "ladderObject.transform.forward", "Vector3.forward"):
+for token in ("CSMLadderVolume", "ladderCollider.isTrigger", "ladderBody.isKinematic", "ladderObject.transform.forward", "Vector3.forward", "Standing camera eye height"):
     if scene_validator and token not in scene_validator:
         errors.append(f"Prototype scene validator is missing ladder validation: {token}")
 ladder_volume = require("Assets/_Project/Scripts/Player/CSMLadderVolume.cs", "ladder trigger volume")
