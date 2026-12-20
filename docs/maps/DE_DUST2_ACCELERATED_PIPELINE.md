@@ -44,7 +44,7 @@ The approved BSP was independently checked against the pinned SHA-256. The face-
 | World sky name | `des` |
 | Lighting entities | 1 `light_environment` + 11 `light` |
 
-This establishes that Dust2's static face lighting can be reconstructed from a single active light style without style blending. The 1,381 faces without samples must remain explicitly unlit/source-defined rather than receiving invented lightmap values. The entity values and exact per-face sample offsets remain available from the source audit; the final Unity lighting presentation is still unimplemented and unverified.
+This establishes that Dust2's static face lighting can be reconstructed from a single active light style without style blending. The 1,381 faces without samples are not arbitrary gaps: 1,356 use the special `sky` texture and 25 use `aaatrigger`; all other face textures have static light samples. These special faces must not be assigned invented lightmap values or treated as ordinary opaque surfaces. The largest measured face lightmap extent is 16 × 17 luxels. Exact per-face sample offsets remain available from the source audit; the final Unity lightmap presentation and skybox are still unimplemented and unverified.
 
 This is source-data extraction, not a Unity lightmap importer or a finished lighting solution. It does not recreate GoldSrc radiosity, animated styles, entity lighting, dynamic lights, sky rendering, or final material appearance. Those require a later Unity-side implementation and visual review.
 
