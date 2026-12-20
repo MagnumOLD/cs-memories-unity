@@ -14,7 +14,7 @@ Y-up and polygon winding corrected for the handedness change. The accompanying
 
 ```bash
 python tools/analyze_goldsrc_bsp.py /path/to/de_dust2.bsp --expected-sha256 15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286
-python tools/export_goldsrc_bsp_obj.py /path/to/de_dust2.analysis.json
+python tools/export_goldsrc_bsp_obj.py /path/to/de_dust2.analysis.json -o Assets/_Project/Art/Maps/de_dust2/ReferenceLocal
 ```
 
 The exporter writes a folder named after the analysis file. MTL files contain
@@ -31,11 +31,13 @@ colliders or claim that render geometry is a correct player collision hull.
 The exporter also writes spawn, bomb-target, and inline brush-model entity
 records into the manifest so scene setup can consume the exact extracted values.
 
-The Unity Editor menu `Counter-Strike Memories/Build de_dust2 Structural Scene`
-imports `model_00.obj` and creates a scene with matching static MeshColliders.
-It refuses to create a guessed map when the imported BSP world model is absent.
-The scene validator checks mesh/collider wiring only; it does not certify player
-collision hull fidelity or gameplay readiness.
+The Unity Editor menu `Counter-Strike Memories/Build de_dust2 Local Reference
+Preview` imports the ignored local `ReferenceLocal/model_00.obj` and creates a
+temporary inspection scene with matching static MeshColliders. It refuses to
+create a guessed preview when the imported BSP world model is absent. The
+preview scene and source geometry are ignored by Git. The validator checks
+mesh/collider wiring only; it does not certify player collision hull fidelity
+or gameplay readiness.
 
 The exporter does not apply entity pivots, entity origins, or angles to brush
 submodels. It preserves those values in the manifest instead. Correct moving

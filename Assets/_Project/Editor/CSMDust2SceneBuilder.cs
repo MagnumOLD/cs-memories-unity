@@ -9,16 +9,16 @@ namespace CounterStrikeMemories.Editor
 {
     public static class CSMDust2SceneBuilder
     {
-        private const string WorldModelPath = "Assets/_Project/Art/Maps/de_dust2/Generated/model_00.obj";
-        private const string ScenePath = "Assets/_Project/Scenes/de_dust2.unity";
-        private const string MapRootName = "de_dust2";
+        private const string WorldModelPath = "Assets/_Project/Art/Maps/de_dust2_REFERENCE_PREVIEW/ReferenceLocal/model_00.obj";
+        private const string ScenePath = "Assets/_Project/Scenes/de_dust2_REFERENCE_PREVIEW_ReferencePreview.unity";
+        private const string MapRootName = "de_dust2_REFERENCE_PREVIEW";
 
-        [MenuItem("Counter-Strike Memories/Build de_dust2 Structural Scene")]
+        [MenuItem("Counter-Strike Memories/Build de_dust2 Local Reference Preview")]
         public static void BuildScene()
         {
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null)
             {
-                Debug.LogError("Refusing to overwrite the existing de_dust2 scene. Preserve it and review it before any replacement.");
+                Debug.LogError("Refusing to overwrite the existing de_dust2_REFERENCE_PREVIEW scene. Preserve it and review it before any replacement.");
                 return;
             }
 
@@ -27,7 +27,7 @@ namespace CounterStrikeMemories.Editor
             if (worldAsset == null)
             {
                 Debug.LogError(
-                    "Cannot build de_dust2: imported BSP world model is missing at " + WorldModelPath +
+                    "Cannot build de_dust2_REFERENCE_PREVIEW: imported BSP world model is missing at " + WorldModelPath +
                     ". Analyze the local original BSP and export its model_00.obj first.");
                 return;
             }
@@ -40,7 +40,7 @@ namespace CounterStrikeMemories.Editor
 
             if (!hasUsableMesh)
             {
-                Debug.LogError("Cannot build de_dust2: the imported world model contains no usable mesh.");
+                Debug.LogError("Cannot build de_dust2_REFERENCE_PREVIEW: the imported world model contains no usable mesh.");
                 return;
             }
 
@@ -74,12 +74,12 @@ namespace CounterStrikeMemories.Editor
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             Debug.Log(
-                "Created structural de_dust2 scene from the imported original-BSP geometry. " +
+                "Created a LOCAL-ONLY de_dust2 reference preview from extracted original-BSP geometry. Do not ship or commit this scene or its source mesh. " +
                 "Mesh colliders: " + colliderCount +
                 ". Spawn points, bombsite triggers, lighting, and project-owned materials are separate pending tasks.");
         }
 
-        [MenuItem("Counter-Strike Memories/Validate de_dust2 Structural Scene")]
+        [MenuItem("Counter-Strike Memories/Validate de_dust2 Local Reference Preview")]
         public static void ValidateScene()
         {
             Scene scene = SceneManager.GetSceneByPath(ScenePath);
@@ -88,7 +88,7 @@ namespace CounterStrikeMemories.Editor
             {
                 if (!System.IO.File.Exists(ScenePath))
                 {
-                    Debug.LogError("de_dust2 scene does not exist. Build it from the imported BSP world model first.");
+                    Debug.LogError("de_dust2_REFERENCE_PREVIEW scene does not exist. Build it from the imported BSP world model first.");
                     return;
                 }
                 scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
@@ -131,14 +131,14 @@ namespace CounterStrikeMemories.Editor
                 EditorSceneManager.CloseScene(scene, true);
 
             if (errors.Count == 0)
-                Debug.Log("de_dust2 structural scene validation passed. Meshes: " + meshCount +
+                Debug.Log("de_dust2 local reference preview validation passed. Meshes: " + meshCount +
                     "; matching mesh colliders: " + colliderCount +
                     ". This does not validate GoldSrc player hulls, map entities, lighting, or Play Mode gameplay.");
             else
             {
                 foreach (string error in errors)
                     Debug.LogError(error);
-                Debug.LogError("de_dust2 structural scene validation failed with " + errors.Count + " issue(s).");
+                Debug.LogError("de_dust2_REFERENCE_PREVIEW structural scene validation failed with " + errors.Count + " issue(s).");
             }
         }
 
