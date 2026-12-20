@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using CounterStrikeMemories.Maps;
 
 namespace CounterStrikeMemories.Editor
 {
@@ -12,6 +13,7 @@ namespace CounterStrikeMemories.Editor
     {
         private const string ModelsFolder = "Assets/_Project/Art/Maps/de_dust2/ReferenceLocal/Models/";
         private const string ManifestPath = ModelsFolder + "entity_manifest.json";
+        private const string CollisionDataPath = "Assets/_Project/Art/Maps/de_dust2/ReferenceLocal/collision_hulls.bytes";
         private const string WorldModelPath = ModelsFolder + "model_00.obj";
         private const string ScenePath = "Assets/_Project/Scenes/de_dust2_ReferencePreview.unity";
         private const string MapRootName = "de_dust2_REFERENCE_PREVIEW";
@@ -93,6 +95,13 @@ namespace CounterStrikeMemories.Editor
             if (!TryLoadIdentityBrushManifest(out EntityManifest manifest))
                 return;
 
+            TextAsset collisionData = AssetDatabase.LoadAssetAtPath<TextAsset>(CollisionDataPath);
+            if (collisionData == null)
+            {
+                Debug.LogError("Cannot build de_dust2_REFERENCE_PREVIEW: missing collision data at " + CollisionDataPath);
+                return;
+            }
+
             Dictionary<int, GameObject> modelAssets = new Dictionary<int, GameObject>();
             foreach (ModelRecord model in manifest.models)
             {
@@ -111,6 +120,14 @@ namespace CounterStrikeMemories.Editor
             SceneManager.SetActiveScene(scene);
             GameObject mapRoot = new GameObject(MapRootName);
             SceneManager.MoveGameObjectToScene(mapRoot, scene);
+
+            CSMGoldSrcBspCollisionWorld collisionWorld = mapRoot.AddComponent<CSMGoldSrcBspCollisionWorld>();
+            if (!collisionWorld.Configure(collisionData))
+            {
+                DestroyImmediate(mapRoot);
+                Debug.LogError("Cannot build de_dust2_REFERENCE_PREVIEW: " + collisionWorld.InitializationError);
+                return;
+            }
 
             GameObject worldInstance = (GameObject)PrefabUtility.InstantiatePrefab(worldAsset, scene);
             worldInstance.name = "World Geometry";
@@ -196,6 +213,12 @@ namespace CounterStrikeMemories.Editor
 
             if (mapRoot == null)
                 errors.Add("Map root is missing.");
+            else
+            {
+                CSMGoldSrcBspCollisionWorld collisionWorld = mapRoot.GetComponent<CSMGoldSrcBspCollisionWorld>();
+                if (collisionWorld == null || !collisionWorld.IsInitialized)
+                    errors.Add("The source-hash-verified GoldSrc clipnode collision query component is missing or not initialized.");
+            }
 
             int meshCount = 0;
             int colliderCount = 0;
@@ -272,6 +295,7 @@ namespace CounterStrikeMemories.Editor
                     "; matching world mesh colliders: " + colliderCount +
                     "; inline brush entities: " + inlineEntityCount +
                     "; inline brush meshes: " + inlineMeshCount +
+                    "; GoldSrc clipnode collision: initialized" +
                     "; textured material slots: " + texturedMaterialSlotCount + "/" + materialSlotCount +
                     ". This does not validate GoldSrc player hulls, map entities, lighting, or Play Mode gameplay.");
             else
