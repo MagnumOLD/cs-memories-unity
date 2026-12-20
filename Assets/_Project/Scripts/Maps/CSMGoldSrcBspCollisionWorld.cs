@@ -189,11 +189,26 @@ namespace CounterStrikeMemories.Maps
 
                 IsInitialized = true;
                 InitializationError = null;
+                RegisterSerializedBreakableBounds();
                 return true;
             }
             catch (Exception exception)
             {
                 return FailInitialization("Could not read collision data: " + exception.Message);
+            }
+        }
+
+        private void RegisterSerializedBreakableBounds()
+        {
+            CSMGoldSrcBrushEntityMetadata[] entities =
+                GetComponentsInChildren<CSMGoldSrcBrushEntityMetadata>(true);
+            foreach (CSMGoldSrcBrushEntityMetadata entity in entities)
+            {
+                if (entity == null || !entity.IsTriggerOnlyBreakable ||
+                    !entity.TryGetSourceBounds(out Bounds localBounds))
+                    continue;
+
+                RegisterEntityBounds(entity.EntityIndex, localBounds);
             }
         }
 

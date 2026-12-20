@@ -81,3 +81,11 @@ assert "Play Mode" in baseline
 
 print("Dust2 GoldSrc clipnode-to-player-controller integration checks passed.")
 print("This is source-structure validation only; Unity compilation and runtime movement remain untested.")
+
+
+# Serialized breakable bounds are restored when the collision world initializes.
+collision_source = (ROOT / "Assets/_Project/Scripts/Maps/CSMGoldSrcBspCollisionWorld.cs").read_text(encoding="utf-8")
+metadata_source = (ROOT / "Assets/_Project/Scripts/Maps/CSMGoldSrcBrushEntityMetadata.cs").read_text(encoding="utf-8")
+assert "RegisterSerializedBreakableBounds" in collision_source
+assert "TryGetSourceBounds" in collision_source
+assert "TryGetSourceBounds" in metadata_source

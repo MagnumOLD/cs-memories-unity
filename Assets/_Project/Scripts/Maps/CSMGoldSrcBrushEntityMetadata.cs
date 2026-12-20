@@ -22,6 +22,8 @@ namespace CounterStrikeMemories.Maps
         [SerializeField] private int modelIndex;
         [SerializeField] private string className;
         [SerializeField] private KeyValue[] properties = Array.Empty<KeyValue>();
+        [SerializeField] private bool hasSourceBounds;
+        [SerializeField] private Bounds sourceBounds;
 
         public int EntityIndex => entityIndex;
         public int ModelIndex => modelIndex;
@@ -36,6 +38,22 @@ namespace CounterStrikeMemories.Maps
             modelIndex = sourceModelIndex;
             className = sourceClassName ?? string.Empty;
             properties = sourceProperties ?? Array.Empty<KeyValue>();
+            hasSourceBounds = false;
+            sourceBounds = default;
+        }
+
+        public void Configure(int sourceEntityIndex, int sourceModelIndex, string sourceClassName,
+            KeyValue[] sourceProperties, Bounds localSourceBounds)
+        {
+            Configure(sourceEntityIndex, sourceModelIndex, sourceClassName, sourceProperties);
+            sourceBounds = localSourceBounds;
+            hasSourceBounds = true;
+        }
+
+        public bool TryGetSourceBounds(out Bounds bounds)
+        {
+            bounds = sourceBounds;
+            return hasSourceBounds;
         }
 
         public string GetValue(string key)

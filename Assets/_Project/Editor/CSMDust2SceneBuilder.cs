@@ -155,7 +155,18 @@ namespace CounterStrikeMemories.Editor
                 entityObject.transform.SetParent(inlineRoot.transform, false);
 
                 CSMGoldSrcBrushEntityMetadata metadata = entityObject.AddComponent<CSMGoldSrcBrushEntityMetadata>();
-                metadata.Configure(record.entity_index, record.model_index, record.classname, record.properties);
+                if (record.classname == "func_breakable")
+                {
+                    ModelRecord sourceModel = FindModelRecord(manifest.models, record.model_index);
+                    if (sourceModel == null || !TryBuildUnityBounds(sourceModel.goldsrc_bounds, out Bounds sourceBounds))
+                    {
+                        Debug.LogError("Could not preserve source BSP bounds in metadata for func_breakable entity " + record.entity_index + ".");
+                        return;
+                    }
+                    metadata.Configure(record.entity_index, record.model_index, record.classname, record.properties, sourceBounds);
+                }
+                else
+                    metadata.Configure(record.entity_index, record.model_index, record.classname, record.properties);
 
                 GameObject modelInstance = (GameObject)PrefabUtility.InstantiatePrefab(
                     modelAssets[record.model_index], scene);
