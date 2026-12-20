@@ -46,6 +46,8 @@ namespace CounterStrikeMemories.Player
         private bool cursorLocked;
         private bool jumpWasHeld;
         private bool crouching;
+        private bool duckTransitionActive;
+        private float duckTransitionElapsed;
         private CollisionFlags lastCollisionFlags;
         private CSMLadderVolume activeLadder;
 
@@ -142,29 +144,76 @@ namespace CounterStrikeMemories.Player
         private void UpdateCrouch(float deltaTime)
         {
             bool wantsCrouch = Input.GetKey(KeyCode.LeftControl);
-            float targetHeight = wantsCrouch ? CrouchingHeightMeters : StandingHeightMeters;
 
-            if (!wantsCrouch && character.height < StandingHeightMeters - 0.001f && !HasStandingClearance())
-                targetHeight = CrouchingHeightMeters;
+            if (wantsCrouch)
+            {
+                if (!crouching && !duckTransitionActive)
+                {
+                    duckTransitionActive = true;
+                    duckTransitionElapsed = 0f;
+                }
 
-            float transitionSpeed = (StandingHeightMeters - CrouchingHeightMeters) /
-                                    Mathf.Max(duckTransitionSeconds, 0.05f);
-            character.height = Mathf.MoveTowards(character.height, targetHeight, transitionSpeed * deltaTime);
-            character.center = Vector3.up * (character.height * 0.5f);
-            crouching = character.height < StandingHeightMeters - 0.001f || wantsCrouch;
+                if (duckTransitionActive)
+                {
+                    bool grounded = character.isGrounded || (lastCollisionFlags & CollisionFlags.Below) != 0;
+                    if (!grounded)
+                    {
+                        FinishCrouch();
+                    }
+                    else
+                    {
+                        duckTransitionElapsed += deltaTime;
+                        if (duckTransitionElapsed >= duckTransitionSeconds)
+                            FinishCrouch();
+                    }
+                }
+            }
+            else if (duckTransitionActive)
+            {
+                // GoldSrc cancels an unfinished duck transition immediately on release.
+                SetStandingHull();
+            }
+            else if (crouching && HasStandingClearance())
+            {
+                // PM_UnDuck restores the standing hull as soon as the space is clear.
+                SetStandingHull();
+            }
+
+            crouching = wantsCrouch || duckTransitionActive ||
+                        character.height < StandingHeightMeters - 0.001f;
 
             if (playerCamera == null)
                 return;
 
-            float crouchT = Mathf.InverseLerp(CrouchingHeightMeters, StandingHeightMeters, character.height);
-            float eyeHeight = Mathf.Lerp(
-                GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.CrouchingViewOffset),
+            float crouchT = duckTransitionActive
+                ? Mathf.Clamp01(duckTransitionElapsed / Mathf.Max(duckTransitionSeconds, 0.001f))
+                : (crouching ? 1f : 0f);
+            float eyeHeight = Mathf.SmoothStep(
                 GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.StandingViewOffset),
+                GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.CrouchingViewOffset),
                 crouchT);
 
             Vector3 localPosition = playerCamera.transform.localPosition;
             localPosition.y = eyeHeight;
             playerCamera.transform.localPosition = localPosition;
+        }
+
+        private void FinishCrouch()
+        {
+            character.height = CrouchingHeightMeters;
+            character.center = Vector3.up * (CrouchingHeightMeters * 0.5f);
+            duckTransitionActive = false;
+            duckTransitionElapsed = duckTransitionSeconds;
+            crouching = true;
+        }
+
+        private void SetStandingHull()
+        {
+            character.height = StandingHeightMeters;
+            character.center = Vector3.up * (StandingHeightMeters * 0.5f);
+            duckTransitionActive = false;
+            duckTransitionElapsed = 0f;
+            crouching = false;
         }
 
         private bool HasStandingClearance()

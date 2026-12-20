@@ -55,7 +55,7 @@ The 250 GU/s value is the normal CS 1.6 movement cap for a knife or pistol, not 
 - CS 1.6 jump stamina (fuser2): resets to 1315.789429 ms on a successful jump and decays by simulated command time. While grounded, `PM_WalkMove` multiplies horizontal velocity by `(100 - fuser2 * 0.001 * 19) * 0.01` before ground acceleration; `PM_Jump` applies the same factor to the next vertical jump impulse. `PM_AirMove` does not apply this grounded horizontal penalty. The controller applies the ground penalty after friction and before acceleration, using the same 10 ms-or-smaller simulation substeps.
 - CS 1.6 bunny-hop limiter: before assigning the new jump impulse, the complete 3D velocity is checked with the half-frame gravity correction's small downward component; if it exceeds 1.2 × current maxspeed, all components are scaled to 80% of that threshold. The jump impulse and fuser2 vertical multiplier are applied afterwards.
 - Standard running by default; Left Shift applies the 0.52 walk modifier.
-- Left Ctrl crouch applies the 0.333 movement-input multiplier, changes the player hull and eye height over 0.4 seconds, and checks overhead clearance before standing.
+- Left Ctrl crouch applies the 0.333 movement-input multiplier. GoldSrc's duck transition uses a 0.4-second smoothstep for the eye-height change while retaining the standing collision hull until the transition completes; entering duck while airborne switches the hull immediately. Releasing during an unfinished transition cancels it immediately, while fully crouched players stand as soon as overhead clearance is available.
 - 72 GU standing hull, 36 GU crouched hull, 16 GU half-width, 64 GU standing eye height, 30 GU crouched eye height, and 18 GU step height.
 - Movement is integrated across the full Unity frame delta in substeps no larger than 10 ms (100 Hz ceiling), avoiding the previous 100 ms frame-time truncation and reducing acceleration/gravity variation between render frame rates. Each substep reduces stamina by its own elapsed milliseconds.
 - Gravity uses a split half-frame integration around movement, matching GoldSrc’s gravity correction order more closely than applying the full frame acceleration before displacement.
@@ -104,7 +104,7 @@ Manual command: Counter-Strike Memories > Build Movement Prototype Scene.
 
 - Open with Unity Editor 6000.6.12f1 and confirm the project imports and all scripts compile.
 - Confirm the generated scene and materials are created without errors.
-- Test acceleration, stopping distance, air strafing, edge friction, pre-impulse full-vector bunny-hop limiter, grounded fuser2 horizontal penalty and vertical jump-impulse scaling, jump apex, crouch transition and overhead clearance.
+- Test acceleration, stopping distance, air strafing, edge friction, pre-impulse full-vector bunny-hop limiter, grounded fuser2 horizontal penalty and vertical jump-impulse scaling, jump apex, smoothstep crouch transition, immediate uncrouch and overhead clearance.
 - Test step height, stairs, 30/45-degree slopes, wall sliding and frame-rate variation.
 - Confirm camera FOV and mouse sensitivity against the reference client at the target display aspect ratio. The code now exposes the GoldSrc sensitivity, yaw, and pitch multipliers explicitly, but the effective hardware-to-game response is not yet calibrated in Play Mode.
 - Compare movement and mouse response against a clean CS 1.6 reference with known weapon, server and client settings.
