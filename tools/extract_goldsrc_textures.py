@@ -91,8 +91,12 @@ def extract(bsp_path,wads,output,expected):
     for path in wads:
         digest,textures=read_wad3(path)
         wad_info.append({"file":path.name,"sha256":digest,"texture_count":len(textures)})
+        matched=0
         for texture in textures:
-            key=texture["name"].lower(); resolved.setdefault(key,texture); sources.setdefault(key,path.name)
+            key=texture["name"].lower()
+            if key not in external_names: continue
+            matched+=1; resolved.setdefault(key,texture); sources.setdefault(key,path.name)
+        wad_info[-1]["matched_external_count"]=matched
     output.mkdir(parents=True,exist_ok=True); records=[]
     for key in sorted(resolved):
         texture=resolved[key]; filename=safe_name(texture["name"])+".tga"

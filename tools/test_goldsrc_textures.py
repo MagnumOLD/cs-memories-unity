@@ -37,6 +37,20 @@ class TextureTests(unittest.TestCase):
             self.assertEqual(result["texture_count"],1); self.assertEqual(tga[2],2)
             self.assertEqual(struct.unpack_from("<HH",tga,12),(8,8)); self.assertEqual(tga[16],24)
             self.assertEqual(len(tga),18+8*8*3)
+    def test_bsp_external_wad_slot_is_resolved_without_exporting_unused_wad_textures(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            external_header=b"EXTERNAL".ljust(16,b"\\0")+struct.pack("<II4I",8,8,0,0,0,0)
+            bsp=root/"x.bsp"; bsp.write_bytes(make_bsp(external_header))
+            wad=root/"x.wad"; wad.write_bytes(make_wad("EXTERNAL",make_miptex("EXTERNAL")))
+            unused=root/"unused.wad"; unused.write_bytes(make_wad("UNUSED",make_miptex("UNUSED")))
+            result=MODULE.extract(bsp,[wad,unused],root/"out",None)
+            self.assertEqual(result["external_texture_slot_count"],1)
+            self.assertEqual(result["matched_external_texture_count"],1)
+            self.assertEqual(result["missing_external_texture_names"],[])
+            self.assertEqual(result["texture_count"],1)
+            self.assertFalse((root/"out"/"UNUSED.tga").exists())
+
     def test_wad_masked_alpha(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); bsp=root/"x.bsp"; bsp.write_bytes(make_bsp(b""))
