@@ -23,6 +23,11 @@ assert math.isclose(18 * meters_per_unit, 0.4572, rel_tol=0, abs_tol=1e-4)
 assert math.isclose(64 * meters_per_unit, 1.6256, rel_tol=0, abs_tol=1e-4)
 assert math.isclose(30 * meters_per_unit, 0.762, rel_tol=0, abs_tol=1e-4)
 
+minimum_ground_normal = constant("MinimumWalkableGroundNormal")
+maximum_walkable_slope = math.degrees(math.acos(minimum_ground_normal))
+assert math.isclose(minimum_ground_normal, 0.7, rel_tol=0, abs_tol=1e-9)
+assert 45.57 < maximum_walkable_slope < 45.58
+
 gravity = constant("Gravity")
 jump_velocity = constant("JumpVelocity")
 jump_height = constant("JumpHeight")
@@ -65,6 +70,7 @@ assert math.sqrt(horizontal_limit ** 2 + vertical_at_bhop_check ** 2) <= bunny_t
 print("CS 1.6 movement reference conversion tests passed.")
 print(f"250 GU/s = {250 * meters_per_unit:.3f} m/s")
 print(f"Standing hull = {72 * meters_per_unit:.4f} m; crouched hull = {36 * meters_per_unit:.4f} m")
+print(f"GoldSrc walkable slope threshold = {maximum_walkable_slope:.3f} degrees (ground normal z >= 0.7)")
 print(f"First jump apex = {jump_apex_meters:.4f} m; repeated-jump stamina scale = {stamina_scale:.2f}")
 print(f"GoldSrc mouse default = {constant('DefaultMouseSensitivity') * constant('MouseYaw'):.3f} degrees per count")
 print(f"Knife/pistol bunny-hop threshold = {bunny_threshold:.0f} GU/s; limiter output = {bunny_result:.0f} GU/s")

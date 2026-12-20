@@ -63,7 +63,7 @@ namespace CounterStrikeMemories.Player
             character.radius = PlayerRadiusMeters;
             character.center = Vector3.up * (StandingHeightMeters * 0.5f);
             character.stepOffset = GoldSrcMovementConstants.ToMeters(stepHeight);
-            character.slopeLimit = 45f;
+            character.slopeLimit = Mathf.Acos(GoldSrcMovementConstants.MinimumWalkableGroundNormal) * Mathf.Rad2Deg;
             character.skinWidth = 0.02f;
             character.minMoveDistance = 0f;
 

@@ -41,6 +41,8 @@ namespace CounterStrikeMemories.Editor
                     CheckNear(capsule.height, GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.StandingHullHeight), "Standing hull height", errors);
                     CheckNear(capsule.radius, GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.PlayerHalfWidth), "Hull radius", errors);
                     CheckNear(capsule.stepOffset, GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.StepHeight), "Step offset", errors);
+                    float expectedSlopeLimit = Mathf.Acos(GoldSrcMovementConstants.MinimumWalkableGroundNormal) * Mathf.Rad2Deg;
+                    CheckNear(capsule.slopeLimit, expectedSlopeLimit, "GoldSrc walkable slope limit", errors);
                 }
 
                 if (controller == null)
@@ -58,6 +60,7 @@ namespace CounterStrikeMemories.Editor
                 "Single 18 GU Step Test",
                 "30 Degree Slope Test",
                 "45 Degree Slope Limit Test",
+                "46 Degree Steep Slope Test",
                 "Crouch Tunnel Roof",
                 "Edge Friction Platform",
                 "GoldSrc Ladder Test"

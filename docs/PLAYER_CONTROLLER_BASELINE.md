@@ -35,6 +35,7 @@ The inch convention is documented by the Half-Life world gravity comment and the
 | Standing eye height from feet | 64 GU | 1.6256 m | Hull centre + 28 GU view offset |
 | Crouched eye height from feet | 30 GU | 0.762 m | Duck hull centre + 12 GU view offset |
 | Maximum step height | 18 GU | 0.4572 m | Half-Life game DLL step size |
+| Walkable ground threshold | normal Z ≥ 0.7 | slope ≤ 45.573° | GoldSrc `PM_GroundTrace` / `PM_FlyMove` floor-plane threshold |
 | Player hull half-width | 16 GU | 0.4064 m | GoldSrc player hull bounds |
 | Duck transition | 0.4 s | 0.4 s | GoldSrc duck transition |
 | Jump stamina timer after jump | 1315.789429 ms | 1.3158 s | CS 1.6 fuser2 |
@@ -59,6 +60,7 @@ The 250 GU/s value is the normal CS 1.6 movement cap for a knife or pistol, not 
 - Movement is integrated across the full Unity frame delta in substeps no larger than 10 ms (100 Hz ceiling), avoiding the previous 100 ms frame-time truncation and reducing acceleration/gravity variation between render frame rates. Each substep reduces stamina by its own elapsed milliseconds.
 - Gravity uses a split half-frame integration around movement, matching GoldSrc’s gravity correction order more closely than applying the full frame acceleration before displacement.
 - Unity resolves the capsule sweep, wall sliding, slopes and step traversal. The controller carries the resolved horizontal displacement into the next movement frame, avoiding a manual wall clip that could cancel valid step-up movement.
+- The CharacterController slope limit is derived from GoldSrc’s ground-plane normal threshold (`normal.z >= 0.7`), approximately 45.573°, rather than using an arbitrary 45° limit. The prototype includes a 46° steep-slope rejection test.
 - A small downward velocity is applied only as a Unity CharacterController grounding aid; it is not a GoldSrc movement constant.
 
 ## Ladder behavior

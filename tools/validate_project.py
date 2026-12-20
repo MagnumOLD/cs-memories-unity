@@ -29,14 +29,14 @@ if version and not re.search(r"m_EditorVersion:\s*6000\.6\.12f1\b", version):
     errors.append("Unity editor version does not match the pinned 6000.6.12f1")
 
 constants = require("Assets/_Project/Scripts/Player/GoldSrcMovementConstants.cs", "GoldSrc movement constants")
-for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight = 36f",
+for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight = 36f", "MinimumWalkableGroundNormal = 0.7f",
               "PlayerMaxSpeed = 250f", "LadderMaxClimbSpeed = 200f", "LadderJumpOffVelocity = 270f", "DefaultMouseSensitivity = 3f", "MouseYaw = 0.022f", "MousePitch = 0.022f", "Gravity = 800f", "JumpVelocity = 268.3282f", "JumpHeight = 45f", "JumpStaminaTimerMilliseconds = 1315.789429f", "BunnyJumpMaxSpeedFactor = 1.2f", "BunnyJumpSpeedScale = 0.8f",
               "GroundAcceleration = 10f", "AirAcceleration = 10f", "GroundFriction = 4f", "AirWishSpeedCap = 30f"):
     if constants and token not in constants:
         errors.append(f"GoldSrc reference constants are missing: {token}")
 
 controller = require("Assets/_Project/Scripts/Player/CSMPlayerController.cs", "player controller")
-for token in ("CharacterController", "HandleLook", "SimulateMovement", "SimulateMovementStep", "MaxMovementStepSeconds", "Mathf.CeilToInt", "UpdateCrouch",
+for token in ("CharacterController", "HandleLook", "SimulateMovement", "SimulateMovementStep", "MaxMovementStepSeconds", "Mathf.CeilToInt", "UpdateCrouch", "MinimumWalkableGroundNormal", "Mathf.Acos",
               "ApplyGroundFriction", "AccelerateGround", "AccelerateAir", "airAcceleration",
               "jumpWasHeld", "staminaTimerMilliseconds", "mouseSensitivity * mouseYaw", "mouseSensitivity * mousePitch", "ApplyBunnyHopSpeedPenalty", "GetStaminaVelocityScale", "SimulateLadderMovement", "OnTriggerStay", "OnTriggerExit", "jumpHeld, grounded", "if (onFloor && intoLadder > 0f)", "LadderJumpOffVelocity", "including the first movement command immediately after a jump", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
     if controller and token not in controller:
@@ -76,7 +76,7 @@ builder = require("Assets/_Project/Editor/CSMPrototypeSceneBuilder.cs", "prototy
 for token in ("MovementPrototype.unity", "Build Movement Prototype Scene", "CharacterController",
               "CreatePrimitive", "GoldSrcMovementConstants.ToMeters", "18 GU Step Test",
               "JumpHeight", "Crouch Tunnel Roof", "BuildEdgeFrictionTest",
-              "BuildSlopeTests", "30 Degree Slope Test", "45 Degree Slope Limit Test", "BuildLadderTest", "GoldSrc Ladder Test", "Quaternion.identity",
+              "BuildSlopeTests", "30 Degree Slope Test", "45 Degree Slope Limit Test", "46 Degree Steep Slope Test", "BuildLadderTest", "GoldSrc Ladder Test", "Quaternion.identity",
               "camera.fieldOfView = 74f"):
     if builder and token not in builder:
         errors.append(f"Scene builder is missing expected implementation marker: {token}")

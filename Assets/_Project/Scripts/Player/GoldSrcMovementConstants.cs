@@ -17,6 +17,7 @@ namespace CounterStrikeMemories.Player
         public const float StandingViewOffset = 64f;
         public const float CrouchingViewOffset = 30f;
         public const float StepHeight = 18f;
+        public const float MinimumWalkableGroundNormal = 0.7f;
 
         // Standard CS 1.6 knife/pistol movement baseline.
         public const float PlayerMaxSpeed = 250f;
