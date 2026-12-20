@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 controller = (ROOT / "Assets/_Project/Scripts/Player/CSMPlayerController.cs").read_text(encoding="utf-8")
 collision = (ROOT / "Assets/_Project/Scripts/Maps/CSMGoldSrcBspCollisionWorld.cs").read_text(encoding="utf-8")
 baseline = (ROOT / "docs/PLAYER_CONTROLLER_BASELINE.md").read_text(encoding="utf-8")
+scene_builder = (ROOT / "Assets/_Project/Editor/CSMDust2SceneBuilder.cs").read_text(encoding="utf-8")
 
 required_controller = (
     "using CounterStrikeMemories.Maps;",
@@ -15,9 +16,6 @@ required_controller = (
     "SlideMove(ref downPosition, ref downVelocity, deltaTime);",
     "SlideMove(ref upPosition, ref upVelocity, deltaTime);",
     "CategorizeGoldSrcGround();",
-    "AttachStaticRaycastColliders",
-    "record.classname == \"func_breakable\"",
-    "func_illusionary must remain non-solid for weapon raycasts",
     "IsPlayerCenterSolid(candidateCenter, false, out bool isSolid)",
     "trace.PlaneNormal.y < GoldSrcMovementConstants.MinimumWalkableGroundNormal",
     "GoldSrcMovementConstants.ToMeters(2f)",
@@ -25,6 +23,15 @@ required_controller = (
 )
 for marker in required_controller:
     assert marker in controller, f"Missing controller collision integration: {marker}"
+
+required_scene_builder = (
+    "AttachStaticRaycastColliders",
+    'record.classname == "func_breakable"',
+    "func_illusionary must remain non-solid for weapon raycasts",
+    "breakableEntityColliderCount != 10",
+)
+for marker in required_scene_builder:
+    assert marker in scene_builder, f"Missing imported brush raycast collision behavior: {marker}"
 
 required_collision = (
     "TryTracePlayerCenter(",
