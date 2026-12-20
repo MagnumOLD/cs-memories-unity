@@ -101,7 +101,8 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 - [x] Inventory the original texture slots, WAD provenance, face-use counts, sky name, and lighting entity metadata; keep original pixels and archives local-only.
 - [ ] Measure and cross-check route lengths, sightlines, choke points, stairs, ramps, and map clearances against the player collision dimensions. Record provisional versus verified values.
 - [ ] Build an independently authored de_dust2 Unity scene with matching geometry, collision, navigation, lighting, sky, and environment.
-- [ ] Configure team spawn points, buy zones, bomb sites, and the CSMMatchManager in the de_dust2 scene.
+- [x] Add source-measured gameplay layout data and a guarded Editor builder for 40 spawns, two bombsite triggers, two team-restricted buy zones, C4 objective creation, and CSMMatchManager wiring; no original map geometry is imported.
+- [ ] Execute the gameplay-layout builder in the saved production scene and validate all generated entities and manager references.
 - [ ] Create and refine project-owned Dust2 materials, textures, environment meshes, and decorative assets while preserving the original spatial identity.
 - [ ] Establish repeatable map scene loading and content organization.
 - [ ] After de_dust2 is complete, apply the validated process to the remaining classic maps.
