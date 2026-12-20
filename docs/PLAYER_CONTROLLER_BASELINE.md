@@ -49,8 +49,8 @@ The 250 GU/s value is the normal CS 1.6 movement cap for a knife or pistol, not 
 - Air acceleration with the 30 GU/s directional wish-speed cap and the original uncapped wish-speed acceleration term.
 - Jump input is edge-triggered: holding Space does not auto-bunnyhop, and pressing it while airborne does not queue a jump for landing.
 - First jump impulse is 268.3282 GU/s, producing a theoretical 45 GU (1.143 m) apex at 800 GU/s² gravity.
-- CS 1.6 jump stamina (fuser2): resets to 1315.789429 ms on a successful jump, decays by simulated frame time in milliseconds (substepped to at most 10 ms), scales the next jump impulse, and scales grounded horizontal velocity before ground friction and acceleration using the documented 19-factor formula.
-- CS 1.6 bunny-hop limiter: on a successful jump, the complete 3D velocity is checked after the first half-frame gravity adjustment; if it exceeds 1.2 × current maxspeed, all velocity components are scaled to 80% of that threshold.
+- CS 1.6 jump stamina (fuser2): resets to 1315.789429 ms on a successful jump, decays by simulated frame time in milliseconds (substepped to at most 10 ms), and scales only the next vertical jump impulse using the documented 19-factor formula. It does not directly multiply grounded horizontal velocity.
+- CS 1.6 bunny-hop limiter: before assigning the new jump impulse, the complete 3D velocity is checked with the half-frame gravity correction's small downward component; if it exceeds 1.2 × current maxspeed, all components are scaled to 80% of that threshold. The jump impulse and fuser2 vertical multiplier are applied afterwards.
 - Standard running by default; Left Shift applies the 0.52 walk modifier.
 - Left Ctrl crouch applies the 0.333 movement-input multiplier, changes the player hull and eye height over 0.4 seconds, and checks overhead clearance before standing.
 - 72 GU standing hull, 36 GU crouched hull, 16 GU half-width, 64 GU standing eye height, 30 GU crouched eye height, and 18 GU step height.
@@ -88,7 +88,7 @@ Manual command: Counter-Strike Memories > Build Movement Prototype Scene.
 
 - Open with Unity Editor 6000.6.12f1 and confirm the project imports and all scripts compile.
 - Confirm the generated scene and materials are created without errors.
-- Test acceleration, stopping distance, air strafing, edge friction, full-vector bunny-hop limiter, jump stamina ordering, jump apex, crouch transition and overhead clearance.
+- Test acceleration, stopping distance, air strafing, edge friction, pre-impulse full-vector bunny-hop limiter, vertical-only jump stamina ordering, jump apex, crouch transition and overhead clearance.
 - Test step height, stairs, slopes, wall sliding and frame-rate variation.
 - Compare movement and mouse response against a clean CS 1.6 reference with known weapon, server and client settings.
 - Build and run Windows x64.

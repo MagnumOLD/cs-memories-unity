@@ -197,12 +197,14 @@ namespace CounterStrikeMemories.Player
             bool jumpedThisFrame = false;
             if (jumpPressed && grounded)
             {
-                verticalVelocity = jumpVelocity * GetStaminaVelocityScale();
-
-                // GoldSrc applies half-frame gravity before the bunny-hop speed check.
-                verticalVelocity -= gravity * deltaTime * 0.5f;
+                // GoldSrc's bunny-hop limiter runs before the new jump impulse is assigned.
+                // Its half-frame gravity correction leaves a small downward component
+                // in the velocity vector checked by PM_PreventMegaBunnyJumping.
+                verticalVelocity = -gravity * deltaTime * 0.5f;
                 ApplyBunnyHopSpeedPenalty();
 
+                // CS 1.6 fuser2 scales only the new vertical jump impulse.
+                verticalVelocity = jumpVelocity * GetStaminaVelocityScale();
                 staminaTimerMilliseconds = GoldSrcMovementConstants.JumpStaminaTimerMilliseconds;
                 grounded = false;
                 jumpedThisFrame = true;
@@ -229,9 +231,6 @@ namespace CounterStrikeMemories.Player
             {
                 // A small downward bias is only a Unity CharacterController grounding aid.
                 verticalVelocity = -GroundContactSpeedMetersPerSecond * GoldSrcMovementConstants.UnitsPerMeter;
-                // CS 1.6 applies fuser2's horizontal slowdown before ground friction
-                // and acceleration, not after the movement command has been processed.
-                ApplyGroundStaminaPenalty();
                 float frictionMultiplier = HasGroundAhead() ? 1f : EdgeFrictionMultiplier;
                 ApplyGroundFriction(deltaTime, frictionMultiplier);
                 AccelerateGround(wishDirection, wishSpeed, deltaTime);
@@ -286,12 +285,6 @@ namespace CounterStrikeMemories.Player
             return Mathf.Clamp01(
                 (100f - staminaTimerMilliseconds * 0.001f * GoldSrcMovementConstants.StaminaVelocityPenalty) *
                 0.01f);
-        }
-
-        private void ApplyGroundStaminaPenalty()
-        {
-            if (staminaTimerMilliseconds > 0f)
-                planarVelocity *= GetStaminaVelocityScale();
         }
 
         private void ApplyBunnyHopSpeedPenalty()

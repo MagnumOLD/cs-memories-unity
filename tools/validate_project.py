@@ -38,15 +38,21 @@ for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight 
 controller = require("Assets/_Project/Scripts/Player/CSMPlayerController.cs", "player controller")
 for token in ("CharacterController", "HandleLook", "SimulateMovement", "SimulateMovementStep", "MaxMovementStepSeconds", "Mathf.CeilToInt", "UpdateCrouch",
               "ApplyGroundFriction", "AccelerateGround", "AccelerateAir", "airAcceleration",
-              "jumpWasHeld", "staminaTimerMilliseconds", "ApplyBunnyHopSpeedPenalty", "ApplyGroundStaminaPenalty", "jumpedThisFrame", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
+              "jumpWasHeld", "staminaTimerMilliseconds", "ApplyBunnyHopSpeedPenalty", "GetStaminaVelocityScale", "jumpedThisFrame", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
     if controller and token not in controller:
         errors.append(f"Player controller is missing expected implementation marker: {token}")
 if controller:
     stamina_at = controller.find("ApplyGroundStaminaPenalty();")
     friction_at = controller.find("ApplyGroundFriction(deltaTime, frictionMultiplier);")
     acceleration_at = controller.find("AccelerateGround(wishDirection, wishSpeed, deltaTime);")
-    if not (0 <= stamina_at < friction_at < acceleration_at):
-        errors.append("Ground stamina must be applied before friction and acceleration")
+    if not (0 <= friction_at < acceleration_at):
+        errors.append("Ground friction must be applied before ground acceleration")
+    if "ApplyGroundStaminaPenalty" in controller:
+        errors.append("CS 1.6 fuser2 must not be applied as grounded horizontal drag")
+    bunny_at = controller.find("ApplyBunnyHopSpeedPenalty();")
+    jump_impulse_at = controller.find("verticalVelocity = jumpVelocity * GetStaminaVelocityScale();")
+    if not (0 <= bunny_at < jump_impulse_at):
+        errors.append("Bunny-hop limiter must run before the new jump impulse is assigned")
     if "airAcceleration * wishSpeed * deltaTime" not in controller:
         errors.append("Air acceleration must use its dedicated GoldSrc cvar value")
     if "Vector3 velocity = planarVelocity + Vector3.up * verticalVelocity;" not in controller:

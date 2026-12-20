@@ -41,13 +41,15 @@ stamina_timer = constant("JumpStaminaTimerMilliseconds")
 stamina_penalty = constant("StaminaVelocityPenalty")
 stamina_scale = (100.0 - stamina_timer * 0.001 * stamina_penalty) * 0.01
 assert math.isclose(stamina_scale, 0.75, rel_tol=0, abs_tol=1e-6)
+# fuser2 is a vertical jump-impulse modifier, not a grounded horizontal drag.
+assert math.isclose(jump_velocity * stamina_scale, 201.24615, rel_tol=0, abs_tol=1e-4)
 
 max_speed = constant("PlayerMaxSpeed")
 bunny_threshold = max_speed * constant("BunnyJumpMaxSpeedFactor")
 bunny_result = bunny_threshold * constant("BunnyJumpSpeedScale")
 assert math.isclose(bunny_threshold, 300.0, rel_tol=0, abs_tol=1e-6)
 assert math.isclose(bunny_result, 240.0, rel_tol=0, abs_tol=1e-6)
-# GoldSrc checks the 3D velocity after half-frame gravity, not horizontal speed alone.
+# GoldSrc checks the full pre-jump velocity before assigning the new jump impulse.
 vertical_at_bhop_check = -gravity * 0.01 * 0.5
 horizontal_limit = math.sqrt(bunny_threshold ** 2 - vertical_at_bhop_check ** 2)
 assert math.isclose(horizontal_limit, 299.973332, rel_tol=0, abs_tol=1e-5)
@@ -58,4 +60,5 @@ print(f"250 GU/s = {250 * meters_per_unit:.3f} m/s")
 print(f"Standing hull = {72 * meters_per_unit:.4f} m; crouched hull = {36 * meters_per_unit:.4f} m")
 print(f"First jump apex = {jump_apex_meters:.4f} m; repeated-jump stamina scale = {stamina_scale:.2f}")
 print(f"Knife/pistol bunny-hop threshold = {bunny_threshold:.0f} GU/s; limiter output = {bunny_result:.0f} GU/s")
-print(f"At 100 fps, vertical speed at the bunny-hop check = {vertical_at_bhop_check:.1f} GU/s")
+print(f"At 100 fps, pre-jump vertical correction = {vertical_at_bhop_check:.1f} GU/s")
+print(f"First jump impulse after fuser2 = {jump_velocity * stamina_scale:.3f} GU/s")
