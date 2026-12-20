@@ -138,8 +138,8 @@ namespace CounterStrikeMemories.Editor
                 return;
             }
 
-            GameObject worldInstance = (GameObject)PrefabUtility.InstantiatePrefab(worldAsset, scene);
-            worldInstance.name = "World Geometry";
+            GameObject worldInstance = CSMDust2LightmapMeshImporter.BuildWorldGeometry(worldAsset);
+            SceneManager.MoveGameObjectToScene(worldInstance, scene);
             worldInstance.transform.SetParent(mapRoot.transform, false);
 
             GameObject inlineRoot = new GameObject(InlineEntitiesRootName);
@@ -337,6 +337,9 @@ namespace CounterStrikeMemories.Editor
                 }
 
                 Transform worldRoot = mapRoot.transform.Find("World Geometry");
+                CSMDust2SourceLightmapMetadata lightmapMetadata = mapRoot.GetComponent<CSMDust2SourceLightmapMetadata>();
+                if (lightmapMetadata == null || lightmapMetadata.SourceSha256 != "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286" || lightmapMetadata.FaceCount != 5383 || lightmapMetadata.LightmappedFaceCount != 4002 || lightmapMetadata.SourceLightmapAtlas == null)
+                    errors.Add("World geometry is missing source-hash-bound face-aligned lightmap UV2 metadata.");
                 if (worldRoot == null)
                     errors.Add("Imported world geometry root is missing.");
                 else

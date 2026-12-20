@@ -181,6 +181,9 @@ namespace CounterStrikeMemories.Editor
 
         private static void ValidateMapGeometryRoot(GameObject root, List<string> errors)
         {
+            CSMDust2SourceLightmapMetadata lightmapMetadata = root.GetComponent<CSMDust2SourceLightmapMetadata>();
+            if (lightmapMetadata == null || lightmapMetadata.SourceSha256 != "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286" || lightmapMetadata.FaceCount != 5383 || lightmapMetadata.LightmappedFaceCount != 4002 || lightmapMetadata.SourceLightmapAtlas == null)
+                errors.Add("Map is missing source-hash-bound face-aligned lightmap UV2 metadata.");
             CSMGoldSrcBspCollisionWorld collision = root.GetComponent<CSMGoldSrcBspCollisionWorld>();
             if (collision == null || !collision.Initialize())
                 errors.Add("Map has no initialized source-hash-bound GoldSrc collision world.");

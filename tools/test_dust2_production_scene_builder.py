@@ -13,6 +13,17 @@ def read(path):
     return p.read_text(encoding="utf-8")
 
 builder=read("Assets/_Project/Editor/CSMDust2ProductionSceneBuilder.cs")
+preview=read("Assets/_Project/Editor/CSMDust2SceneBuilder.cs")
+importer=read("Assets/_Project/Editor/CSMDust2LightmapMeshImporter.cs")
+metadata=read("Assets/_Project/Scripts/Maps/CSMDust2SourceLightmapMetadata.cs")
+if "CSMDust2LightmapMeshImporter.BuildWorldGeometry(worldAsset)" not in preview:
+    errors.append("Reference preview does not use the face-aligned UV2 mesh importer.")
+for token in ("mesh.SetUVs(0,uv)","mesh.SetUVs(1,uv2)","TextureFormat.RGB24","package.source_sha256","FlipRows(raw"):
+    if token not in importer: errors.append(f"Lightmap mesh importer is missing: {token}")
+for token in ("lightmapMetadata.FaceCount != 5383","lightmapMetadata.LightmappedFaceCount != 4002","SourceLightmapAtlas == null"):
+    if token not in builder or token not in preview: errors.append(f"Scene validation is missing source lightmap check: {token}")
+if "SourceSha256" not in metadata or "LightmappedFaceCount" not in metadata:
+    errors.append("Source lightmap provenance component is incomplete.")
 for token in (
     "Build de_dust2 Production Scene",
     "Validate de_dust2 Production Scene",
