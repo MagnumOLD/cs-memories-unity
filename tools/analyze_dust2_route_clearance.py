@@ -145,7 +145,7 @@ def build_chokepoint_windows(measurements, width_threshold_gu, max_gap_gu=12):
             "sample_count": len(group),
             "minimum_equivalent_corridor_width_gu": min(widths),
             "median_equivalent_corridor_width_gu": sorted(widths)[len(widths)//2],
-            "minimum_vertical_headroom_gu": min(headrooms) if headrooms else None,
+            "minimum_vertical_headroom_gu": min(headrooms) if headrooms else None,\n            "first_position_goldsrc_gu": group[0]["point_goldsrc_gu"],\n            "last_position_goldsrc_gu": group[-1]["point_goldsrc_gu"],
             "narrowest_sample": narrowest,
         })
     return windows, isolated

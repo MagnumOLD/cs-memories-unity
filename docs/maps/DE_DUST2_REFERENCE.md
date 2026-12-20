@@ -154,7 +154,7 @@ Clearance probes use ground-supported samples of the rebuilt paths. Standing hul
 | T → A | 677 / 677 | 74 GU (1.8796 m) | 104 GU (2.6416 m) |
 | T → B | 686 / 686 | 60 GU (1.5240 m) | 104 GU (2.6416 m) |
 
-These are denser sampled collision-hull clearances, not direct render-polygon measurements. Lateral probes are capped at 256 GU per side, so broad open areas can hit the cap. The narrowest sample is 60 GU on the T → B representative route; this is a bottleneck candidate for inspection, not proof that no tighter unsampled section exists. Dynamic breakable models, ladders, jumps, and live player movement are not simulated in this clearance pass.
+These are denser sampled collision-hull clearances, not direct render-polygon measurements. Lateral probes are capped at 256 GU per side, so broad open areas can hit the cap. The narrowest sample is 60 GU on the T → B representative route; this is a bottleneck candidate for inspection, not proof that no tighter unsampled section exists. The analyzer now also emits every sampled cross-section and groups consecutive samples at or below that route’s 10th-percentile width into choke-point windows. The committed clearance JSON predates this extension; the per-sample windows require a local rerun against the approved BSP. Dynamic breakable models, ladders, jumps, and live player movement are not simulated in this clearance pass.
 
 ## Static route sightline windows
 
