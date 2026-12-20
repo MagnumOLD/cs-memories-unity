@@ -20,6 +20,16 @@ assert module.clip_contents((0.0,0.0,1.0),planes,clipnodes,0)==-1
 assert module.clip_contents((0.0,0.0,-1.0),planes,clipnodes,0)==-2
 assert module.standing_hull_support_gap((0.0,0.0,-35.0),planes,clipnodes,0)==2
 
+# Nine standing collision-hull center positions must follow a sloped face plane.
+slope_normal=(-0.25,0.0,0.9682458366)
+slope_distance=slope_normal[2]*36.0
+slope_planes=[(*slope_normal,slope_distance,2)]
+slope_nodes=[(0,-1,-2)]
+slope=module.standing_hull_footprint_support((0.0,0.0,0.0),slope_normal,slope_planes,slope_nodes,0)
+assert slope["supported"] and slope["supported_point_count"]==9
+assert slope["support_gaps_gu"]==[1]*9
+
+
 render_nodes=[(0,-1,-2,0,0,0,0,0,0,0,0)]
 leaves=[(-1,0,(0,0,0),(0,0,0),0,0,0,0,0,0,0,0),(-2,0,(0,0,0),(0,0,0),0,0,0,0,0,0,0,0)]
 contents,normal=render_contents_with_normal((0,0,-1),planes,render_nodes,leaves,0)
