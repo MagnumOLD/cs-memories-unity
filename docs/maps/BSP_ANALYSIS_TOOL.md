@@ -1,7 +1,7 @@
 # GoldSrc BSP v30 analysis and model export
 
 `tools/analyze_goldsrc_bsp.py` reads a GoldSrc BSP v30 file without modifying it.
-It records raw vertex coordinates, face polygons, texture references and
+It records the input SHA-256 and can reject a file whose hash differs from the previously supplied reference. It records raw vertex coordinates, face polygons, texture references and
 dimensions, texinfo vectors, model face ranges, map entities, spawn entities,
 bomb targets, and entities that reference inline brush models (`model "*N"`).
 
@@ -13,7 +13,7 @@ Y-up and polygon winding corrected for the handedness change. The accompanying
 ## Usage
 
 ```bash
-python tools/analyze_goldsrc_bsp.py /path/to/de_dust2.bsp
+python tools/analyze_goldsrc_bsp.py /path/to/de_dust2.bsp --expected-sha256 15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286
 python tools/export_goldsrc_bsp_obj.py /path/to/de_dust2.analysis.json
 ```
 

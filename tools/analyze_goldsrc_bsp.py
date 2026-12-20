@@ -7,6 +7,7 @@ map entities. It intentionally does not claim that a map is Unity-ready.
 """
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -65,8 +66,11 @@ def parse_textures(data: bytes):
         })
     return result
 
-def parse_bsp(path: Path):
+def parse_bsp(path: Path, expected_sha256: str | None = None):
     raw = path.read_bytes()
+    sha256 = hashlib.sha256(raw).hexdigest()
+    if expected_sha256 is not None and sha256.lower() != expected_sha256.lower():
+        raise ValueError(f\"BSP SHA-256 mismatch: expected {expected_sha256}, got {sha256}\")
     if len(raw) < HEADER_SIZE:
         raise ValueError("File is too short to contain a GoldSrc BSP header")
     version, = struct.unpack_from("<i", raw, 0)
@@ -207,7 +211,7 @@ def parse_bsp(path: Path):
             "maxs": [max(v[a] for v in vertices) for a in range(3)],
         }
     return {
-        "source": {"filename": path.name, "size_bytes": len(raw), "bsp_version": version},
+        "source": {"filename": path.name, "size_bytes": len(raw), "bsp_version": version, "sha256": sha256},
         "lump_sizes": {name: len(data) for name, data in lumps.items()},
         "summary": {
             "entity_count": len(entities), "vertex_count": len(vertices),
@@ -239,8 +243,9 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("bsp", type=Path, help="Local original GoldSrc BSP v30 file")
     cli.add_argument("-o", "--output", type=Path, help="Output JSON path (default: <input>.analysis.json)")
+    cli.add_argument("--expected-sha256", help="Reject the input unless its SHA-256 matches this value")
     args = cli.parse_args()
-    result = parse_bsp(args.bsp)
+    result = parse_bsp(args.bsp, args.expected_sha256)
     output = args.output or args.bsp.with_suffix(".analysis.json")
     output.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps({"output": str(output), **result["summary"], "bounds": result["vertex_bounds_goldsrc"]}, indent=2))

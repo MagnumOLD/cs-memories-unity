@@ -57,6 +57,7 @@ class BspParserTests(unittest.TestCase):
             model_obj = (output_dir / "model_01.obj").read_text()
             world_mtl_exists = (output_dir / "model_00.mtl").exists()
         self.assertEqual(result["summary"]["vertex_count"], 3)
+        self.assertEqual(len(result["source"]["sha256"]), 64)
         self.assertEqual(result["summary"]["face_count"], 1)
         self.assertEqual(result["summary"]["model_count"], 2)
         self.assertEqual(result["models"][0]["headnodes"], [0,0,0,0])
@@ -78,6 +79,9 @@ class BspParserTests(unittest.TestCase):
             path.write_bytes(struct.pack("<i", 29) + bytes(120))
             with self.assertRaisesRegex(ValueError, "version"):
                 MODULE.parse_bsp(path)
+            path.write_bytes(make_bsp())
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                MODULE.parse_bsp(path, "0" * 64)
 
     def test_rejects_entity_with_invalid_inline_model_reference(self):
         with tempfile.TemporaryDirectory() as td:
