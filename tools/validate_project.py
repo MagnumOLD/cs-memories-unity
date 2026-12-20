@@ -50,8 +50,9 @@ if controller:
     acceleration_at = controller.find("AccelerateGround(wishDirection, wishSpeed, deltaTime);")
     if not (0 <= friction_at < acceleration_at):
         errors.append("Ground friction must be applied before ground acceleration")
-    if "ApplyGroundStaminaPenalty" in controller:
-        errors.append("CS 1.6 fuser2 must not be applied as grounded horizontal drag")
+    stamina_at = controller.find("ApplyGroundStaminaPenalty();")
+    if not (0 <= friction_at < stamina_at < acceleration_at):
+        errors.append("Ground stamina penalty must be applied after friction and before ground acceleration, as in PM_WalkMove")
     bunny_at = controller.find("ApplyBunnyHopSpeedPenalty();")
     jump_impulse_at = controller.find("verticalVelocity = jumpVelocity * GetStaminaVelocityScale();")
     if not (0 <= bunny_at < jump_impulse_at):

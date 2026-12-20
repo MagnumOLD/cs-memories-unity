@@ -52,8 +52,9 @@ assert constant("AirAcceleration") == 10
 stamina_timer = constant("JumpStaminaTimerMilliseconds")
 stamina_penalty = constant("StaminaVelocityPenalty")
 stamina_scale = (100.0 - stamina_timer * 0.001 * stamina_penalty) * 0.01
+# CS 1.6 applies fuser2 to grounded horizontal velocity in PM_WalkMove and to the next vertical jump impulse in PM_Jump.
 assert math.isclose(stamina_scale, 0.75, rel_tol=0, abs_tol=1e-6)
-# fuser2 is a vertical jump-impulse modifier, not a grounded horizontal drag.
+assert math.isclose(250.0 * stamina_scale, 187.5, rel_tol=0, abs_tol=1e-6)
 assert math.isclose(jump_velocity * stamina_scale, 201.24615, rel_tol=0, abs_tol=1e-4)
 
 max_speed = constant("PlayerMaxSpeed")

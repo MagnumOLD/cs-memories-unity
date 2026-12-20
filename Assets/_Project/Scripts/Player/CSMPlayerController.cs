@@ -258,6 +258,7 @@ namespace CounterStrikeMemories.Player
                 verticalVelocity = -GroundContactSpeedMetersPerSecond * GoldSrcMovementConstants.UnitsPerMeter;
                 float frictionMultiplier = HasGroundAhead() ? 1f : EdgeFrictionMultiplier;
                 ApplyGroundFriction(deltaTime, frictionMultiplier);
+                ApplyGroundStaminaPenalty();
                 AccelerateGround(wishDirection, wishSpeed, deltaTime);
             }
             else
@@ -368,6 +369,13 @@ namespace CounterStrikeMemories.Player
             velocity *= (maximumScaledSpeed / speed) * GoldSrcMovementConstants.BunnyJumpSpeedScale;
             planarVelocity = new Vector3(velocity.x, 0f, velocity.z);
             verticalVelocity = velocity.y;
+        }
+
+        private void ApplyGroundStaminaPenalty()
+        {
+            // ReGameDLL PM_WalkMove scales horizontal velocity while fuser2 is active.
+            // PM_AirMove does not apply this ground-only penalty.
+            planarVelocity *= GetStaminaVelocityScale();
         }
 
         private void ApplyGroundFriction(float deltaTime, float frictionMultiplier)
