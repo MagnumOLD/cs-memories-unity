@@ -36,7 +36,7 @@ The exporter also writes spawn, bomb-target, and inline brush-model entity
 records into the manifest so scene setup can consume the exact extracted values.
 
 The Unity Editor menu `Counter-Strike Memories/Build de_dust2 Local Reference
-Preview` imports the ignored local `ReferenceLocal/model_00.obj` and creates a
+Preview` imports the ignored local `ReferenceLocal/Models/model_00.obj` and creates a
 temporary inspection scene with matching static MeshColliders. It refuses to
 create a guessed preview when the imported BSP world model is absent. The
 preview scene and source geometry are ignored by Git. The validator checks
