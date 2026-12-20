@@ -156,6 +156,7 @@ def analyze_route(route, standing_hull, crouched_hull):
     if len(waypoints) < 2:
         raise ValueError("A route must contain at least two waypoints")
     samples = sample_polyline(waypoints, spacing=8.0)
+    sample_distances = cumulative_route_distances(samples)
     measurements = []
     for index, point in enumerate(samples):
         if index == 0:
@@ -174,7 +175,9 @@ def analyze_route(route, standing_hull, crouched_hull):
         left = contiguous_center_clearance(standing_hull, point, perpendicular, 1) if standing_clear else 0
         right = contiguous_center_clearance(standing_hull, point, perpendicular, -1) if standing_clear else 0
         measurements.append({
-            "sample_index": index,\n            "distance_along_route_gu": round(sample_distances[index], 2),\n            "point_goldsrc_gu": [round(value, 2) for value in point],
+            "sample_index": index,
+            "distance_along_route_gu": round(sample_distances[index], 2),
+            "point_goldsrc_gu": [round(value, 2) for value in point],
             "standing_clear": standing_clear,
             "crouched_clear": crouched_clear,
             "left_center_clearance_gu": left,
@@ -192,7 +195,9 @@ def analyze_route(route, standing_hull, crouched_hull):
     def percentile(fraction):
         return widths[round((len(widths) - 1) * fraction)] if widths else None
 
-    narrowest = sorted(standing_samples, key=lambda item: item["equivalent_corridor_width_gu"])\n    width_p10 = percentile(0.10)\n    choke_windows, isolated_narrow_samples = build_chokepoint_windows(measurements, width_p10)
+    narrowest = sorted(standing_samples, key=lambda item: item["equivalent_corridor_width_gu"])
+    width_p10 = percentile(0.10)
+    choke_windows, isolated_narrow_samples = build_chokepoint_windows(measurements, width_p10)
     headroom_samples = [item for item in standing_samples if item["vertical_headroom_gu"] is not None]
     headrooms = sorted(item["vertical_headroom_gu"] for item in headroom_samples)
     lowest_headroom = min(headroom_samples, key=lambda item: item["vertical_headroom_gu"]) if headroom_samples else None
@@ -217,7 +222,11 @@ def analyze_route(route, standing_hull, crouched_hull):
             "p90": headrooms[round((len(headrooms) - 1) * 0.90)] if headrooms else None,
             "unbounded_within_probe_samples": sum(item["vertical_headroom_gu"] is None for item in standing_samples),
         },
-        "chokepoint_analysis": {"width_percentile": 10, "width_threshold_gu": width_p10,\n            "window_merge_max_gap_gu": 12, "windows": choke_windows,\n            "isolated_narrow_samples": isolated_narrow_samples},\n        "measurements": measurements,\n        "narrowest_sample": narrowest[0] if narrowest else None,
+        "chokepoint_analysis": {"width_percentile": 10, "width_threshold_gu": width_p10,
+            "window_merge_max_gap_gu": 12, "windows": choke_windows,
+            "isolated_narrow_samples": isolated_narrow_samples},
+        "measurements": measurements,
+        "narrowest_sample": narrowest[0] if narrowest else None,
         "lowest_headroom_sample": lowest_headroom,
     }
 
