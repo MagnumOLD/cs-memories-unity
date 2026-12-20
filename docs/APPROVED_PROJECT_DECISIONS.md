@@ -55,3 +55,12 @@ This is a mandatory fidelity requirement, not an optional art preference.
 - The intended later multiplayer target is a player-hosted Listen Server for up to 10 players (host + 9); networking technology is not selected until a practical proof of concept is tested.
 - A successful compile alone does not prove gameplay works. Reports must distinguish implemented, tested, partially tested, and unverified work.
 - Follow `DEVELOPMENT_RULES.md`: plan significant work, obtain explicit approval before implementation, work in complete stages, avoid unrelated changes, and report honestly.
+
+
+## Testing schedule and implementation simplicity
+
+- In-engine gameplay tests and real-game comparisons are performed only when the project owner explicitly asks for them. Do not pause or interrupt implementation merely because those tests have not yet been requested.
+- Until the owner requests gameplay testing, continue all useful development that can be completed through code, source-based analysis, static checks, and automated tests. Keep test status transparent; never claim an unrun test passed.
+- Do not over-engineer tasks or make solutions more complicated than the project's actual needs. Prefer the simplest reliable implementation that meets the approved requirements.
+- Avoid speculative architecture, unnecessary abstractions, extra dependencies, redundant validation layers, excessive documentation, and infrastructure that does not directly accelerate the current work.
+- Keep scope focused and move forward. Raise a complexity or scope trade-off only when it materially affects correctness, maintainability, or the owner's approved direction.

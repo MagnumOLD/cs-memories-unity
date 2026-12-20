@@ -91,3 +91,13 @@ Any intentional departure from the original feel must be discussed and approved.
 Do not turn internal task breakdown into a sequence of user-facing approval requests or progress messages. If the work is still in progress and no owner decision is needed, continue working.
 
 These rules apply throughout the project unless the user explicitly approves a change.
+
+
+## 12. Owner-controlled gameplay testing and simple implementation
+
+- Run Unity Play Mode tests, real gameplay tests, and comparisons with Counter-Strike 1.6 only when the project owner explicitly requests them.
+- Until that request, do not treat the absence of gameplay testing as a blocker to continued implementation. Continue coding, source-informed corrections, static validation, and automated tests that can be performed independently.
+- Record honestly which checks have and have not been run. Never describe unrequested or unavailable gameplay tests as passed.
+- Prefer the simplest reliable solution that satisfies the approved requirements. Do not add complexity for hypothetical future needs.
+- Avoid premature abstractions, duplicated systems, unnecessary dependencies, excessive tooling, redundant checks, and documentation that does not directly help implementation or handoff.
+- Do not expand a task beyond its approved purpose. If a materially more complex approach appears necessary, first establish why a simpler approach is insufficient; ask the owner only if the decision changes scope or direction.

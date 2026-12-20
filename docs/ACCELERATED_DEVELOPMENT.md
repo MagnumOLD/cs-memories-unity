@@ -110,3 +110,13 @@ The project owner approves direction and significant decisions. Routine implemen
 Development success is measured by the speed at which verified gameplay capabilities are delivered, not by the number of commits, files, or lines of code.
 
 **If multiple tasks can be performed safely at the same time, perform them concurrently instead of sequentially.**
+
+
+## 11. Keep implementation simple and gameplay-test timing owner-controlled
+
+- Prefer the simplest reliable implementation that satisfies the current approved requirements.
+- Do not introduce speculative architecture, abstractions, dependencies, tooling, or validation layers without a concrete present need.
+- Avoid unnecessary refactors and infrastructure; spend effort on working project capabilities.
+- Unity Play Mode, real gameplay tests, and comparisons with the original game are performed when the project owner explicitly requests them.
+- Before that request, continue all useful implementation and automated/static verification. Deferred gameplay tests are not a reason to stop otherwise actionable development.
+- Report test coverage accurately and never imply that deferred tests have been completed.
