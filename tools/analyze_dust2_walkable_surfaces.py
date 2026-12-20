@@ -75,7 +75,7 @@ def standing_hull_support_gap(surface_center, planes, clipnodes, root, max_drop=
 
 
 def cluster_ramp_faces(ramps):
-    supported = [item for item in ramps if item["standing_hull_center_supported"]]
+    supported = [item for item in ramps if item["standing_hull_footprint_supported"]]
     links = []
     for index, first in enumerate(supported):
         n1, c1 = first["normal"], first["center_goldsrc_gu"]
