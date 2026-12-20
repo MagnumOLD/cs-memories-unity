@@ -20,6 +20,9 @@ namespace CounterStrikeMemories.Player
 
         // Standard CS 1.6 knife/pistol movement baseline.
         public const float PlayerMaxSpeed = 250f;
+        public const float DefaultMouseSensitivity = 3f;
+        public const float MouseYaw = 0.022f;
+        public const float MousePitch = 0.022f;
         public const float WalkSpeedScale = 0.52f;
         public const float CrouchMoveScale = 0.333f;
 

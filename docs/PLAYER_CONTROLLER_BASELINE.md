@@ -20,6 +20,8 @@ The inch convention is documented by the Half-Life world gravity comment and the
 | Parameter | GoldSrc value | Unity equivalent | Basis |
 |---|---:|---:|---|
 | Standard max movement speed | 250 GU/s | 6.35 m/s | CS 1.6 knife/pistol baseline; weapon-specific speeds will override later |
+| Mouse sensitivity default | 3.0 | 3.0 | GoldSrc sensitivity multiplier; configurable in the controller Inspector |
+| Mouse yaw / pitch | 0.022 / 0.022 | degrees per mouse count × sensitivity | GoldSrc `m_yaw` / `m_pitch` defaults; runtime calibration against CS 1.6 remains required |
 | Walk modifier (Shift) | 0.52 | 130 GU/s / 3.302 m/s | cl_movespeedkey default |
 | Crouch movement input scale | 0.333 | 33.3% input | GoldSrc movement code |
 | Ground acceleration | 10 | Engine movement default | GoldSrc movement model |
@@ -65,7 +67,7 @@ The 250 GU/s value is the normal CS 1.6 movement cap for a knife or pistol, not 
 - Left Shift — walk (0.52 speed modifier); normal movement is running.
 - Space — jump.
 - Left Ctrl — crouch.
-- Mouse — look.
+- Mouse — look. Default mapping uses GoldSrc `sensitivity 3`, `m_yaw 0.022`, and `m_pitch 0.022`; sensitivity and yaw/pitch multipliers are independently configurable on the controller. Unity mouse-axis sensitivity is 1 to prevent a hidden second multiplier.
 - Left mouse button — lock cursor.
 - Escape — release cursor.
 
@@ -92,7 +94,7 @@ Manual command: Counter-Strike Memories > Build Movement Prototype Scene.
 - Confirm the generated scene and materials are created without errors.
 - Test acceleration, stopping distance, air strafing, edge friction, pre-impulse full-vector bunny-hop limiter, vertical-only jump stamina ordering, jump apex, crouch transition and overhead clearance.
 - Test step height, stairs, 30/45-degree slopes, wall sliding and frame-rate variation.
-- Confirm camera FOV and mouse sensitivity against the reference client at the target display aspect ratio.
+- Confirm camera FOV and mouse sensitivity against the reference client at the target display aspect ratio. The code now exposes the GoldSrc sensitivity, yaw, and pitch multipliers explicitly, but the effective hardware-to-game response is not yet calibrated in Play Mode.
 - Compare movement and mouse response against a clean CS 1.6 reference with known weapon, server and client settings.
 - Build and run Windows x64.
 

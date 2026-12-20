@@ -32,6 +32,13 @@ assert math.isclose(jump_height, 45.0, rel_tol=0, abs_tol=1e-6)
 assert math.isclose(jump_apex_units, jump_height, rel_tol=0, abs_tol=1e-4)
 assert math.isclose(jump_apex_meters, 1.143, rel_tol=0, abs_tol=1e-4)
 
+assert constant("DefaultMouseSensitivity") == 3.0
+assert constant("MouseYaw") == 0.022
+assert constant("MousePitch") == 0.022
+# GoldSrc default sensitivity 3 * m_yaw 0.022 gives 0.066 degrees per mouse count.
+assert math.isclose(constant("DefaultMouseSensitivity") * constant("MouseYaw"), 0.066, rel_tol=0, abs_tol=1e-9)
+assert math.isclose(constant("DefaultMouseSensitivity") * constant("MousePitch"), 0.066, rel_tol=0, abs_tol=1e-9)
+
 assert constant("WalkSpeedScale") == 0.52
 assert constant("CrouchMoveScale") == 0.333
 assert constant("AirWishSpeedCap") == 30
@@ -59,6 +66,7 @@ print("CS 1.6 movement reference conversion tests passed.")
 print(f"250 GU/s = {250 * meters_per_unit:.3f} m/s")
 print(f"Standing hull = {72 * meters_per_unit:.4f} m; crouched hull = {36 * meters_per_unit:.4f} m")
 print(f"First jump apex = {jump_apex_meters:.4f} m; repeated-jump stamina scale = {stamina_scale:.2f}")
+print(f"GoldSrc mouse default = {constant('DefaultMouseSensitivity') * constant('MouseYaw'):.3f} degrees per count")
 print(f"Knife/pistol bunny-hop threshold = {bunny_threshold:.0f} GU/s; limiter output = {bunny_result:.0f} GU/s")
 print(f"At 100 fps, pre-jump vertical correction = {vertical_at_bhop_check:.1f} GU/s")
 print(f"First jump impulse after fuser2 = {jump_velocity * stamina_scale:.3f} GU/s")

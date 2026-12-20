@@ -32,7 +32,9 @@ namespace CounterStrikeMemories.Player
         [SerializeField] private LayerMask collisionMask = Physics.DefaultRaycastLayers;
 
         [Header("Mouse")]
-        [SerializeField, Min(0f)] private float mouseSensitivity = 2f;
+        [SerializeField, Min(0f)] private float mouseSensitivity = GoldSrcMovementConstants.DefaultMouseSensitivity;
+        [SerializeField, Min(0f)] private float mouseYaw = GoldSrcMovementConstants.MouseYaw;
+        [SerializeField, Min(0f)] private float mousePitch = GoldSrcMovementConstants.MousePitch;
         [SerializeField] private float minimumPitch = -89f;
         [SerializeField] private float maximumPitch = 89f;
 
@@ -112,8 +114,10 @@ namespace CounterStrikeMemories.Player
             if (playerCamera == null)
                 return;
 
-            float mouseX = Input.GetAxisRaw("Mouse X") * mouseSensitivity;
-            float mouseY = Input.GetAxisRaw("Mouse Y") * mouseSensitivity;
+            // GoldSrc input scale: sensitivity multiplied by m_yaw / m_pitch.
+            // Mouse-axis sensitivity is set to 1 in InputManager to avoid a second scale.
+            float mouseX = Input.GetAxisRaw("Mouse X") * mouseSensitivity * mouseYaw;
+            float mouseY = Input.GetAxisRaw("Mouse Y") * mouseSensitivity * mousePitch;
 
             transform.Rotate(Vector3.up, mouseX, Space.Self);
             pitch = Mathf.Clamp(pitch - mouseY, minimumPitch, maximumPitch);

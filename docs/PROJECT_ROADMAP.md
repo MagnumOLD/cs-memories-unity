@@ -61,9 +61,9 @@ Modernize rendering quality, not the underlying spatial identity of Counter-Stri
 - [ ] Crouching.
 - [ ] Acceleration, deceleration, and friction.
 - [ ] Collision handling, slopes, stairs, and ladders as required.
-- [ ] Mouse input, sensitivity, and configuration.
-- [ ] Match player dimensions, collision capsule, and camera height to verified CS 1.6 references.
-- [ ] Compare movement and mouse response against Counter-Strike 1.6 and tune accordingly.
+- [x] Mouse input and explicit GoldSrc sensitivity / yaw / pitch configuration (runtime calibration pending).
+- [x] Configure player dimensions, collision capsule, and camera height from the documented CS 1.6 reference values (in-engine verification pending).
+- [ ] Compare movement and mouse response against Counter-Strike 1.6 and tune accordingly (requires Unity Play Mode and a running reference client).
 
 ### Stage 3 — Combat foundation
 - [ ] Weapon framework and explicit weapon state.

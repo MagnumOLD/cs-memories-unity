@@ -30,7 +30,7 @@ if version and not re.search(r"m_EditorVersion:\s*6000\.6\.12f1\b", version):
 
 constants = require("Assets/_Project/Scripts/Player/GoldSrcMovementConstants.cs", "GoldSrc movement constants")
 for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight = 36f",
-              "PlayerMaxSpeed = 250f", "Gravity = 800f", "JumpVelocity = 268.3282f", "JumpHeight = 45f", "JumpStaminaTimerMilliseconds = 1315.789429f", "BunnyJumpMaxSpeedFactor = 1.2f", "BunnyJumpSpeedScale = 0.8f",
+              "PlayerMaxSpeed = 250f", "DefaultMouseSensitivity = 3f", "MouseYaw = 0.022f", "MousePitch = 0.022f", "Gravity = 800f", "JumpVelocity = 268.3282f", "JumpHeight = 45f", "JumpStaminaTimerMilliseconds = 1315.789429f", "BunnyJumpMaxSpeedFactor = 1.2f", "BunnyJumpSpeedScale = 0.8f",
               "GroundAcceleration = 10f", "AirAcceleration = 10f", "GroundFriction = 4f", "AirWishSpeedCap = 30f"):
     if constants and token not in constants:
         errors.append(f"GoldSrc reference constants are missing: {token}")
@@ -38,7 +38,7 @@ for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight 
 controller = require("Assets/_Project/Scripts/Player/CSMPlayerController.cs", "player controller")
 for token in ("CharacterController", "HandleLook", "SimulateMovement", "SimulateMovementStep", "MaxMovementStepSeconds", "Mathf.CeilToInt", "UpdateCrouch",
               "ApplyGroundFriction", "AccelerateGround", "AccelerateAir", "airAcceleration",
-              "jumpWasHeld", "staminaTimerMilliseconds", "ApplyBunnyHopSpeedPenalty", "GetStaminaVelocityScale", "including the first movement command immediately after a jump", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
+              "jumpWasHeld", "staminaTimerMilliseconds", "mouseSensitivity * mouseYaw", "mouseSensitivity * mousePitch", "ApplyBunnyHopSpeedPenalty", "GetStaminaVelocityScale", "including the first movement command immediately after a jump", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
     if controller and token not in controller:
         errors.append(f"Player controller is missing expected implementation marker: {token}")
 if controller:
@@ -62,6 +62,12 @@ for axis in ("Horizontal", "Vertical", "Mouse X", "Mouse Y"):
     if input_manager and f"m_Name: {axis}" not in input_manager:
         errors.append(f"Legacy Input Manager is missing the {axis} axis")
 
+if input_manager:
+    for axis_name in ("Mouse X", "Mouse Y"):
+        axis_block = input_manager.split(f"m_Name: {axis_name}", 1)[1].split("- serializedVersion: 3", 1)[0]
+        if "sensitivity: 1" not in axis_block:
+            errors.append(f"Legacy Input Manager {axis_name} must use sensitivity 1; GoldSrc scaling belongs in the controller")
+
 builder = require("Assets/_Project/Editor/CSMPrototypeSceneBuilder.cs", "prototype scene builder")
 for token in ("MovementPrototype.unity", "Build Movement Prototype Scene", "CharacterController",
               "CreatePrimitive", "GoldSrcMovementConstants.ToMeters", "18 GU Step Test",
@@ -75,6 +81,7 @@ baseline = require("docs/PLAYER_CONTROLLER_BASELINE.md", "controller baseline do
 for token in ("250 GU/s", "0.333", "0.52", "268.3282 GU/s", "World scale", "Verification still required"):
     if baseline and token not in baseline:
         errors.append(f"Controller baseline documentation is missing: {token}")
+require("Assets/_Project/Editor/CSMPrototypeSceneValidator.cs", "prototype scene validator")
 require("DEVELOPMENT_RULES.md", "development rules")
 require("docs/APPROVED_PROJECT_DECISIONS.md", "approved project decisions")
 require("docs/PROJECT_ROADMAP.md", "project roadmap")
