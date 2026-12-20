@@ -277,6 +277,8 @@ namespace CounterStrikeMemories.Editor
                         errors.Add("Expected metadata for all 42 inline BSP entities, found " + metadata.Length + ".");
                     int breakableCount = 0;
                     int bombTargetCount = 0;
+                    HashSet<string> breakableTargetNames = new HashSet<string>(StringComparer.Ordinal);
+                    HashSet<string> bombTargetNames = new HashSet<string>(StringComparer.Ordinal);
                     foreach (CSMGoldSrcBrushEntityMetadata entity in metadata)
                     {
                         MeshCollider[] entityColliders = entity.GetComponentsInChildren<MeshCollider>(true);
@@ -287,6 +289,9 @@ namespace CounterStrikeMemories.Editor
                                 errors.Add("func_breakable is missing its weapon-raycast MeshCollider at entity " + entity.EntityIndex + ".");
                             else
                                 breakableEntityColliderCount++;
+                            string targetName = entity.GetValue("targetname");
+                            if (!string.IsNullOrEmpty(targetName))
+                                breakableTargetNames.Add(targetName);
                             if (!entity.IsTriggerOnlyBreakable || entity.GetFloat("health") != 1f ||
                                 entity.GetInt("material") != 2 || entity.GetFloat("explodemagnitude") != 100f)
                                 errors.Add("func_breakable source keyvalues differ from the approved Dust2 BSP at entity " + entity.EntityIndex + ".");
@@ -298,13 +303,18 @@ namespace CounterStrikeMemories.Editor
                         else if (entity.ClassName == "func_bomb_target")
                         {
                             bombTargetCount++;
-                            if (string.IsNullOrEmpty(entity.GetValue("target")))
+                            string target = entity.GetValue("target");
+                            if (string.IsNullOrEmpty(target))
                                 errors.Add("func_bomb_target has no preserved target key at entity " + entity.EntityIndex + ".");
+                            else
+                                bombTargetNames.Add(target);
                         }
                     }
                     if (breakableCount != 10) errors.Add("Expected 10 metadata-backed func_breakable entities, found " + breakableCount + ".");
                     if (breakableEntityColliderCount != 10) errors.Add("Expected weapon-raycast colliders on all 10 func_breakable entities.");
                     if (bombTargetCount != 2) errors.Add("Expected 2 metadata-backed func_bomb_target entities, found " + bombTargetCount + ".");
+                    if (!breakableTargetNames.SetEquals(bombTargetNames))
+                        errors.Add("func_bomb_target target links do not match the source func_breakable targetnames.");
                     if (inlineEntityCount != 42)
                         errors.Add("Expected 42 inline brush entity instances, found " + inlineEntityCount + ".");
                     MeshFilter[] inlineMeshes = inlineRoot.GetComponentsInChildren<MeshFilter>(true);
