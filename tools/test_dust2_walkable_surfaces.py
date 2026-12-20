@@ -18,6 +18,17 @@ assert module.clip_contents((0.0,0.0,1.0),planes,clipnodes,0)==-1
 assert module.clip_contents((0.0,0.0,-1.0),planes,clipnodes,0)==-2
 assert module.standing_hull_support_gap((0.0,0.0,-35.0),planes,clipnodes,0)==2
 
+ramp_a={"face_index":1,"normal":[0.0,0.8,0.6],"center_goldsrc_gu":[0.0,0.0,0.0],
+         "bounds_goldsrc_gu":{"min":[0.0,0.0,0.0],"max":[16.0,16.0,8.0]},"standing_hull_center_supported":True}
+ramp_b={"face_index":2,"normal":[0.0,0.8,0.6],"center_goldsrc_gu":[24.0,0.0,0.0],
+         "bounds_goldsrc_gu":{"min":[16.0,0.0,0.0],"max":[32.0,16.0,8.0]},"standing_hull_center_supported":True}
+ramp_c={"face_index":3,"normal":[0.0,0.8,0.6],"center_goldsrc_gu":[400.0,0.0,0.0],
+         "bounds_goldsrc_gu":{"min":[392.0,0.0,0.0],"max":[408.0,16.0,8.0]},"standing_hull_center_supported":True}
+clusters=module.cluster_ramp_faces([ramp_a,ramp_b,ramp_c])
+assert len(clusters)==1 and clusters[0]["face_count"]==2
+assert 'clipnodes=list(struct.iter_unpack("<i2h",lump(raw,9)))' in TOOL.read_text(encoding="utf-8")
+assert "standing_hull_root=models[0][10]" in TOOL.read_text(encoding="utf-8")
+
 groups=module.connected_components(5,[(0,1),(1,2),(3,4)])
 assert sorted(sorted(group) for group in groups)==[[0,1,2],[3,4]]
 with tempfile.TemporaryDirectory() as temp_dir:

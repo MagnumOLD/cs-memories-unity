@@ -14,6 +14,8 @@ The approved, unchanged GoldSrc BSP v30 was scanned directly. Its SHA-256 was ve
 | Tread centers clear and supported by standing hull | 506 |
 | Inclined ramp-face candidates | 158 |
 | Ramp centers clear and supported by standing hull | 108 |
+| Coplanar supported ramp surface clusters | 22 |
+| Faces in those ramp clusters | 59 |
 | Stair-like geometric clusters | 14 |
 | Faces included in stair-like clusters | 87 |
 | Stair tread centers clear and supported by standing hull | 40
@@ -36,7 +38,7 @@ These counts add a source-derived surface inventory to the existing route and pl
 - The standing-hull cross-check samples only each polygon center; it does not prove that the full 32 GU player footprint fits. The counts are candidate center checks, not complete traversability certification.
 - Inline brush-model faces are excluded because their entity origins and angles must be applied before world-space analysis. Their local geometry needs a separate transform-aware pass.
 - Stair clusters are geometric candidates. Broad landings, ledges, and nearby stepped geometry can create false positives. The largest detected candidate contains nine tread faces across 128 GU of elevation; its detailed coordinates remain local-only.
-- Ramp candidates include sloped terrain and other inclined upward-facing surfaces; they are not yet classified by GoldSrc's actual movement slope rules.
+- Ramp candidates include sloped terrain and other inclined upward-facing surfaces; they are not yet classified by GoldSrc's actual movement slope rules. The 108 supported face centers form 22 coplanar/adjacent candidate patches (59 faces); the largest patch contains 12 faces.
 - The analysis does not measure rendered visibility, live player traversal, or gameplay timing.
 
 ## Reproduction
