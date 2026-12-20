@@ -153,7 +153,7 @@ def build_chokepoint_windows(measurements, width_threshold_gu, max_gap_gu=12):
     return windows, isolated
 
 
-def analyze_route(route, standing_hull, crouched_hull):
+def analyze_route(route, standing_hull, crouched_hull, include_measurements=False):
     waypoints = route["median_route_waypoints_goldsrc_gu"]
     if len(waypoints) < 2:
         raise ValueError("A route must contain at least two waypoints")
@@ -200,10 +200,19 @@ def analyze_route(route, standing_hull, crouched_hull):
     narrowest = sorted(standing_samples, key=lambda item: item["equivalent_corridor_width_gu"])
     width_p10 = percentile(0.10)
     choke_windows, isolated_narrow_samples = build_chokepoint_windows(measurements, width_p10)
+    absolute_thresholds = []
+    for threshold, multiple in ((64, 2), (96, 3)):
+        abs_windows, abs_isolated = build_chokepoint_windows(measurements, threshold)
+        supported_count = sum(item["standing_clear"] and item["ground_support_gap_gu"] is not None
+            and item["ground_support_gap_gu"] <= 18 and item["equivalent_corridor_width_gu"] <= threshold
+            for item in measurements)
+        absolute_thresholds.append({"width_threshold_gu": threshold, "multiple_of_player_hull_width": multiple,
+            "supported_sample_count": supported_count, "windows": abs_windows,
+            "isolated_narrow_samples": abs_isolated})
     headroom_samples = [item for item in standing_samples if item["vertical_headroom_gu"] is not None]
     headrooms = sorted(item["vertical_headroom_gu"] for item in headroom_samples)
     lowest_headroom = min(headroom_samples, key=lambda item: item["vertical_headroom_gu"]) if headroom_samples else None
-    return {
+    result = {
         "sample_count": len(measurements),
         "standing_clear_samples": sum(item["standing_clear"] for item in measurements),
         "crouched_clear_samples": sum(item["crouched_clear"] for item in measurements),
@@ -224,13 +233,19 @@ def analyze_route(route, standing_hull, crouched_hull):
             "p90": headrooms[round((len(headrooms) - 1) * 0.90)] if headrooms else None,
             "unbounded_within_probe_samples": sum(item["vertical_headroom_gu"] is None for item in standing_samples),
         },
-        "chokepoint_analysis": {"width_percentile": 10, "width_threshold_gu": width_p10,
-            "window_merge_max_gap_gu": 12, "windows": choke_windows,
-            "isolated_narrow_samples": isolated_narrow_samples},
-        "measurements": measurements,
+        "probe_saturated_samples": sum(item["left_center_clearance_gu"] == 256 or item["right_center_clearance_gu"] == 256 for item in ground_supported),
+        "chokepoint_analysis": {
+            "relative_p10": {"width_percentile": 10, "width_threshold_gu": width_p10,
+                "window_merge_max_gap_gu": 12, "windows": choke_windows,
+                "isolated_narrow_samples": isolated_narrow_samples},
+            "absolute_width_thresholds": absolute_thresholds,
+        },
         "narrowest_sample": narrowest[0] if narrowest else None,
         "lowest_headroom_sample": lowest_headroom,
     }
+    if include_measurements:
+        result["measurements"] = measurements
+    return result
 
 
 def main():
@@ -238,6 +253,7 @@ def main():
     parser.add_argument("bsp", type=Path, help="Approved local original de_dust2 BSP")
     parser.add_argument("routes", type=Path, help="Project route-reference JSON")
     parser.add_argument("-o", "--output", type=Path, required=True)
+    parser.add_argument("--include-measurements", action="store_true", help="Include every sampled cross-section in the output JSON")
     args = parser.parse_args()
     digest, planes, clipnodes, models = read_collision_data(args.bsp)
     standing_root, crouched_root = models[0][10], models[0][12]
@@ -245,7 +261,7 @@ def main():
     crouched_hull = ClipHull(planes, clipnodes, crouched_root)
     route_data = json.loads(args.routes.read_text(encoding="utf-8"))
     result = {
-        "schema_version": 1,
+        "schema_version": 2,
         "map": "de_dust2",
         "source_sha256": digest,
         "method": {
@@ -262,6 +278,10 @@ def main():
             "crouched_player_hull": 3,
             "world_hull_1_root": standing_root,
             "world_hull_3_root": crouched_root,
+            "player_hull_width_gu": 32,
+            "chokepoint_width_thresholds_gu": [64, 96],
+            "chokepoint_relative_percentile": 10,
+            "chokepoint_window_merge_max_gap_gu": 12,
         },
         "limitations": [
             "Equivalent width is 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center; it is a sampled estimate, not a direct polygon-to-polygon measurement.",
@@ -269,8 +289,10 @@ def main():
             "Width and headroom summaries use only samples with standing-hull ground support within 18 GU; the provisional centerline itself is not a continuous grounded trajectory.",
             "Dynamic func_breakable models, jumps, ladders, floor-following corrections, and player movement are not simulated.",
             "Route centerlines are provisional median graph paths, not verified player trajectories.",
+            "Relative p10 windows identify each route's sampled narrowest sections; 64 GU and 96 GU absolute thresholds are 2x and 3x the standing hull width.",
+            "The lateral probe is capped at 256 GU on each side; widths at that ceiling are lower bounds rather than exact corridor widths.",
         ],
-        "routes": {key: analyze_route(value, standing_hull, crouched_hull)
+        "routes": {key: analyze_route(value, standing_hull, crouched_hull, include_measurements=args.include_measurements)
                    for key, value in route_data["routes"].items()},
     }
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
