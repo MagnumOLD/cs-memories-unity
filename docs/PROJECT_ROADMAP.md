@@ -95,8 +95,9 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 ### Stage 5 — Maps and content
 **Map order: de_dust2 first. Do not start another map until de_dust2 is complete and validated to the agreed quality.**
 
-- [ ] Establish the de_dust2 reference baseline from a lawfully obtained original CS 1.6 map file and reference captures; keep proprietary source files local-only.
-- [ ] Verify map bounds, coordinate origin, vertical range, player-scale measurements, routes, sightlines, choke points, bombsite positions, and spawn positions from the original reference. Record provisional versus verified values.
+- [x] Recover and verify the original de_dust2 GoldSrc BSP v30 reference by its approved SHA-256; keep proprietary source files local-only.
+- [x] Extract and verify world-model bounds, render-vertex bounds, all 40 spawn origins, both bombsite and buy-zone brush bounds, and the original collision-hull structure from the approved BSP.
+- [ ] Measure and cross-check player-scale dimensions, route lengths, sightlines, choke points, stairs, ramps, and other gameplay-critical spatial relationships. Record provisional versus verified values.
 - [ ] Build an independently authored de_dust2 Unity scene with matching geometry, collision, navigation, lighting, sky, and environment.
 - [ ] Configure team spawn points, buy zones, bomb sites, and the CSMMatchManager in the de_dust2 scene.
 - [ ] Create and refine project-owned Dust2 materials, textures, environment meshes, and decorative assets while preserving the original spatial identity.

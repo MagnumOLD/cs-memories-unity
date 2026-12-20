@@ -4,73 +4,89 @@
 
 This is the first map for Counter-Strike: Memories. No other map is to enter production until de_dust2 is complete and has reached the agreed quality.
 
-The measurements below are **provisional catalog-reported bounds**, not yet verified directly against the original Counter-Strike 1.6 BSP. They are sufficient to establish the expected order of magnitude and unit conversion, but not to lay out rooms, corridors, elevations, spawns, or bombsites.
+The original working BSP has been recovered from the previously supplied project artifact and freshly re-read by the current BSP parser. Its SHA-256 matches the approved reference exactly. The baseline identity, map extents, spawn/objective entities, and collision-hull data are now verified directly from that file.
 
-## Current reference values
+The BSP, WADs, extracted geometry, detailed entity coordinates, and analysis exports remain local-only. Nothing proprietary or derived from the original BSP is committed to the public repository.
 
-| Property | GoldSrc units | Unity metres | Status |
-|---|---:|---:|---|
-| Overall X extent | 4864 | 123.5456 | Provisional |
-| Overall Y extent | 5600 | 142.2400 | Provisional |
-| Overall Z extent | 960 | 24.3840 | Provisional |
-| World scale | 1 GU | 0.0254 | Existing project convention |
+## Verified source identity
 
-Conversion: `1 GoldSrc unit = 0.0254 metres`, consistent with the project's established Unity scale of `1 Unity unit = 1 metre`.
-
-Public map catalogs report the original de_dust2 bounds as 4864 × 5600 × 960 GoldSrc units. A separate catalog's de_dust2-derived map metadata reports the same bounds. These are secondary references and must not be treated as a substitute for reading the original map's actual BSP bounds and entities.
-
-## What is not verified yet
-
-Do not infer any of the following from the overall bounds:
-
-- Whether the map origin is centered or offset, and the exact world-space minimum/maximum coordinates.
-- Exact room, corridor, doorway, stair, ramp, platform, wall, and ceiling dimensions.
-- Elevation changes and the playable vertical envelope.
-- T and CT spawn coordinates and orientations.
-- A and B bombsite trigger bounds and plantable surfaces.
-- Buy-zone bounds, ladders, doors, breakables, and other map entities.
-- Exact route lengths, sightlines, timings, and cover positions.
-- Original texture, material, sky, and lighting assignments.
-
-No guessed or generic blockout may be described as a faithful de_dust2 recreation.
-
-## Original BSP reference already supplied
-
-The project owner previously supplied the original working `de_dust2.bsp` reference. The earlier inspection recorded:
-
-| Property | Previously recorded value |
+| Property | Verified value |
 |---|---:|
+| Source | `de_dust2.bsp` |
 | File size | 2,057,288 bytes |
 | SHA-256 | `15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286` |
 | BSP version | 30 (GoldSrc) |
-| Texture entries | 44 |
+| BSP models | 43 (world model + 42 inline brush models) |
 | Vertices | 6,555 |
 | Faces | 5,383 |
-| Models | 43 |
-| T/CT spawn entities | 20 |
-| Bomb target entities | 2 |
+| Texture slots | 44 |
+| Entities | 101 |
+| CT spawns | 20 |
+| T spawns | 20 |
+| Bomb target brushes | 2 |
+| Buy-zone brushes | 2 |
+| Collision planes | 9,582 |
+| Collision clipnodes | 8,321 |
 
-Two copies supplied at the time were reported byte-identical. These are historical inspection results, not a fresh run of the current parser. The binary reference is not currently mounted in the active development workspace, so the exact coordinate bounds, full entity records, brush model geometry, and collision hull data still need to be re-extracted and checked against the recorded SHA-256 before they are treated as verified current measurements. Do not ask the owner to upload the same file again unless recovery options have been exhausted and the missing binary is genuinely blocking.
+## Verified bounds and coordinate system
 
-The read-only extraction and Unity OBJ export workflow is documented in [BSP_ANALYSIS_TOOL.md](BSP_ANALYSIS_TOOL.md). The original BSP and extracted proprietary assets stay outside this public repository.
+The project scale remains `1 GoldSrc unit = 0.0254 metres` and Unity uses metres.
 
-- Use the local reference to measure BSP bounds, brush geometry, entity origins, spawn angles, bombsite and buy-zone volumes, and gameplay-critical spatial relationships.
-- Record measurements and derived coordinates in this document or a focused companion data file, clearly marking each value as directly extracted, independently cross-checked, or provisional.
-- Create new project geometry, materials, textures, and decorative assets for distribution. Do not commit the original BSP, WADs, extracted textures, or other proprietary files.
+Two different BSP measurements must be retained; they are not interchangeable:
 
-## Production sequence
+**World-model bounds** (the bounds stored in BSP model 0):
 
-1. Verify the source map's actual bounds and establish its coordinate-to-Unity transform.
-2. Extract and record gameplay-critical entities and spatial measurements.
-3. Build the matching structural geometry and collision.
-4. Configure spawn points, buy zones, bombsites, and match integration.
-5. Add project-owned materials, textures, sky, lighting, and environment details without changing the layout.
-6. Validate geometry and key measurements against the local reference; runtime gameplay comparison remains owner-controlled.
+| Axis | Minimum (GU) | Maximum (GU) | Extent (GU) | Extent (m) |
+|---|---:|---:|---:|---:|
+| X | -2816 | 2048 | 4864 | 123.5456 |
+| Y | -1664 | 3936 | 5600 | 142.2400 |
+| Z | -320 | 640 | 960 | 24.3840 |
 
-## References
+**Render-vertex bounds** (the actual bounds of the extracted BSP vertices):
 
-- CS16Forge map entry for a de_dust2-derived CS 1.6 map, which reports 4864 × 5600 × 960 units: https://cs16forge.com/maps/de/de_dust2_hns/
-- CS Nation map catalog also lists 4864 × 5600 × 960 as the original de_dust2 dimensions in entries for derivative maps: https://csnation.net/maps/de-dust2-xmas
-- Project scale and fidelity decisions: `docs/APPROVED_PROJECT_DECISIONS.md` and `docs/PROJECT_ROADMAP.md`.
+| Axis | Minimum (GU) | Maximum (GU) | Extent (GU) | Extent (m) |
+|---|---:|---:|---:|---:|
+| X | -2816 | 2048 | 4864 | 123.5456 |
+| Y | -1664 | 3904 | 5568 | 141.4272 |
+| Z | -192 | 640 | 832 | 21.1328 |
 
-These catalog entries are secondary sources. The original BSP remains the required measurement authority for exact geometry.
+The world-model bounds are broader than the render-vertex bounds. Keep both source measurements and do not silently substitute one for the other. The exact coordinate origin is offset; do not center the map or apply a guessed translation.
+
+GoldSrc coordinates are Z-up. The established conversion for reference inspection is:
+
+`Unity(x, y, z) = GoldSrc(x, z, y) × 0.0254`
+
+## Gameplay-critical entities and collision
+
+- All 40 spawn origins and their original angles were extracted.
+- Both bomb target entities and their inline brush-model bounds were extracted.
+- Both buy-zone entities and their inline brush-model bounds were extracted.
+- The 42 inline brush models are identified by their entity references. Their entity transforms are preserved in the local manifest; the OBJ exporter does not apply brush-entity pivots or rotations.
+- Collision data contains 9,582 planes and 8,321 clipnodes. The clipnode lump SHA-256 matches the recovered baseline.
+- Collision-hull graph validation passed for hulls 1, 2, and 3: 2,671 / 2,492 / 3,158 reachable nodes, with maximum depths 30 / 31 / 37.
+- A static point-in-hull check found all 40 spawn origins outside solid contents for hulls 1, 2, and 3. This is a placement diagnostic, not a substitute for in-game spawn or movement tests.
+
+Exact entity coordinates, complete face data, UV data, brush-model bounds, and collision records are retained in the local analysis package, not in this public repository.
+
+## Local reference extraction
+
+The approved source was revalidated with:
+
+```bash
+python tools/analyze_goldsrc_bsp.py /path/to/de_dust2.bsp --expected-sha256 15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286
+python tools/validate_dust2_reference.py /path/to/de_dust2.bsp
+python tools/export_goldsrc_bsp_obj.py /path/to/de_dust2.analysis.json -o Assets/_Project/Art/Maps/de_dust2/ReferenceLocal
+```
+
+The local export contains 43 OBJ/MTL model pairs. World model 0 contains 5,130 faces and 6,217 referenced vertices. Materials are neutral placeholders; no original texture pixels are exported. The extracted geometry and the temporary `de_dust2_REFERENCE_PREVIEW` scene are reference-only and ignored by Git.
+
+The Unity Editor preview builder has not yet been executed in this environment. No claim is made that the preview scene exists, that Unity has compiled the builder, or that its colliders reproduce GoldSrc player hulls.
+
+## Production requirements
+
+1. Complete route, sightline, choke-point, stair, ramp, and player-scale measurements using the verified source and local reference.
+2. Independently author the playable de_dust2 geometry, collision, project-owned materials, textures, lighting, sky, and environment. Do not ship the original BSP, WADs, extracted OBJ/MTL, or converted proprietary assets.
+3. Configure team spawns, buy zones, bombsites, and CSMMatchManager in the production scene.
+4. Validate the authored map against the verified measurements and local reference. Runtime gameplay testing remains owner-controlled.
+
+No guessed or generic blockout may be described as a faithful de_dust2 recreation. Do not start another map before de_dust2 reaches the agreed quality.

@@ -21,7 +21,7 @@ By default the exporter writes beside the analysis JSON; the `-o` argument
 sets the exact output folder. MTL files contain neutral placeholders only and
 no original texture pixels.
 
-## Transform limitation
+## Approved reference validation\n\nRun `python tools/validate_dust2_reference.py /path/to/de_dust2.bsp` after recovering the approved local BSP. The validator checks the expected SHA-256, file/version identity, source counts, world-model and render-vertex bounds, spawn/objective/buy-zone counts, collision clipnode hash, hull 1–3 graph structure, and static spawn-point contents. It does not require the BSP to be committed to the repository. It does not run Unity or gameplay tests.\n\n## Transform limitation
 
 The analysis report includes GoldSrc collision plane/clipnode records and the
 per-model roots for hulls 1, 2, and 3. This preserves the source collision tree
