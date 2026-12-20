@@ -55,13 +55,13 @@ Only after the AK-47 pipeline is verified should it be applied to the remaining 
 
 ## 4. Unity integration boundary
 
-The current combat foundation owns weapon simulation through `CSMWeaponController` and `CSMWeaponDefinition`. The weapon view model belongs to Presentation and must consume weapon identity/state without becoming authoritative.
+The current combat foundation owns weapon simulation through `CSMWeaponController` and `CSMWeaponDefinition`. `CSMWeaponController` now exposes presentation notifications for weapon changes, successful shots, and reload lifecycle transitions. `CSMWeaponViewModel` consumes weapon changes, shots, and reload starts; it instantiates only the active definition's optional camera-relative prefab, plays optional audio clips, and triggers Draw/Fire/Reload on its Animator. It does not own or duplicate gameplay state.
 
 The view-model presentation layer will need to support:
 
 - A camera-relative first-person model root.
 - Weapon-specific model/rig references.
-- Animation playback for draw, idle, fire, reload, and other sequences that actually exist in each source model.
+- Animation playback for draw, idle, fire, reload, and other sequences that actually exist in each source model. The current minimal runtime adapter exposes Draw, Fire, and Reload Animator triggers; idle is the Animator's default state.
 - State-driven animation triggers from weapon actions.
 - Weapon switching and interruption/cancellation rules.
 - Optional weapon-specific audio presentation.
@@ -101,6 +101,20 @@ Inventory the supplied audio independently from the models.
 
 ## 8. Current implementation boundary
 
-The existing `CSMWeaponController` handles firing, reload timing, ammunition, weapon switching, pickup/drop, spread, and recoil. It currently does not implement first-person model presentation or animation playback. The combat foundation documentation also lists view/world models and animation as outside the original combat-foundation scope.
+Implemented in the public Unity project:
 
-This document defines the approved import and integration workflow. It does not claim that the source archive has been re-inspected, converted, or imported into Unity.
+- Optional per-weapon view-model prefab and camera-relative local transform settings on `CSMWeaponDefinition`.
+- Optional fire, reload, and draw audio clips per weapon definition.
+- Presentation notifications from `CSMWeaponController`, while it remains authoritative for firing, reload timing, ammunition, switching, pickup/drop, spread, and recoil.
+- `CSMWeaponViewModel` to instantiate only the active weapon prefab, locate its Animator, play optional audio, and trigger Draw/Fire/Reload states.
+- Setup and ownership documentation in `docs/COMBAT_FOUNDATION.md`.
+
+Still pending:
+
+- Re-inspection and conversion of the supplied MDL archive.
+- Import of the verified AK-47 model, rig, and animation clips.
+- Creation/configuration of its Animator Controller and weapon prefab.
+- Unity Editor compilation/import validation and owner-requested Play Mode checks.
+- Expansion to the remaining 14 models.
+
+No supplied model or sound has been added to the public repository, and no Unity runtime success is claimed.
