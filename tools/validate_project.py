@@ -82,7 +82,10 @@ for token in ("250 GU/s", "0.333", "0.52", "268.3282 GU/s", "World scale", "Veri
     if baseline and token not in baseline:
         errors.append(f"Controller baseline documentation is missing: {token}")
 require("Assets/_Project/Editor/CSMPrototypeSceneValidator.cs", "prototype scene validator")
-require("Assets/_Project/Scripts/Player/CSMLadderVolume.cs", "ladder trigger volume")
+ladder_volume = require("Assets/_Project/Scripts/Player/CSMLadderVolume.cs", "ladder trigger volume")
+for token in ("class CSMLadderVolume", "GetComponent<BoxCollider>()", "volume.isTrigger = true"):
+    if ladder_volume and token not in ladder_volume:
+        errors.append(f"Ladder trigger volume is missing expected implementation marker: {token}")
 require("DEVELOPMENT_RULES.md", "development rules")
 require("docs/APPROVED_PROJECT_DECISIONS.md", "approved project decisions")
 require("docs/PROJECT_ROADMAP.md", "project roadmap")

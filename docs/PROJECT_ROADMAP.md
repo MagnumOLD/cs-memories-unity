@@ -55,12 +55,12 @@ Modernize rendering quality, not the underlying spatial identity of Counter-Stri
 
 ### Stage 2 — Player controller and core feel
 - [x] Implement the first-person controller using a source-informed CS 1.6 movement model, including jump stamina and the bunny-hop limiter (Unity Editor and in-game validation pending).
-- [ ] Forward/backward/left/right movement.
-- [ ] Walking and running.
-- [ ] Jumping and air control.
-- [ ] Crouching.
-- [ ] Acceleration, deceleration, and friction.
-- [ ] Collision handling, slopes, stairs, and ladders as required.
+- [x] Forward/backward/left/right movement (source implementation; runtime verification pending).
+- [x] Walking and running (source implementation; runtime verification pending).
+- [x] Jumping and air control (source implementation; runtime verification pending).
+- [x] Crouching (source implementation; runtime verification pending).
+- [x] Acceleration, deceleration, and friction (source implementation; runtime verification pending).
+- [x] Initial collision handling, slopes, stairs, and ladder movement implementation (Unity runtime verification and fidelity tuning pending).
 - [x] Mouse input and explicit GoldSrc sensitivity / yaw / pitch configuration (runtime calibration pending).
 - [x] Configure player dimensions, collision capsule, and camera height from the documented CS 1.6 reference values (in-engine verification pending).
 - [ ] Compare movement and mouse response against Counter-Strike 1.6 and tune accordingly (requires Unity Play Mode and a running reference client).

@@ -61,6 +61,13 @@ The 250 GU/s value is the normal CS 1.6 movement cap for a knife or pistol, not 
 - Unity resolves the capsule sweep, wall sliding, slopes and step traversal. The controller carries the resolved horizontal displacement into the next movement frame, avoiding a manual wall clip that could cancel valid step-up movement.
 - A small downward velocity is applied only as a Unity CharacterController grounding aid; it is not a GoldSrc movement constant.
 
+## Ladder behavior
+
+- Ladder contact is represented by a `CSMLadderVolume` trigger volume. This is the Unity-side equivalent of GoldSrc detecting a brush entity with `CONTENTS_LADDER`; it is not an automatic conversion of BSP ladder contents.
+- While inside the volume, movement is projected relative to the ladder face. Climb speed is capped at 200 GU/s and by the current player max speed; crouching applies the GoldSrc 0.333 movement multiplier.
+- Jumping from a ladder launches the player away from the ladder face at 270 GU/s, following `PM_LadderMove`'s jump-off impulse.
+- The movement prototype scene builder includes a ladder volume and visible test geometry. Runtime behavior and contact edge cases still require Unity Play Mode verification.
+
 ## Controls
 
 - WASD — move.
