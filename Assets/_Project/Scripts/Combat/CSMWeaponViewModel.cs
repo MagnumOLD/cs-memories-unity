@@ -19,6 +19,7 @@ namespace CounterStrikeMemories.Combat
 
         private GameObject viewModelInstance;
         private Animator viewModelAnimator;
+        private bool hasStarted;
 
         private void Awake()
         {
@@ -40,12 +41,13 @@ namespace CounterStrikeMemories.Combat
             weaponController.WeaponChanged += OnWeaponChanged;
             weaponController.WeaponFired += OnWeaponFired;
             weaponController.ReloadStarted += OnReloadStarted;
-            if (weaponController.ActiveWeaponDefinition != null)
+            if (hasStarted)
                 SetWeapon(weaponController.ActiveWeaponDefinition);
         }
 
         private void Start()
         {
+            hasStarted = true;
             if (weaponController != null)
                 SetWeapon(weaponController.ActiveWeaponDefinition);
         }
