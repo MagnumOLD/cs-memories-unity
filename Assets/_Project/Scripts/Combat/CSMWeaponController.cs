@@ -41,6 +41,7 @@ namespace CounterStrikeMemories.Combat {
   public bool GiveWeapon(CSMWeaponDefinition definition){if(definition==null)return false;WeaponState old=FindSlot(definition.Slot);if(old!=null)inventory.Remove(old);var state=new WeaponState(definition,definition.MagazineCapacity,definition.StartingReserveAmmo);inventory.Add(state);SelectSlot(definition.Slot);return true;}
   public bool AddReserveAmmo(int amount){if(activeWeapon==null||amount<=0)return false;int before=activeWeapon.reserve;activeWeapon.reserve=Mathf.Min(activeWeapon.definition.MaximumReserveAmmo,before+amount);return activeWeapon.reserve>before;}
   public void ResetForRound(){CancelReload();nextFireTime=Time.time;combatAllowed=false;}
+  public void ClearInventory(){CancelReload();inventory.Clear();activeWeapon=null;ApplyMovementSpeed();}
   void AddStarting(CSMWeaponDefinition d){if(d!=null&&FindSlot(d.Slot)==null)inventory.Add(new WeaponState(d,d.MagazineCapacity,d.StartingReserveAmmo));}
   WeaponState FindSlot(CSMWeaponSlot slot){return inventory.Find(w=>w.definition.Slot==slot);}
   void SelectSlot(CSMWeaponSlot slot){

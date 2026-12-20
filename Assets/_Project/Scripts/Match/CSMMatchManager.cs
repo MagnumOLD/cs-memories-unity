@@ -30,15 +30,15 @@ namespace CounterStrikeMemories.Match {
   }
   CSMSpawnPoint FindSpawn(CSMTeam team){var list=new List<CSMSpawnPoint>();foreach(var s in spawnPoints)if(s!=null&&s.Team==team)list.Add(s);return list.Count==0?null:list[Random.Range(0,list.Count)];}
   void SwitchSides(){foreach(var p in players)if(p!=null)p.AssignTeam(p.Team==CSMTeam.Terrorists?CSMTeam.CounterTerrorists:(p.Team==CSMTeam.CounterTerrorists?CSMTeam.Terrorists:CSMTeam.None));}
-  public bool CanBuy(CSMMatchPlayer p){if(p==null||(state!=CSMRoundState.FreezeTime&&state!=CSMRoundState.Live)||buyTimer<=0)return false;if(buyZones==null||buyZones.Length==0)return true;foreach(var z in buyZones)if(z!=null&&z.Contains(p))return true;return false;}
+  public bool CanBuy(CSMMatchPlayer p){if(p==null||(state!=CSMRoundState.FreezeTime&&state!=CSMRoundState.Live)||buyTimer<=0)return false;if(buyZones==null||buyZones.Length==0)return false;foreach(var z in buyZones)if(z!=null&&z.Contains(p))return true;return false;}
   public void SetDefuseKit(CSMMatchPlayer p,bool value){defuseKits[p]=value;}public bool HasDefuseKit(CSMMatchPlayer p)=>defuseKits.TryGetValue(p,out bool value)&&value;
   public void OnBombPlanted(CSMMatchPlayer p){if(p!=null){p.SetBomb(false);p.AddMoney(rules.bombPlantBonus);}}
   public void OnBombDefused(CSMMatchPlayer p){if(p!=null)p.AddMoney(rules.bombDefuseBonus);}
   public void OnHostageRescued(CSMMatchPlayer p){if(p!=null)p.AddMoney(rules.hostageRescueBonus);int total=0,rescued=0;foreach(var h in hostages)if(h!=null){total++;if(h.IsRescued)rescued++;}if(total>0&&rescued==total)EndRound(CSMTeam.CounterTerrorists,CSMRoundEndReason.HostagesRescued);}
   public void TryInteract(CSMMatchPlayer p){
    if(p==null||!p.IsAlive||state!=CSMRoundState.Live)return;
-   if(p.Team==CSMTeam.Terrorists&&p.HasBomb&&bomb!=null){foreach(var s in bombSites)if(s!=null&&s.Contains(p.transform.position)&&bomb.TryPlant(p,s))return;}
-   if(p.Team==CSMTeam.CounterTerrorists&&bomb!=null&&bomb.IsPlanted&&bomb.TryDefuse(p))return;
+   if(rules.objectiveMode==CSMObjectiveMode.BombDefusal&&p.Team==CSMTeam.Terrorists&&p.HasBomb&&bomb!=null){foreach(var s in bombSites)if(s!=null&&s.Contains(p.transform.position)&&bomb.TryPlant(p,s))return;}
+   if(rules.objectiveMode==CSMObjectiveMode.BombDefusal&&p.Team==CSMTeam.CounterTerrorists&&bomb!=null&&bomb.IsPlanted&&bomb.TryDefuse(p))return;
    if(p.Team==CSMTeam.CounterTerrorists)foreach(var h in hostages)if(h!=null&&h.TryRescue(p))return;
   }
   void OnPlayerDied(CSMHealthArmor victim,CSMMatchPlayer attacker){
