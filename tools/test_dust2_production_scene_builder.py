@@ -20,6 +20,7 @@ if "CSMDust2LightmapMeshImporter.BuildModelGeometry(worldAsset, 0, mapRoot)" not
     errors.append("Reference preview does not use the per-model face-aligned UV2 mesh importer.")
 for token in ("mesh.SetUVs(0,uv)","mesh.SetUVs(1,uv2)","TextureFormat.RGB24","package.source_sha256","model_count!=43","schema_version!=2","total!=5383","lit!=4002","DecodedFile","gamma_exponent-2.2f","light_style_scale!=264","CreateSourceMaterial"):
     if token not in importer: errors.append(f"Lightmap mesh importer is missing: {token}")
+if "CSMDust2SourceSunlightBuilder.Build(mapRoot, lightingReference)" not in preview: errors.append("Reference preview does not create its source-derived fixed sun.")
 for token in ("lightmapMetadata.FaceCount <= 0","lightmapMetadata.LightmappedFaceCount <= 0","SourceLightmapAtlas == null"):
     if token not in builder or token not in preview: errors.append(f"Scene validation is missing source lightmap check: {token}")
 if "SourceSha256" not in metadata or "LightmappedFaceCount" not in metadata:
@@ -31,7 +32,6 @@ for token in (
     "de_dust2.unity",
     "CSMMatchRules.asset",
     "CSMDust2SourceLightmapMetadata",
-     "CSMDust2SourceSunlightBuilder.Build(mapRoot, lightingReference)",
      "CSMDust2SourceSunlightMetadata",
      "SourceDirectionUnity",
     "CSMDust2GameplayLayoutBuilder.BuildGameplayEntities()",
