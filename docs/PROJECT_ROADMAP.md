@@ -176,8 +176,8 @@ The discussed two-day target for the initial prototype is a short-term milestone
 ## de_dust2 production acceleration
 - A pinned, reproducible local reference pipeline now regenerates BSP analysis, all model OBJ/MTL references, face-level material/lightmap audit, and output integrity manifest in one command. See `docs/maps/DE_DUST2_ACCELERATED_PIPELINE.md`.
 - Geometry/entity extraction, lighting/material analysis, and gameplay/collision reference analysis remain separate work packages with a shared approved BSP hash; this allows independent work without conflicting outputs.
-- The pipeline is reference preparation only. It does not claim a finished Unity production scene, Unity lightmap import, visual fidelity, or runtime validation.
-- [x] Add a deterministic source-lightmap atlas exporter and Unity mesh-package exporter: preserve style-0 RGB samples, face-corner UV2, original UV0, winding, texture material slots, and source-hash provenance; Unity Editor importer and structural validators consume the generated local package. Final GoldSrc light decoding/LightmapSettings integration and visual validation remain pending.
+- The pipeline is reference preparation only. It does not claim a finished Unity production scene, final Unity LightmapSettings/render integration, visual fidelity, or runtime validation.
+- [x] Add a deterministic source-lightmap atlas exporter and all-model Unity mesh-package importer: preserve style-0 RGB samples, face-corner UV2, original UV0, winding, texture material slots, and source-hash provenance across all 43 BSP models; Unity Editor importer and structural validators consume the generated local package. Exact GoldSrc light decoding, LightmapSettings/render integration, and visual validation remain pending.
 
 
 ### Production-scene integration tooling

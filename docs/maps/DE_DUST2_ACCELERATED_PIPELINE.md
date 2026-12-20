@@ -94,3 +94,15 @@ These are Editor assembly instructions, not a claim that the Unity scene has alr
 `tools/build_dust2_unity_mesh_package.py` joins the full BSP analysis with the atlas sidecar and writes a per-model geometry package. `CSMDust2LightmapMeshImporter` consumes it in the Unity Editor, builds separate meshes for all 43 BSP models with face-corner-aligned UV0/UV2, preserves texture material slots, imports the RGB atlas as a linear texture asset, and records the pinned BSP hash and world-model counts on the map root. This deliberately bypasses OBJ vertex reordering and keeps each face's UV2 tied to the exact source corner.
 
 The preview and production-scene validators now require source-hash-bound world-mesh metadata and a complete UV2 channel on every world and inline brush-model mesh. The package checks all 43 model ranges against the pinned source; the overall BSP audit reports 5,383 faces / 4,002 lit faces across all models. This is mesh/UV/texture-data integration, not yet final light rendering: the importer does not assign `LightmapSettings` or reproduce GoldSrc sample decoding, radiosity, entity lights, sky rendering, or dynamic lighting. Those require a separate renderer/encoding implementation and visual review. The RGB, JSON, mesh, and texture outputs remain local-only alongside the proprietary BSP and must not be committed or redistributed.
+
+
+## GoldSrc lightmap rendering reference
+
+The exported RGB atlas intentionally preserves raw BSP samples. Do not treat those bytes as a finished Unity lightmap. The Xash3D renderer reference builds a surface lightmap by applying its texture-gamma lookup to each RGB sample, multiplying by the active lightstyle value, accumulating the results, then converting to 8-bit output with a right shift and clamp. Its static lightmap pass is blended multiplicatively with the diffuse texture; the overbright path changes the blend operation and applies an additional factor. Dynamic lights are rebuilt separately at runtime.
+
+Relevant renderer source:
+- `R_BuildLightMap`: https://github.com/FWGS/xash3d/blob/master/engine/client/gl_rsurf.c#L3280-L3357
+- `R_BlendLightmaps`: https://github.com/FWGS/xash3d/blob/master/engine/client/gl_rsurf.c#L3618-L3718
+- Gamma rebuild entry point: https://github.com/FWGS/xash3d/blob/master/engine/client/gl_rmain.c
+
+This is a renderer-source reference from Xash3D, not proof that every detail matches the original retail CS 1.6 renderer. Dust2's BSP audit has only light style 0, so animated lightstyle channels are absent, but gamma conversion, style scaling, overbright behavior, material blending, and dynamic lighting still matter. Keep the original raw samples intact; implement and validate the Unity renderer path separately rather than baking an assumed gamma transform into the atlas exporter.
