@@ -61,6 +61,10 @@ The scan found **19 upward-facing face candidates** across the ten breakable mod
 
 The inline analyzer writes schema-version-4 detailed face coordinates and per-probe support gaps to a local-only JSON file. Its code and tests are committed; the generated source-derived geometry remains local-only.
 
+## Movement source reference
+
+The step/slide probe follows Valve's original `PM_WalkMove` and `PM_FlyMove` routines in [ValveSoftware/halflife `pm_shared.c`](https://github.com/ValveSoftware/halflife/blob/master/pm_shared/pm_shared.c). The probe supplies fixed horizontal displacements and therefore does not reproduce the full input-acceleration and frame-time pipeline.
+
 ## Reproduction
 
 Keep the original BSP and detailed output local-only:
@@ -72,6 +76,6 @@ python tools/analyze_dust2_inline_breakable_surfaces.py /path/to/de_dust2.bsp -o
 python tools/test_dust2_inline_breakable_surfaces.py
 ```
 
-The generated JSON files include exact source-derived polygon coordinates, bounds, normals, texture names, candidate clusters, standing-hull support gaps, and per-transition step traversal results. They must not be committed to the public repository. Use them as local measurement references, then cross-check stair and ramp candidates against GoldSrc step movement before creating project-owned geometry and collision.
+The generated JSON files include exact source-derived polygon coordinates, bounds, normals, texture names, candidate clusters, standing-hull support gaps, and per-transition step traversal results. They must not be committed to the public repository. Use them as local measurement references when creating project-owned geometry and collision. The fixed-displacement GoldSrc step probe is a static collision check; live movement and Unity runtime validation remain pending.
 
 These inventories improve world-model and breakable-top collision references but do not complete the full route, choke-point, stair, ramp, and clearance task. GoldSrc movement-level traversal validation and Unity runtime verification remain outstanding.
