@@ -17,6 +17,16 @@ layout = json.loads((ROOT / "Assets/_Project/Data/Maps/de_dust2_ReferenceLayout.
 units = re.search(r"public const float UnitsPerMeter\s*=\s*([0-9.]+)f;", scale_source)
 if not units:
     raise AssertionError("Project GoldSrc world-scale constant is missing")
+for token in (
+    "StandingHullHeight = 72f",
+    "CrouchingHullHeight = 36f",
+    "PlayerHalfWidth = 16f",
+    "StepHeight = 18f",
+    "StandingViewOffset = 53f",
+    "CrouchingViewOffset = 30f",
+):
+    assert token in scale_source, f"Player-scale baseline is missing: {token}"
+
 units_per_meter = float(units.group(1))
 meters_per_unit = 1.0 / units_per_meter
 assert math.isclose(meters_per_unit, 0.0254, rel_tol=0, abs_tol=1e-8)
@@ -60,6 +70,7 @@ for marker in (
     "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286",
     "No guessed or generic blockout",
     "Runtime gameplay testing remains owner-controlled",
+    "Player-scale baseline for map clearance",
 ):
     assert marker.lower() in doc.lower(), f"Reference verification note missing: {marker}"
 

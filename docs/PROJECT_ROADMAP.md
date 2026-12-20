@@ -97,7 +97,8 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 
 - [x] Recover and verify the original de_dust2 GoldSrc BSP v30 reference by its approved SHA-256; keep proprietary source files local-only.
 - [x] Extract and verify world-model bounds, render-vertex bounds, all 40 spawn origins, both bombsite and buy-zone brush bounds, and the original collision-hull structure from the approved BSP.
-- [ ] Measure and cross-check player-scale dimensions, route lengths, sightlines, choke points, stairs, ramps, and other gameplay-critical spatial relationships. Record provisional versus verified values.
+- [x] Record the project's standing/crouched player dimensions, collision radius, step height, and view offsets in the de_dust2 reference baseline; runtime calibration remains owner-controlled.
+- [ ] Measure and cross-check route lengths, sightlines, choke points, stairs, ramps, and map clearances against the player collision dimensions. Record provisional versus verified values.
 - [ ] Build an independently authored de_dust2 Unity scene with matching geometry, collision, navigation, lighting, sky, and environment.
 - [ ] Configure team spawn points, buy zones, bomb sites, and the CSMMatchManager in the de_dust2 scene.
 - [ ] Create and refine project-owned Dust2 materials, textures, environment meshes, and decorative assets while preserving the original spatial identity.

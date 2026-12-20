@@ -52,6 +52,22 @@ Two different BSP measurements must be retained; they are not interchangeable:
 
 The world-model bounds are broader than the render-vertex bounds. Keep both source measurements and do not silently substitute one for the other. The exact coordinate origin is offset; do not center the map or apply a guessed translation.
 
+## Player-scale baseline for map clearance
+
+The current project controller uses the following GoldSrc-scale dimensions. These are the project's controller reference values; live calibration against CS 1.6 remains owner-controlled.
+
+| Measurement | GoldSrc units | Metres |
+|---|---:|---:|
+| Standing collision capsule height | 72 | 1.8288 |
+| Crouched collision capsule height | 36 | 0.9144 |
+| Player collision radius | 16 | 0.4064 |
+| Full player width | 32 | 0.8128 |
+| Step height | 18 | 0.4572 |
+| Standing camera view offset | 53 | 1.3462 |
+| Crouched camera view offset | 30 | 0.7620 |
+
+The controller places the CharacterController capsule bottom at the player transform origin. Spawn transforms therefore use the measured BSP origin as the capsule-bottom position. The capsule is not a rectangular GoldSrc hull; it is the current Unity approximation and still requires owner-controlled runtime comparison.
+
 GoldSrc coordinates are Z-up. The established conversion for reference inspection is:
 
 `Unity(x, y, z) = GoldSrc(x, z, y) × 0.0254`
