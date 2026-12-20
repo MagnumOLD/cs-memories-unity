@@ -4,7 +4,7 @@
 
 The approved GoldSrc BSP v30 was re-read directly and its SHA-256 verified:
 
-\`15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286\`
+`15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286`
 
 The world-model analyzer now uses the actual standing-player collision hull (hull 1) for its nine-position surface-support filter. Each candidate player-center position follows the source face plane height before the collision query. This replaces the earlier render-BSP point-hull probes, which were not the correct collision representation for a standing player.
 
@@ -41,7 +41,7 @@ Candidate groups, in GoldSrc coordinates:
 
 ## Inline func_breakable top-surface support
 
-A separate analyzer checks the ten inline \`func_breakable\` models using their actual GoldSrc standing collision hull (hull 1). The source contains 42 inline brush entities; all 42 model origin vectors are zero and all 42 entities omit \`origin\`, \`angles\`, and \`angle\`, so identity placement is verified for this BSP.
+A separate analyzer checks the ten inline `func_breakable` models using their actual GoldSrc standing collision hull (hull 1). The source contains 42 inline brush entities; all 42 model origin vectors are zero and all 42 entities omit `origin`, `angles`, and `angle`, so identity placement is verified for this BSP.
 
 The scan found **19 upward-facing face candidates** across the ten breakable models. Ten face centers pass the standing-hull support check. **Nine faces pass all nine standing-player hull-center probes** at 15 GU offsets. Each of those nine faces has a 1 GU support gap at all nine positions. One additional face passes six of nine positions and is not classified as fully supported; lower faces and surfaces obstructed by stacked geometry fail the support test.
 
