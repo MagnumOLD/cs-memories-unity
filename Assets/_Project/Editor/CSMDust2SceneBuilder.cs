@@ -138,6 +138,7 @@ namespace CounterStrikeMemories.Editor
                 return;
             }
 
+            CSMDust2LightmapMeshImporter.Prepare();
             GameObject worldInstance = CSMDust2LightmapMeshImporter.BuildModelGeometry(worldAsset, 0);
             SceneManager.MoveGameObjectToScene(worldInstance, scene);
             worldInstance.transform.SetParent(mapRoot.transform, false);

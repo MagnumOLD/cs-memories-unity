@@ -14,6 +14,7 @@ public static class CSMDust2LightmapMeshImporter {
  [Serializable] class V2 { public float x,y; } [Serializable] class V3 { public float x,y,z; }
  sealed class Bucket { public readonly List<int> indices=new List<int>(); }
  static Package package; static Texture2D atlas;
+ public static void Prepare(){package=null;atlas=null;LoadSourcePackage();}
  public static GameObject BuildModelGeometry(GameObject imported,int modelIndex) {
   if(imported==null)throw new ArgumentNullException(nameof(imported)); LoadSourcePackage();
   Model model=null; foreach(Model candidate in package.models)if(candidate.model_index==modelIndex){model=candidate;break;}
@@ -42,7 +43,7 @@ public static class CSMDust2LightmapMeshImporter {
   const string hash="15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286";
   if(package==null||package.schema_version!=1||package.map!="de_dust2"||package.models==null||package.models.Length!=package.model_count||package.model_count!=43||package.source_sha256!=hash||
      meta==null||meta.source_sha256!=hash||meta.atlas==null||meta.atlas.width!=package.atlas_width||meta.atlas.height!=package.atlas_height||meta.atlas.format!="RGB24 raw")throw new InvalidDataException("Dust2 mesh package, atlas metadata, or pinned BSP hash mismatch.");
-  int total=0,lit=0;foreach(Model m in package.models){if(m.faces==null||m.faces.Length!=m.face_count)throw new InvalidDataException("Incomplete BSP model face package.");total+=m.face_count;lit+=m.lightmapped_face_count;}
+  int total=0,lit=0,nextFace=0;for(int i=0;i<package.models.Length;i++){Model m=package.models[i];if(m.model_index!=i||m.first_face!=nextFace||m.faces==null||m.faces.Length!=m.face_count)throw new InvalidDataException("BSP model face ranges are missing, duplicated, or unordered.");nextFace+=m.face_count;total+=m.face_count;lit+=m.lightmapped_face_count;}
   if(total!=package.total_face_count||lit!=package.total_lightmapped_face_count)throw new InvalidDataException("Dust2 mesh package aggregate counts mismatch.");
   byte[] raw=File.ReadAllBytes(AtlasRaw);if(raw.LongLength!=(long)package.atlas_width*package.atlas_height*3)throw new InvalidDataException("Atlas byte count mismatch.");FlipRows(raw,package.atlas_width,package.atlas_height);
   EnsureOutputFolder();atlas=AssetDatabase.LoadAssetAtPath<Texture2D>(AtlasPath);if(atlas!=null&&(atlas.width!=package.atlas_width||atlas.height!=package.atlas_height))throw new InvalidOperationException("Existing local atlas asset dimensions differ.");
