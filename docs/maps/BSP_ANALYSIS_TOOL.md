@@ -28,6 +28,15 @@ per-model roots for hulls 1, 2, and 3. This preserves the source collision tree
 for subsequent hull extraction; it does not yet convert the trees into Unity
 colliders or claim that render geometry is a correct player collision hull.
 
+The exporter also writes spawn, bomb-target, and inline brush-model entity
+records into the manifest so scene setup can consume the exact extracted values.
+
+The Unity Editor menu `Counter-Strike Memories/Build de_dust2 Structural Scene`
+imports `model_00.obj` and creates a scene with matching static MeshColliders.
+It refuses to create a guessed map when the imported BSP world model is absent.
+The scene validator checks mesh/collider wiring only; it does not certify player
+collision hull fidelity or gameplay readiness.
+
 The exporter does not apply entity pivots, entity origins, or angles to brush
 submodels. It preserves those values in the manifest instead. Correct moving
 and rotating brush placement must be implemented after verifying GoldSrc's

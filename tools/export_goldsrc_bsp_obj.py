@@ -92,6 +92,8 @@ def export_all_models(report, output_dir):
         "coordinate_conversion": "Unity(x,y,z) = GoldSrc(x,z,y) * 0.0254",
         "models": model_exports,
         "brush_model_entities": report.get("brush_model_entities", []),
+        "spawn_entities": report.get("spawn_entities", []),
+        "bomb_target_entities": report.get("bomb_target_entities", []),
         "entity_transform_note": (
             "Entity origins/angles and model origins are preserved as metadata. "
             "No pivot or runtime entity transform is applied by this exporter; "
