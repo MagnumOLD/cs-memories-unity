@@ -15,6 +15,7 @@ for token in expected:
     assert token in rules, f"Missing CS match rule default: {token}"
 for token in ("RegisterPlayer","StartMatch","StartNextRound","SwitchSides","CanBuy","TryInteract","CheckElimination","EndRound","BombPlanted","HostagesRescued","MatchWinner"):
     assert token in manager, f"Match manager missing {token}"
+assert "SetRoundManaged" in read("Assets/_Project/Scripts/Combat/CSMHealthArmor.cs")
 for token in ("HasBomb","TryBuyWeapon","TryBuyArmor","TryBuyDefuseKit","RecordKill","RecordDeath","LossBonus"):
     assert token in player, f"Player match state missing {token}"
 for token in ("TryPlant","TryDefuse","BombTimer","DefuseRoutine","ResetObjective"):

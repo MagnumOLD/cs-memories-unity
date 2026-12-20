@@ -7,7 +7,7 @@ namespace CounterStrikeMemories.Match {
   CSMHealthArmor health;CSMWeaponController weapons;CSMPlayerController movement;int kills,deaths,assists,consecutiveLosses;
   public bool HasBomb{get;private set;}public CSMTeam Team=>team;public int Money=>money;public int Kills=>kills;public int Deaths=>deaths;public int Assists=>assists;
   public CSMHealthArmor Health=>health;public CSMWeaponController Weapons=>weapons;public bool IsAlive=>health!=null&&health.IsAlive;
-  void Awake(){health=GetComponent<CSMHealthArmor>();weapons=GetComponent<CSMWeaponController>();movement=GetComponent<CSMPlayerController>();}
+  void Awake(){health=GetComponent<CSMHealthArmor>();weapons=GetComponent<CSMWeaponController>();movement=GetComponent<CSMPlayerController>();if(health!=null)health.SetRoundManaged();}
   void Update(){if(match!=null&&Input.GetKeyDown(KeyCode.F))match.TryInteract(this);}
   void OnEnable(){if(match!=null)match.RegisterPlayer(this);}void OnDisable(){if(match!=null)match.UnregisterPlayer(this);}
   public void Configure(CSMMatchManager owner,CSMTeam assigned){match=owner;team=assigned;}
