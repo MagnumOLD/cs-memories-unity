@@ -71,8 +71,8 @@ def inspect_bytes(data: bytes, source_name: str = "model.mdl") -> dict:
 
     sequences = []
     for i in range(header["sequence_count"]):
-        off = header["sequence_offset"] + i * 172
-        raw = _range(data, off, 172, f"sequence {i}")
+        off = header["sequence_offset"] + i * 176
+        raw = _range(data, off, 176, f"sequence {i}")
         label = _cstring(raw[:32])
         fps = struct.unpack_from("<f", raw, 32)[0]
         flags, activity, weight, event_count, event_offset, frames = struct.unpack_from("<6i", raw, 36)
