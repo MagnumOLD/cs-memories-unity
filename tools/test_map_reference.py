@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check provisional de_dust2 bounds and GoldSrc-to-Unity unit conversion.
+"""Check verified de_dust2 BSP bounds and GoldSrc-to-Unity unit conversion.
 
-This verifies arithmetic and the recorded reference baseline only. It does not
-verify the original BSP geometry or prove that a Unity map has been built.
+This verifies recorded source measurements and scale arithmetic. It does not
+compile Unity, build the production map, or run gameplay tests.
 """
 from pathlib import Path
 import math
@@ -12,12 +12,6 @@ ROOT = Path(__file__).resolve().parents[1]
 doc = (ROOT / "docs/maps/DE_DUST2_REFERENCE.md").read_text(encoding="utf-8")
 scale_source = (ROOT / "Assets/_Project/Scripts/Player/GoldSrcMovementConstants.cs").read_text(encoding="utf-8")
 
-def doc_value(label: str) -> float:
-    match = re.search(rf"\| {re.escape(label)} \| ([0-9.]+) \| ([0-9.]+) \| Provisional \|", doc)
-    if not match:
-        raise AssertionError(f"Missing provisional reference row: {label}")
-    return float(match.group(1)), float(match.group(2))
-
 units = re.search(r"public const float UnitsPerMeter\s*=\s*([0-9.]+)f;", scale_source)
 if not units:
     raise AssertionError("Project GoldSrc world-scale constant is missing")
@@ -25,19 +19,47 @@ units_per_meter = float(units.group(1))
 meters_per_unit = 1.0 / units_per_meter
 assert math.isclose(meters_per_unit, 0.0254, rel_tol=0, abs_tol=1e-8)
 
-expected = {
-    "Overall X extent": (4864.0, 123.5456),
-    "Overall Y extent": (5600.0, 142.24),
-    "Overall Z extent": (960.0, 24.384),
-}
-for label, (goldsrc_units, metres) in expected.items():
-    recorded_units, recorded_metres = doc_value(label)
-    assert recorded_units == goldsrc_units, f"{label}: GoldSrc units mismatch"
-    assert math.isclose(recorded_metres, metres, rel_tol=0, abs_tol=1e-4), f"{label}: metre conversion mismatch"
-    assert math.isclose(recorded_units * meters_per_unit, recorded_metres, rel_tol=0, abs_tol=1e-4)
 
-for marker in ("provisional", "original Counter-Strike 1.6 BSP", "No guessed or generic blockout"):
-    assert marker.lower() in doc.lower(), f"Reference confidence warning missing: {marker}"
+def assert_table_row(section: str, axis: str, values: tuple[str, ...]) -> None:
+    start = doc.index(section)
+    tail = doc[start:]
+    pattern = r"\|\s*" + re.escape(axis) + r"\s*\|\s*" + r"\s*\|\s*".join(
+        re.escape(value) for value in values
+    ) + r"\s*\|"
+    if not re.search(pattern, tail):
+        raise AssertionError(f"Missing or incorrect {section} row for axis {axis}: {values}")
 
-print("de_dust2 provisional bounds and GoldSrc-to-Unity conversion checks passed.")
-print("This test checks recorded metadata and arithmetic only; original BSP geometry remains unverified.")
+
+world_section = "**World-model bounds**"
+vertex_section = "**Render-vertex bounds**"
+for axis, values in {
+    "X": ("-2816", "2048", "4864", "123.5456"),
+    "Y": ("-1664", "3936", "5600", "142.2400"),
+    "Z": ("-320", "640", "960", "24.3840"),
+}.items():
+    assert_table_row(world_section, axis, values)
+
+for axis, values in {
+    "X": ("-2816", "2048", "4864", "123.5456"),
+    "Y": ("-1664", "3904", "5568", "141.4272"),
+    "Z": ("-192", "640", "832", "21.1328"),
+}.items():
+    assert_table_row(vertex_section, axis, values)
+
+for extent, units_value, metres_value in (
+    ("X", 4864.0, 123.5456),
+    ("Y", 5600.0, 142.24),
+    ("Z", 960.0, 24.384),
+):
+    assert math.isclose(units_value * meters_per_unit, metres_value, rel_tol=0, abs_tol=1e-4)
+
+for marker in (
+    "freshly re-read by the current BSP parser",
+    "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286",
+    "No guessed or generic blockout",
+    "Runtime gameplay testing remains owner-controlled",
+):
+    assert marker.lower() in doc.lower(), f"Reference verification note missing: {marker}"
+
+print("de_dust2 verified BSP bounds and GoldSrc-to-Unity conversion checks passed.")
+print("This checks recorded metadata and arithmetic only; it does not build or test Unity gameplay.")

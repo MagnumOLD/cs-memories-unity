@@ -25,6 +25,8 @@ jobs:
         run: python tools/test_movement_reference.py
       - name: Test de_dust2 reference bounds and scale
         run: python tools/test_map_reference.py
+      - name: Check local BSP validator syntax
+        run: python -m py_compile tools/validate_dust2_reference.py
       - name: Test GoldSrc BSP parser
         run: python tools/test_bsp_parser.py
       - name: Test combat source and reference calculations
