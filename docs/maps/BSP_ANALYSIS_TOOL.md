@@ -109,12 +109,12 @@ The output was kept outside GitHub in the local-only import package. This verifi
 
 The approved Dust2 source audit confirms that all 43 BSP model records have a zero model-origin vector and all 42 inline brush-model entities omit `origin`, `angles`, and `angle`. The preview builder therefore uses identity placement for this specific source only and refuses to build if a future manifest contains a non-zero pivot or entity transform. It imports the 42 inline submodels as separate visual objects; the two `func_bomb_target` and two `func_buyzone` renderers are hidden because they are trigger volumes. Other `func_illusionary` and `func_breakable` geometry is shown for reference, but no breakable behavior or brush collision is implemented.
 
-The preview builder still adds render-mesh MeshColliders only to model_00 world geometry. Inline submodels are visual-only. This is not a final playable map or a GoldSrc collision-hull conversion. The Unity Editor is not available in the current development environment, so this builder change has passed source review and repository validation only; the scene has not been generated or inspected in Unity.
+The preview builder adds render-mesh MeshColliders only to model_00 world geometry for visual inspection. It also attaches a separate `CSMGoldSrcBspCollisionWorld` query component loaded from the local `collision_hulls.bytes` asset. Inline submodels remain visual-only in the preview. The clipnode query is not yet integrated into `CSMPlayerController`, so this is not a final playable map. The Unity Editor is not available in the current development environment; the scene has not been generated or inspected in Unity.
 
 
 ## Local import package validation
 
-After exporting the OBJ/MTL models and extracting the referenced TGA textures, run `tools/validate_dust2_import_package.py`. It checks source-hash agreement, model/face/vertex counts, model and entity identity transforms, texture dimensions and masked alpha, and every MTL texture path. It writes a local `import_manifest.json` containing hashes for the generated files. It does not import assets into Unity or validate gameplay collision.
+After exporting the OBJ/MTL models and extracting the referenced TGA textures, run `tools/validate_dust2_import_package.py`. It checks source-hash agreement, model/face/vertex counts, model and entity identity transforms, texture dimensions and masked alpha, every MTL texture path, and the collision binary header/model roots against the source analysis. It writes a local `import_manifest.json` containing hashes for the generated files. It does not import assets into Unity or validate gameplay collision.
 
 ```bash
 python tools/validate_dust2_import_package.py \

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a local-only de_dust2 OBJ/MTL/TGA conversion package and write its hash manifest."""
+"""Validate a local-only de_dust2 OBJ/MTL/TGA and GoldSrc collision package."""
 from __future__ import annotations
 import argparse, hashlib, json, struct
 from pathlib import Path
