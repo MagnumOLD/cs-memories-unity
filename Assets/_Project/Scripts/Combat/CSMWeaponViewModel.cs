@@ -1,0 +1,125 @@
+using UnityEngine;
+
+namespace CounterStrikeMemories.Combat
+{
+    /// <summary>
+    /// First-person weapon presentation only. CSMWeaponController remains the sole
+    /// owner of inventory, ammunition, firing, reload timing, and weapon selection.
+    /// Attach this component to the player root and assign the same camera used by combat.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class CSMWeaponViewModel : MonoBehaviour
+    {
+        [SerializeField] private CSMWeaponController weaponController;
+        [SerializeField] private Camera playerCamera;
+        [SerializeField] private AudioSource audioSource;
+        [SerializeField] private string drawTrigger = "Draw";
+        [SerializeField] private string fireTrigger = "Fire";
+        [SerializeField] private string reloadTrigger = "Reload";
+
+        private GameObject viewModelInstance;
+        private Animator viewModelAnimator;
+
+        private void Awake()
+        {
+            if (weaponController == null)
+                weaponController = GetComponent<CSMWeaponController>();
+            if (playerCamera == null && weaponController != null)
+                playerCamera = GetComponentInChildren<Camera>();
+            if (audioSource == null)
+                audioSource = GetComponent<AudioSource>();
+        }
+
+        private void OnEnable()
+        {
+            if (weaponController == null)
+                weaponController = GetComponent<CSMWeaponController>();
+            if (weaponController == null)
+                return;
+
+            weaponController.WeaponChanged += OnWeaponChanged;
+            weaponController.WeaponFired += OnWeaponFired;
+            weaponController.ReloadStarted += OnReloadStarted;
+        }
+
+        private void Start()
+        {
+            if (weaponController != null)
+                SetWeapon(weaponController.ActiveWeaponDefinition);
+        }
+
+        private void OnDisable()
+        {
+            if (weaponController != null)
+            {
+                weaponController.WeaponChanged -= OnWeaponChanged;
+                weaponController.WeaponFired -= OnWeaponFired;
+                weaponController.ReloadStarted -= OnReloadStarted;
+            }
+
+            DestroyViewModel();
+        }
+
+        private void OnWeaponChanged(CSMWeaponDefinition definition)
+        {
+            SetWeapon(definition);
+        }
+
+        private void SetWeapon(CSMWeaponDefinition definition)
+        {
+            DestroyViewModel();
+
+            if (definition == null || definition.ViewModelPrefab == null || playerCamera == null)
+                return;
+
+            viewModelInstance = Instantiate(definition.ViewModelPrefab, playerCamera.transform, false);
+            Transform modelTransform = viewModelInstance.transform;
+            modelTransform.localPosition = definition.ViewModelLocalPosition;
+            modelTransform.localRotation = Quaternion.Euler(definition.ViewModelLocalEulerAngles);
+            modelTransform.localScale = definition.ViewModelLocalScale;
+
+            viewModelAnimator = viewModelInstance.GetComponentInChildren<Animator>();
+            PlayAudio(definition.DrawAudio);
+            Trigger(drawTrigger);
+        }
+
+        private void OnWeaponFired(CSMWeaponDefinition definition)
+        {
+            if (definition == null)
+                return;
+
+            Trigger(fireTrigger);
+            PlayAudio(definition.FireAudio);
+        }
+
+        private void OnReloadStarted(CSMWeaponDefinition definition)
+        {
+            if (definition == null)
+                return;
+
+            Trigger(reloadTrigger);
+            PlayAudio(definition.ReloadAudio);
+        }
+
+        private void Trigger(string triggerName)
+        {
+            if (viewModelAnimator != null && !string.IsNullOrEmpty(triggerName))
+                viewModelAnimator.SetTrigger(triggerName);
+        }
+
+        private void PlayAudio(AudioClip clip)
+        {
+            if (audioSource != null && clip != null)
+                audioSource.PlayOneShot(clip);
+        }
+
+        private void DestroyViewModel()
+        {
+            if (viewModelInstance != null)
+                Destroy(viewModelInstance);
+
+            viewModelInstance = null;
+            viewModelAnimator = null;
+        }
+    }
+}
