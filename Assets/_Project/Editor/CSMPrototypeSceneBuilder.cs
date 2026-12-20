@@ -178,8 +178,9 @@ namespace CounterStrikeMemories.Editor
         {
             GameObject ladder = new GameObject("GoldSrc Ladder Test");
             ladder.transform.position = new Vector3(10f, 2f, -10f);
-            // Forward points out from the ladder toward an approaching player.
-            ladder.transform.rotation = Quaternion.identity;
+            // The player spawns on the negative-Z side and approaches toward +Z,
+            // so the outward ladder normal points back toward -Z.
+            ladder.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             BoxCollider volume = ladder.AddComponent<BoxCollider>();
             volume.isTrigger = true;
             volume.size = new Vector3(1.2f, 4f, 0.5f);

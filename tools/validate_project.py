@@ -77,7 +77,7 @@ builder = require("Assets/_Project/Editor/CSMPrototypeSceneBuilder.cs", "prototy
 for token in ("MovementPrototype.unity", "Build Movement Prototype Scene", "CharacterController",
               "CreatePrimitive", "GoldSrcMovementConstants.ToMeters", "18 GU Step Test",
               "JumpHeight", "Crouch Tunnel Roof", "BuildEdgeFrictionTest",
-              "BuildSlopeTests", "30 Degree Slope Test", "45 Degree Slope Limit Test", "46 Degree Steep Slope Test", "BuildLadderTest", "GoldSrc Ladder Test", "Quaternion.identity", "body.isKinematic = true", "body.useGravity = false",
+              "BuildSlopeTests", "30 Degree Slope Test", "45 Degree Slope Limit Test", "46 Degree Steep Slope Test", "BuildLadderTest", "GoldSrc Ladder Test", "Quaternion.Euler(0f, 180f, 0f)", "body.isKinematic = true", "body.useGravity = false",
               "camera.fieldOfView = 74f"):
     if builder and token not in builder:
         errors.append(f"Scene builder is missing expected implementation marker: {token}")
@@ -87,7 +87,7 @@ for token in ("250 GU/s", "0.333", "0.52", "268.3282 GU/s", "World scale", "Veri
     if baseline and token not in baseline:
         errors.append(f"Controller baseline documentation is missing: {token}")
 scene_validator = require("Assets/_Project/Editor/CSMPrototypeSceneValidator.cs", "prototype scene validator")
-for token in ("CSMLadderVolume", "ladderCollider.isTrigger", "ladderBody.isKinematic", "ladderObject.transform.forward", "Vector3.forward", "Standing camera eye height"):
+for token in ("CSMLadderVolume", "ladderCollider.isTrigger", "ladderBody.isKinematic", "ladderObject.transform.forward", "Vector3.back", "Standing camera eye height"):
     if scene_validator and token not in scene_validator:
         errors.append(f"Prototype scene validator is missing ladder validation: {token}")
 ladder_volume = require("Assets/_Project/Scripts/Player/CSMLadderVolume.cs", "ladder trigger volume")
