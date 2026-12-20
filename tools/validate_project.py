@@ -36,7 +36,7 @@ for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight 
         errors.append(f"GoldSrc reference constants are missing: {token}")
 
 controller = require("Assets/_Project/Scripts/Player/CSMPlayerController.cs", "player controller")
-for token in ("CharacterController", "HandleLook", "SimulateMovement", "UpdateCrouch",
+for token in ("CharacterController", "HandleLook", "SimulateMovement", "SimulateMovementStep", "MaxMovementStepSeconds", "Mathf.CeilToInt", "UpdateCrouch",
               "ApplyGroundFriction", "AccelerateGround", "AccelerateAir", "airAcceleration",
               "jumpWasHeld", "staminaTimerMilliseconds", "ApplyBunnyHopSpeedPenalty", "ApplyGroundStaminaPenalty", "jumpedThisFrame", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
     if controller and token not in controller:

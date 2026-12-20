@@ -7,6 +7,7 @@ namespace CounterStrikeMemories.Player
     {
         private const float GroundContactSpeedMetersPerSecond = 2f;
         private const float EdgeFrictionMultiplier = 2f;
+        private const float MaxMovementStepSeconds = 0.01f;
 
         [SerializeField] private Camera playerCamera;
 
@@ -178,7 +179,18 @@ namespace CounterStrikeMemories.Player
             if (deltaTime <= 0f)
                 return;
 
+            // Keep movement integration near GoldSrc's common 100 Hz command cadence.
+            // Substeps reduce frame-rate-dependent acceleration and gravity error.
+            int stepCount = Mathf.CeilToInt(deltaTime / MaxMovementStepSeconds);
+            float stepDeltaTime = deltaTime / stepCount;
+            for (int step = 0; step < stepCount; step++)
+                SimulateMovementStep(stepDeltaTime, jumpPressed && step == 0);
+        }
+
+        private void SimulateMovementStep(float deltaTime, bool jumpPressed)
+        {
             // CS 1.6 stores jump stamina in fuser2 and reduces it by command time in milliseconds.
+            // Unity frame substeps approximate that command-time countdown.
             staminaTimerMilliseconds = Mathf.Max(0f, staminaTimerMilliseconds - deltaTime * 1000f);
 
             bool grounded = character.isGrounded || (lastCollisionFlags & CollisionFlags.Below) != 0;

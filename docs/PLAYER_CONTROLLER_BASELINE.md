@@ -49,11 +49,12 @@ The 250 GU/s value is the normal CS 1.6 movement cap for a knife or pistol, not 
 - Air acceleration with the 30 GU/s directional wish-speed cap and the original uncapped wish-speed acceleration term.
 - Jump input is edge-triggered: holding Space does not auto-bunnyhop, and pressing it while airborne does not queue a jump for landing.
 - First jump impulse is 268.3282 GU/s, producing a theoretical 45 GU (1.143 m) apex at 800 GU/s² gravity.
-- CS 1.6 jump stamina (fuser2): resets to 1315.789429 ms on a successful jump, decays by command time in milliseconds, scales the next jump impulse, and scales grounded horizontal velocity before ground friction and acceleration using the documented 19-factor formula.
+- CS 1.6 jump stamina (fuser2): resets to 1315.789429 ms on a successful jump, decays by simulated frame time in milliseconds (substepped to at most 10 ms), scales the next jump impulse, and scales grounded horizontal velocity before ground friction and acceleration using the documented 19-factor formula.
 - CS 1.6 bunny-hop limiter: on a successful jump, the complete 3D velocity is checked after the first half-frame gravity adjustment; if it exceeds 1.2 × current maxspeed, all velocity components are scaled to 80% of that threshold.
 - Standard running by default; Left Shift applies the 0.52 walk modifier.
 - Left Ctrl crouch applies the 0.333 movement-input multiplier, changes the player hull and eye height over 0.4 seconds, and checks overhead clearance before standing.
 - 72 GU standing hull, 36 GU crouched hull, 16 GU half-width, 64 GU standing eye height, 30 GU crouched eye height, and 18 GU step height.
+- Movement is integrated in substeps no larger than 10 ms (100 Hz ceiling), reducing acceleration/gravity variation between common render frame rates. Each substep reduces stamina by its own elapsed milliseconds.
 - Gravity uses a split half-frame integration around movement, matching GoldSrc’s gravity correction order more closely than applying the full frame acceleration before displacement.
 - Unity resolves the capsule sweep, wall sliding, slopes and step traversal. The controller carries the resolved horizontal displacement into the next movement frame, avoiding a manual wall clip that could cancel valid step-up movement.
 - A small downward velocity is applied only as a Unity CharacterController grounding aid; it is not a GoldSrc movement constant.
