@@ -80,15 +80,17 @@ Modernize rendering quality, not the underlying spatial identity of Counter-Stri
 Implementation notes: see docs/COMBAT_FOUNDATION.md. Source implementation and static checks do not establish Unity compilation or gameplay correctness.
 
 ### Stage 4 — Offline match and game rules
-- [ ] Terrorist and Counter-Terrorist teams.
-- [ ] Spawn points and team assignment.
-- [ ] Round flow, freeze/buy time, round timer, and end conditions.
-- [ ] Bomb planting, defusing, and explosion.
-- [ ] Hostage rescue rules.
-- [ ] Money and economy.
-- [ ] Buy system and buy zones.
-- [ ] Scoreboard and match results.
-- [ ] Offline match restart and side switching.
+- [x] Terrorist and Counter-Terrorist teams with automatic balancing and explicit team assignment.
+- [x] Team spawn points and round-start spawning.
+- [x] Round flow, freeze time, buy timer, round timer, restart delay, and end conditions.
+- [x] Bomb carrier assignment, planting at bombsites, defuse progress, defuse kits, and explosion timer.
+- [x] Hostage escort and rescue-zone rules.
+- [x] Player money, kill/round/objective rewards, loss bonus progression, and money cap.
+- [x] Data-driven buy items, team restrictions, buy zones, weapons, armor, helmet, ammunition, and defuse kits.
+- [x] Match score, player kill/death/assist counters, round results, and match completion state (visual scoreboard remains Stage 7).
+- [x] Offline match restart and side switching after 15 rounds.
+
+Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and automated static checks do not establish Unity compilation or runtime gameplay correctness; owner-requested runtime verification remains pending.
 
 ### Stage 5 — Maps and content
 - [ ] Map loading and scene/content organization.

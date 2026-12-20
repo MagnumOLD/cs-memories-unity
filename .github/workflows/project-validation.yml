@@ -26,3 +26,5 @@ jobs:
 
       - name: Test combat source and reference calculations
         run: python tools/test_combat_reference.py
+      - name: Test offline match and round rules
+        run: python tools/test_match_reference.py

@@ -52,7 +52,7 @@ namespace CounterStrikeMemories.Match {
    if(state!=CSMRoundState.Live&&state!=CSMRoundState.FreezeTime)return;state=CSMRoundState.RoundOver;if(bomb!=null)bomb.NotifyRoundEnded();
    if(winner==CSMTeam.Terrorists)terroristScore++;else if(winner==CSMTeam.CounterTerrorists)counterScore++;
    foreach(var p in players){if(p==null)continue;p.SetFrozen(true);if(winner==CSMTeam.None)p.RecordRoundLoss();else if(p.Team==winner){p.RecordRoundWin();p.AddMoney(rules.winBonus);}else{p.RecordRoundLoss();p.AddMoney(p.LossBonus);}}
-   CancelInvoke(nameof(StartNextRound));Invoke(nameof(StartNextRound),3f);
+   CancelInvoke(nameof(StartNextRound));Invoke(nameof(StartNextRound),rules.roundRestartDelaySeconds);
   }
  }
 }

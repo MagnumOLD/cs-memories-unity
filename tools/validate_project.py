@@ -120,6 +120,29 @@ for token in ("AK47", "M4A1", "Deagle", "Glock18", "Create CS 1.6 Weapon Referen
         errors.append(f"Weapon reference preset builder is missing: {token}")
 
 
+
+matchRules = require("Assets/_Project/Scripts/Match/CSMMatchTypes.cs", "match rules")
+matchManager = require("Assets/_Project/Scripts/Match/CSMMatchManager.cs", "offline match manager")
+matchPlayer = require("Assets/_Project/Scripts/Match/CSMMatchPlayer.cs", "match player state")
+bombObjective = require("Assets/_Project/Scripts/Match/CSMBombObjective.cs", "bomb objective")
+hostage = require("Assets/_Project/Scripts/Match/CSMHostage.cs", "hostage objective")
+buyItem = require("Assets/_Project/Scripts/Match/CSMBuyItem.cs", "buy item")
+for source, tokens, label in (
+    (matchRules, ("CSMObjectiveMode", "roundsToWin=16", "roundsPerSide=15", "freezeTimeSeconds=6", "buyTimeSeconds=90", "roundTimeSeconds=300", "bombTimerSeconds=45", "defuseSeconds=10", "startingMoney=800", "maximumMoney=16000", "lossBonusStart=1400", "lossBonusStep=500", "lossBonusMaximum=3400"), "match rules"),
+    (matchManager, ("RegisterPlayer", "StartMatch", "StartNextRound", "SwitchSides", "CanBuy", "TryInteract", "CheckElimination", "EndRound", "BombPlanted", "HostagesRescued"), "match manager"),
+    (matchPlayer, ("HasBomb", "TryBuyWeapon", "TryBuyArmor", "TryBuyDefuseKit", "RecordKill", "RecordDeath", "LossBonus"), "match player"),
+    (bombObjective, ("TryPlant", "TryDefuse", "BombTimer", "DefuseRoutine", "ResetObjective"), "bomb objective"),
+    (hostage, ("TryRescue", "escorter", "MovePosition", "ResetHostage"), "hostage objective"),
+    (buyItem, ("CSMBuyItemType", "TryPurchase", "ArmorAndHelmet", "DefuseKit"), "buy item"),
+):
+    for token in tokens:
+        if source and token not in source:
+            errors.append(f"{label} is missing expected implementation marker: {token}")
+require("Assets/_Project/Scripts/Match/CSMSpawnPoint.cs", "team spawn point")
+require("Assets/_Project/Scripts/Match/CSMBuyZone.cs", "buy zone")
+require("Assets/_Project/Scripts/Match/CSMBombSite.cs", "bomb site")
+require("Assets/_Project/Scripts/Match/CSMHostageRescueZone.cs", "hostage rescue zone")
+
 require("DEVELOPMENT_RULES.md", "development rules")
 require("docs/APPROVED_PROJECT_DECISIONS.md", "approved project decisions")
 require("docs/PROJECT_ROADMAP.md", "project roadmap")

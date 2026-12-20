@@ -23,7 +23,7 @@ namespace CounterStrikeMemories.Match {
   void Spend(int amount){money=Mathf.Max(0,money-amount);}public void AddMoney(int amount){if(match!=null)money=Mathf.Clamp(money+amount,0,match.Rules.maximumMoney);}
   public void RecordKill(){kills++;AddMoney(match!=null?match.Rules.killReward:300);}public void RecordDeath(){deaths++;HasBomb=false;if(weapons!=null)weapons.ClearInventory();}public void RecordAssist(){assists++;}
   public void RecordRoundLoss(){consecutiveLosses++;}public void RecordRoundWin(){consecutiveLosses=0;}
-  public int LossBonus=>match==null?0:Mathf.Min(match.Rules.maximumMoney,match.Rules.lossBonusStart+Mathf.Max(0,consecutiveLosses-1)*match.Rules.lossBonusStep);
+  public int LossBonus=>match==null?0:Mathf.Min(match.Rules.lossBonusMaximum,match.Rules.lossBonusStart+Mathf.Max(0,consecutiveLosses-1)*match.Rules.lossBonusStep);
   public void ResetStats(){kills=deaths=assists=consecutiveLosses=0;}
  }
 }
