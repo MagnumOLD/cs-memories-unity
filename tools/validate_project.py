@@ -42,6 +42,10 @@ for token in ("CharacterController", "HandleLook", "SimulateMovement", "Simulate
     if controller and token not in controller:
         errors.append(f"Player controller is missing expected implementation marker: {token}")
 if controller:
+    if "float deltaTime = Time.deltaTime;" not in controller:
+        errors.append("Controller must simulate the full Unity frame delta instead of silently dropping time at low frame rates")
+    if "Mathf.Min(Time.deltaTime, 0.1f)" in controller:
+        errors.append("Controller must not cap frame delta before fixed-size movement substeps")
     friction_at = controller.find("ApplyGroundFriction(deltaTime, frictionMultiplier);")
     acceleration_at = controller.find("AccelerateGround(wishDirection, wishSpeed, deltaTime);")
     if not (0 <= friction_at < acceleration_at):

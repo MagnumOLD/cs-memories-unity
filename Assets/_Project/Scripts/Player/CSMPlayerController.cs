@@ -85,7 +85,7 @@ namespace CounterStrikeMemories.Player
 
         private void Update()
         {
-            float deltaTime = Mathf.Min(Time.deltaTime, 0.1f);
+            float deltaTime = Time.deltaTime;
 
             if (Input.GetKeyDown(KeyCode.Escape))
                 LockCursor(false);
