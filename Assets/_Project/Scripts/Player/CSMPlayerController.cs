@@ -230,8 +230,14 @@ namespace CounterStrikeMemories.Player
             Vector2 input = new Vector2(
                 Input.GetAxisRaw("Horizontal"),
                 Input.GetAxisRaw("Vertical"));
-            input = Vector2.ClampMagnitude(input, 1f);
 
+            if (activeLadder != null)
+            {
+                SimulateLadderMovement(input, deltaTime, jumpPressed);
+                return;
+            }
+
+            input = Vector2.ClampMagnitude(input, 1f);
             if (crouching)
                 input *= crouchMoveScale;
             if (Input.GetKey(KeyCode.LeftShift))
@@ -243,12 +249,6 @@ namespace CounterStrikeMemories.Player
                 wishDirection.Normalize();
 
             float wishSpeed = maximumSpeed * input.magnitude;
-
-            if (activeLadder != null)
-            {
-                SimulateLadderMovement(input, deltaTime, jumpPressed);
-                return;
-            }
 
             if (grounded)
             {
