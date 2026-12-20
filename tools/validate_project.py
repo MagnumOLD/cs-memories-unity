@@ -38,7 +38,7 @@ for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight 
 controller = require("Assets/_Project/Scripts/Player/CSMPlayerController.cs", "player controller")
 for token in ("CharacterController", "HandleLook", "SimulateMovement", "UpdateCrouch",
               "ApplyGroundFriction", "AccelerateGround", "AccelerateAir",
-              "jumpWasHeld", "staminaTimerMilliseconds", "ApplyBunnyHopSpeedPenalty", "ApplyGroundStaminaPenalty", "HasStandingClearance", "OnControllerColliderHit"):
+              "jumpWasHeld", "staminaTimerMilliseconds", "ApplyBunnyHopSpeedPenalty", "ApplyGroundStaminaPenalty", "HasGroundAhead", "HasStandingClearance", "OnControllerColliderHit"):
     if controller and token not in controller:
         errors.append(f"Player controller is missing expected implementation marker: {token}")
 
@@ -50,7 +50,7 @@ for axis in ("Horizontal", "Vertical", "Mouse X", "Mouse Y"):
 builder = require("Assets/_Project/Editor/CSMPrototypeSceneBuilder.cs", "prototype scene builder")
 for token in ("MovementPrototype.unity", "Build Movement Prototype Scene", "CharacterController",
               "CreatePrimitive", "GoldSrcMovementConstants.ToMeters", "18 GU Step Test",
-              "JumpHeight", "Crouch Tunnel Roof"):
+              "JumpHeight", "Crouch Tunnel Roof", "BuildEdgeFrictionTest"):
     if builder and token not in builder:
         errors.append(f"Scene builder is missing expected implementation marker: {token}")
 

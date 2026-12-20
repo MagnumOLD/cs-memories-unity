@@ -42,6 +42,7 @@ namespace CounterStrikeMemories.Editor
             BuildJumpTests(wall, accent);
             BuildCrouchTunnel(wall, accent);
             BuildCorridor(wall);
+            BuildEdgeFrictionTest(wall);
 
             GameObject player = new GameObject("Player");
             player.transform.position = new Vector3(0f, 0.02f, -18f);
@@ -141,6 +142,14 @@ namespace CounterStrikeMemories.Editor
                 new Vector3(wallThickness, tunnelHeight, tunnelLength), wall);
             Block("Crouch Tunnel Roof", new Vector3(0f, tunnelHeight + wallThickness * 0.5f, 7f),
                 new Vector3(tunnelWidth + wallThickness * 2f, wallThickness, tunnelLength), accent);
+        }
+
+        private static void BuildEdgeFrictionTest(Material wall)
+        {
+            // The platform straddles the floor boundary so the player can test the
+            // 16 GU forward / 34 GU downward edge-friction probe.
+            Block("Edge Friction Platform", new Vector3(27f, 0.15f, 0f),
+                new Vector3(12f, 0.3f, 8f), wall);
         }
 
         private static void BuildCorridor(Material wall)

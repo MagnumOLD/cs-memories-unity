@@ -45,7 +45,7 @@ The 250 GU/s value is the normal CS 1.6 movement cap for a knife or pistol, not 
 
 ## Movement behavior implemented
 
-- Ground acceleration and ground friction, using GoldSrc-style projection onto the requested direction.
+- Ground acceleration and ground friction, using GoldSrc-style projection onto the requested direction; friction doubles when the 16 GU forward ground probe finds no floor within 34 GU below.
 - Air acceleration with the 30 GU/s directional wish-speed cap and the original uncapped wish-speed acceleration term.
 - Jump input is edge-triggered: holding Space does not auto-bunnyhop, and pressing it while airborne does not queue a jump for landing.
 - First jump impulse is 268.3282 GU/s, producing a theoretical 45 GU (1.143 m) apex at 800 GU/s² gravity.
@@ -73,6 +73,7 @@ The Legacy Input Manager axes are explicitly included in ProjectSettings/InputMa
 
 The Editor utility creates Assets/_Project/Scenes/MovementPrototype.unity if it is missing, using an additive scene so an already-open scene is not replaced. It creates:
 - a long flat runway with 250 GU distance markers;
+- an edge-friction platform crossing the ground boundary;
 - a single 18 GU step and a six-step staircase with 18 GU risers;
 - jump-height platforms at 24, 36 and 45 GU;
 - a 40 GU-high crouch tunnel;
@@ -85,7 +86,7 @@ Manual command: Counter-Strike Memories > Build Movement Prototype Scene.
 
 - Open with Unity Editor 6000.6.12f1 and confirm the project imports and all scripts compile.
 - Confirm the generated scene and materials are created without errors.
-- Test acceleration, stopping distance, air strafing, bunny-hop limiter, jump stamina, jump apex, crouch transition and overhead clearance.
+- Test acceleration, stopping distance, air strafing, edge friction, bunny-hop limiter, jump stamina, jump apex, crouch transition and overhead clearance.
 - Test step height, stairs, slopes, wall sliding and frame-rate variation.
 - Compare movement and mouse response against a clean CS 1.6 reference with known weapon, server and client settings.
 - Build and run Windows x64.

@@ -6,6 +6,7 @@ namespace CounterStrikeMemories.Player
     public sealed class CSMPlayerController : MonoBehaviour
     {
         private const float GroundContactSpeedMetersPerSecond = 2f;
+        private const float EdgeFrictionMultiplier = 2f;
 
         [SerializeField] private Camera playerCamera;
 
@@ -210,7 +211,8 @@ namespace CounterStrikeMemories.Player
             {
                 // A small downward bias is only a Unity CharacterController grounding aid.
                 verticalVelocity = -GroundContactSpeedMetersPerSecond * GoldSrcMovementConstants.UnitsPerMeter;
-                ApplyGroundFriction(deltaTime);
+                float frictionMultiplier = HasGroundAhead() ? 1f : EdgeFrictionMultiplier;
+                ApplyGroundFriction(deltaTime, frictionMultiplier);
                 AccelerateGround(wishDirection, wishSpeed, deltaTime);
                 ApplyGroundStaminaPenalty();
             }
@@ -228,6 +230,24 @@ namespace CounterStrikeMemories.Player
                 verticalVelocity = 0f;
             if ((lastCollisionFlags & CollisionFlags.Below) != 0 && verticalVelocity < 0f)
                 verticalVelocity = 0f;
+        }
+
+        private bool HasGroundAhead()
+        {
+            if (planarVelocity.sqrMagnitude < 1f)
+                return true;
+
+            Vector3 direction = planarVelocity.normalized;
+            Vector3 origin = transform.position +
+                             direction * GoldSrcMovementConstants.ToMeters(16f) +
+                             Vector3.up * 0.02f;
+
+            return Physics.Raycast(
+                origin,
+                Vector3.down,
+                GoldSrcMovementConstants.ToMeters(34f),
+                collisionMask,
+                QueryTriggerInteraction.Ignore);
         }
 
         private float GetStaminaVelocityScale()
@@ -256,7 +276,7 @@ namespace CounterStrikeMemories.Player
             planarVelocity *= (maximumScaledSpeed / speed) * GoldSrcMovementConstants.BunnyJumpSpeedScale;
         }
 
-        private void ApplyGroundFriction(float deltaTime)
+        private void ApplyGroundFriction(float deltaTime, float frictionMultiplier)
         {
             float speed = planarVelocity.magnitude;
             if (speed < 1f)
@@ -266,7 +286,7 @@ namespace CounterStrikeMemories.Player
             }
 
             float control = Mathf.Max(speed, stopSpeed);
-            float drop = control * groundFriction * deltaTime;
+            float drop = control * groundFriction * frictionMultiplier * deltaTime;
             float newSpeed = Mathf.Max(speed - drop, 0f);
             planarVelocity *= newSpeed / speed;
         }
