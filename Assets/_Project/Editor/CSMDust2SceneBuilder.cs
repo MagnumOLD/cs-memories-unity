@@ -42,14 +42,7 @@ namespace CounterStrikeMemories.Editor
             public float[] origin;
             public string angles;
             public string angle;
-            public EntityPropertyRecord[] properties;
-        }
-
-        [Serializable]
-        private sealed class EntityPropertyRecord
-        {
-            public string key;
-            public string value;
+            public CSMGoldSrcBrushEntityMetadata.KeyValue[] properties;
         }
 
         [MenuItem("Counter-Strike Memories/Build de_dust2 Local Reference Preview")]
