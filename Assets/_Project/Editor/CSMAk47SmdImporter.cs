@@ -293,7 +293,7 @@ namespace CounterStrikeMemories.Editor
             var renderer = go.AddComponent<SkinnedMeshRenderer>();
             renderer.sharedMesh = mesh;
             renderer.bones = bones;
-            renderer.rootBone = bones.FirstOrDefault(b => b.parent == rig);
+            renderer.rootBone = rig; // Shared parent for the model's multiple GoldSrc root bones.
 
             var materials = new List<Material>();
             foreach (string materialName in geometry.Materials)
