@@ -5,8 +5,9 @@ using CounterStrikeMemories.Player;
 namespace CounterStrikeMemories.Combat {
  [DisallowMultipleComponent] public sealed class CSMWeaponController : MonoBehaviour {
   [System.Serializable] sealed class WeaponState {
-   public CSMWeaponDefinition definition; public int magazine,reserve;
-   public WeaponState(CSMWeaponDefinition d,int clip,int ammo){definition=d;magazine=Mathf.Clamp(clip,0,d.MagazineCapacity);reserve=Mathf.Clamp(ammo,0,d.MaximumReserveAmmo);}
+   public CSMWeaponDefinition definition; public int magazine,reserve,shotsFired;
+   public float accuracy,lastShotTime=-1f; public bool recoilDirectionRight=true;
+   public WeaponState(CSMWeaponDefinition d,int clip,int ammo){definition=d;magazine=Mathf.Clamp(clip,0,d.MagazineCapacity);reserve=Mathf.Clamp(ammo,0,d.MaximumReserveAmmo);accuracy=d.InitialAccuracy;}
   }
   [SerializeField] Camera playerCamera; [SerializeField] Transform playerRoot;
   [SerializeField] LayerMask hitMask=Physics.DefaultRaycastLayers;
@@ -14,16 +15,17 @@ namespace CounterStrikeMemories.Combat {
   [SerializeField,Min(0.5f)] float interactionDistance=2.5f;
   readonly List<WeaponState> inventory=new List<WeaponState>(2);
   readonly RaycastHit[] hitBuffer=new RaycastHit[32];
-  WeaponState activeWeapon; float nextFireTime; Coroutine reloadRoutine;
+  WeaponState activeWeapon; float nextFireTime; Coroutine reloadRoutine; bool initialized;
   public string ActiveWeaponId=>activeWeapon!=null?activeWeapon.definition.WeaponId:string.Empty;
   public int MagazineAmmo=>activeWeapon!=null?activeWeapon.magazine:0;
   public int ReserveAmmo=>activeWeapon!=null?activeWeapon.reserve:0;
   public bool IsReloading=>reloadRoutine!=null;
   void Awake(){
-   if(playerCamera==null)playerCamera=GetComponentInChildren<Camera>(); if(playerRoot==null)playerRoot=transform;
+   if(playerCamera==null)playerCamera=GetComponentInChildren<Camera>();if(playerRoot==null)playerRoot=transform;
    AddStarting(startingPrimary);AddStarting(startingSecondary);SelectSlot(CSMWeaponSlot.Primary);
    if(activeWeapon==null)SelectSlot(CSMWeaponSlot.Secondary);
   }
+  void Start(){initialized=true;ApplyMovementSpeed();}
   void Update(){
    if(playerCamera==null)return;
    if(Input.GetKeyDown(KeyCode.Alpha1))SelectSlot(CSMWeaponSlot.Primary);
@@ -36,36 +38,67 @@ namespace CounterStrikeMemories.Combat {
   }
   void AddStarting(CSMWeaponDefinition d){if(d!=null&&FindSlot(d.Slot)==null)inventory.Add(new WeaponState(d,d.MagazineCapacity,d.StartingReserveAmmo));}
   WeaponState FindSlot(CSMWeaponSlot slot){return inventory.Find(w=>w.definition.Slot==slot);}
-  void SelectSlot(CSMWeaponSlot slot){WeaponState selected=FindSlot(slot);if(selected==null||selected==activeWeapon)return;CancelReload();activeWeapon=selected;nextFireTime=Time.time+0.15f;}
+  void SelectSlot(CSMWeaponSlot slot){
+   WeaponState selected=FindSlot(slot);if(selected==null||selected==activeWeapon)return;
+   CancelReload();activeWeapon=selected;activeWeapon.accuracy=activeWeapon.definition.InitialAccuracy;activeWeapon.shotsFired=0;activeWeapon.lastShotTime=-1f;nextFireTime=Time.time+0.15f;if(initialized)ApplyMovementSpeed();
+  }
+  void ApplyMovementSpeed(){
+   CSMPlayerController movement=GetComponent<CSMPlayerController>();
+   if(movement!=null)movement.SetWeaponMaximumSpeed(activeWeapon!=null?activeWeapon.definition.MaximumPlayerSpeed:0f);
+  }
   void TryFire(){
-   CSMWeaponDefinition w=activeWeapon.definition;if(Time.time<nextFireTime||activeWeapon.magazine<=0)return;
-   activeWeapon.magazine--;nextFireTime=Time.time+w.SecondsPerShot;
-   CharacterController cc=GetComponent<CharacterController>();bool airborne=cc!=null&&!cc.isGrounded;
-   bool crouched=Input.GetKey(KeyCode.LeftControl);Vector3 velocity=cc!=null?cc.velocity:Vector3.zero;
-   float spread=airborne?w.AirborneSpreadDegrees:(velocity.sqrMagnitude>0.04f?w.MovingSpreadDegrees:w.StandingSpreadDegrees);
-   if(crouched&&!airborne)spread*=w.CrouchedSpreadMultiplier;
-   Vector2 jitter=Random.insideUnitCircle*Mathf.Tan(spread*Mathf.Deg2Rad);
-   Vector3 dir=(playerCamera.transform.forward+playerCamera.transform.right*jitter.x+playerCamera.transform.up*jitter.y).normalized;
-   FireRay(playerCamera.transform.position,dir,w);ApplyRecoil(w);
+   WeaponState state=activeWeapon;CSMWeaponDefinition w=state.definition;
+   if(Time.time<nextFireTime||state.magazine<=0)return;
+   float elapsed=state.lastShotTime<0f?-1f:Time.time-state.lastShotTime;
+   state.accuracy=w.RecoverAccuracy(state.accuracy,elapsed);
+   CharacterController cc=GetComponent<CharacterController>();
+   bool airborne=cc!=null&&!cc.isGrounded;
+   Vector3 velocity=cc!=null?cc.velocity:Vector3.zero;velocity.y=0f;
+   bool moving=GoldSrcMovementConstants.ToGoldSrcUnits(velocity.magnitude)>w.MovingThresholdGoldSrcUnits;
+   bool crouched=Input.GetKey(KeyCode.LeftControl);
+   float spread=w.GetSpread(airborne,moving,crouched,state.accuracy);
+   Vector2 jitter=Random.insideUnitCircle*spread;
+   Vector3 direction=(playerCamera.transform.forward+playerCamera.transform.right*jitter.x+playerCamera.transform.up*jitter.y).normalized;
+   state.magazine--;nextFireTime=Time.time+w.SecondsPerShot;
+   FireRay(playerCamera.transform.position,direction,w);
+   if(state.lastShotTime>=0f&&elapsed>w.RecoilResetDelay)state.shotsFired=0;
+   state.shotsFired++;state.accuracy=w.AdvanceAccuracyAfterShot(state.accuracy,state.shotsFired);
+   ApplyRecoil(state,airborne,moving,crouched);
+   state.lastShotTime=Time.time;
   }
   void FireRay(Vector3 origin,Vector3 direction,CSMWeaponDefinition weapon){
    int count=Physics.RaycastNonAlloc(origin,direction,hitBuffer,weapon.RangeMeters,hitMask,QueryTriggerInteraction.Ignore);
    int nearest=-1;float distance=float.MaxValue;
    for(int i=0;i<count;i++){RaycastHit h=hitBuffer[i];if(h.collider==null||h.collider.transform==transform||h.collider.transform.IsChildOf(transform))continue;if(h.distance<distance){distance=h.distance;nearest=i;}}
    if(nearest<0)return;
-   RaycastHit hit=hitBuffer[nearest];CSMHitbox box=hit.collider.GetComponent<CSMHitbox>();if(box==null)box=hit.collider.GetComponentInParent<CSMHitbox>();
-   CSMHealthArmor target=hit.collider.GetComponentInParent<CSMHealthArmor>();if(target!=null)target.ApplyDamage(weapon.Damage,box);
-   CSMBulletImpactSurface surface=hit.collider.GetComponent<CSMBulletImpactSurface>();if(surface==null)surface=hit.collider.GetComponentInParent<CSMBulletImpactSurface>();if(surface!=null)surface.SpawnImpact(hit);
+   RaycastHit hit=hitBuffer[nearest];
+   CSMHitbox box=hit.collider.GetComponent<CSMHitbox>();if(box==null)box=hit.collider.GetComponentInParent<CSMHitbox>();
+   CSMHealthArmor target=hit.collider.GetComponentInParent<CSMHealthArmor>();
+   if(target!=null){
+    float distanceGoldSrc=GoldSrcMovementConstants.ToGoldSrcUnits(hit.distance);
+    float falloff=Mathf.Pow(weapon.RangeModifier,distanceGoldSrc/500f);
+    target.ApplyDamage(weapon.Damage*falloff,box);
+   }
+   CSMBulletImpactSurface surface=hit.collider.GetComponent<CSMBulletImpactSurface>();
+   if(surface==null)surface=hit.collider.GetComponentInParent<CSMBulletImpactSurface>();
+   if(surface!=null)surface.SpawnImpact(hit);
   }
-  void ApplyRecoil(CSMWeaponDefinition w){
+  void ApplyRecoil(WeaponState state,bool airborne,bool moving,bool crouched){
+   CSMRecoilProfile profile=state.definition.GetRecoilProfile(airborne,moving,crouched);
+   int shots=state.shotsFired;
+   float pitch=profile.upBase+(shots>1?shots*profile.upModifier:0f);
+   float yaw=profile.lateralBase+(shots>1?shots*profile.lateralModifier:0f);
+   if(profile.directionChangeChance>0&&Random.Range(0,profile.directionChangeChance+1)==0)
+    state.recoilDirectionRight=!state.recoilDirectionRight;
+   int direction=state.recoilDirectionRight?1:-1;
    CSMPlayerController movement=GetComponent<CSMPlayerController>();
-   if(movement!=null)movement.ApplyWeaponRecoil(w.RecoilPitch,w.RecoilYaw);
-   else if(playerRoot!=null)playerRoot.Rotate(Vector3.up,Random.Range(-w.RecoilYaw,w.RecoilYaw),Space.Self);
+   if(movement!=null)movement.ApplyWeaponRecoil(pitch,yaw,profile.upMaximum,profile.lateralMaximum,direction);
+   else if(playerRoot!=null)playerRoot.Rotate(Vector3.up,direction*yaw,Space.Self);
   }
   void BeginReload(){if(activeWeapon==null||reloadRoutine!=null||activeWeapon.magazine>=activeWeapon.definition.MagazineCapacity||activeWeapon.reserve<=0)return;reloadRoutine=StartCoroutine(ReloadRoutine(activeWeapon));}
   IEnumerator ReloadRoutine(WeaponState state){
    yield return new WaitForSeconds(state.definition.ReloadSeconds);
-   if(state==activeWeapon){int amount=Mathf.Min(state.definition.MagazineCapacity-state.magazine,state.reserve);state.magazine+=amount;state.reserve-=amount;}
+   if(state==activeWeapon){int amount=Mathf.Min(state.definition.MagazineCapacity-state.magazine,state.reserve);state.magazine+=amount;state.reserve-=amount;state.accuracy=state.definition.InitialAccuracy;state.shotsFired=0;state.lastShotTime=-1f;}
    reloadRoutine=null;
   }
   void CancelReload(){if(reloadRoutine!=null){StopCoroutine(reloadRoutine);reloadRoutine=null;}}
@@ -82,7 +115,10 @@ namespace CounterStrikeMemories.Combat {
    if(activeWeapon==null||activeWeapon.definition.PickupPrefab==null)return;
    WeaponState dropped=activeWeapon;inventory.Remove(dropped);activeWeapon=null;CancelReload();
    DropState(dropped,playerCamera.transform.position+playerCamera.transform.forward*0.8f);
-   if(inventory.Count>0)activeWeapon=inventory[0];
+   if(inventory.Count>0){
+    activeWeapon=inventory[0];activeWeapon.accuracy=activeWeapon.definition.InitialAccuracy;
+    activeWeapon.shotsFired=0;activeWeapon.lastShotTime=-1f;ApplyMovementSpeed();
+   }else ApplyMovementSpeed();
   }
   void DropState(WeaponState state,Vector3 position){
    if(state.definition.PickupPrefab==null)return;

@@ -36,7 +36,7 @@ for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight 
         errors.append(f"GoldSrc reference constants are missing: {token}")
 
 controller = require("Assets/_Project/Scripts/Player/CSMPlayerController.cs", "player controller")
-for token in ("CharacterController", "HandleLook", "SimulateMovement", "SimulateMovementStep", "MaxMovementStepSeconds", "Mathf.CeilToInt", "UpdateCrouch", "duckTransitionActive", "Mathf.SmoothStep", "FinishCrouch", "SetStandingHull", "HasStandingClearance(bool preserveCenter)", "FinishCrouch(true)", "SetStandingHull(!grounded)", "MinimumWalkableGroundNormal", "Mathf.Acos",
+for token in ("SetWeaponMaximumSpeed", "ApplyWeaponRecoil", "recoilYawOffset", "CharacterController", "HandleLook", "SimulateMovement", "SimulateMovementStep", "MaxMovementStepSeconds", "Mathf.CeilToInt", "UpdateCrouch", "duckTransitionActive", "Mathf.SmoothStep", "FinishCrouch", "SetStandingHull", "HasStandingClearance(bool preserveCenter)", "FinishCrouch(true)", "SetStandingHull(!grounded)", "MinimumWalkableGroundNormal", "Mathf.Acos",
               "ApplyGroundFriction", "AccelerateGround", "AccelerateAir", "airAcceleration",
               "jumpWasHeld", "staminaTimerMilliseconds", "mouseSensitivity * mouseYaw", "mouseSensitivity * mousePitch", "ApplyBunnyHopSpeedPenalty", "GetStaminaVelocityScale", "SimulateLadderMovement", "OnTriggerEnter", "OnTriggerStay", "OnTriggerExit", "UpdateActiveLadder", "jumpHeld, grounded", "if (onFloor && intoLadder > 0f)", "LadderJumpOffVelocity", "including the first movement command immediately after a jump", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
     if controller and token not in controller:
@@ -102,8 +102,8 @@ hitbox = require("Assets/_Project/Scripts/Combat/CSMHitbox.cs", "combat hitbox")
 weaponPickup = require("Assets/_Project/Scripts/Combat/CSMWeaponPickup.cs", "weapon pickup");
 impactSurface = require("Assets/_Project/Scripts/Combat/CSMBulletImpactSurface.cs", "bullet impact surface");
 for source, tokens, label in (
-    (combatDefinition, ("CreateAssetMenu", "SecondsPerShot", "RangeMeters", "MagazineCapacity", "MaximumReserveAmmo"), "weapon definition"),
-    (combatController, ("TryFire", "FireRay", "ApplyRecoil", "ReloadRoutine", "TryPickup", "DropActiveWeapon", "Physics.RaycastNonAlloc"), "weapon controller"),
+    (combatDefinition, ("CreateAssetMenu", "SecondsPerShot", "RangeMeters", "RangeModifier", "MaximumPlayerSpeed", "GetSpread", "ShotCountGrowth", "TimedRecovery", "MagazineCapacity", "MaximumReserveAmmo"), "weapon definition"),
+    (combatController, ("TryFire", "FireRay", "ApplyRecoil", "ReloadRoutine", "TryPickup", "DropActiveWeapon", "Physics.RaycastNonAlloc", "RangeModifier", "SetWeaponMaximumSpeed", "GetSpread", "AdvanceAccuracyAfterShot"), "weapon controller"),
     (healthArmor, ("ApplyDamage", "armorDamage", "healthDamage", "Die", "RespawnRoutine", "hasHelmet"), "health and armor"),
     (hitbox, ("CSMHitRegion", "Head", "DamageMultiplier"), "hitbox"),
     (weaponPickup, ("Configure", "MagazineAmmo", "ReserveAmmo"), "weapon pickup"),
@@ -113,6 +113,12 @@ for source, tokens, label in (
         if source and token not in source:
             errors.append(f"{label} is missing expected implementation marker: {token}")
 require("docs/COMBAT_FOUNDATION.md", "combat foundation documentation")
+
+weaponPresetBuilder = require("Assets/_Project/Editor/CSMWeaponReferencePresetBuilder.cs", "CS 1.6 weapon reference preset builder");
+for token in ("AK47", "M4A1", "Deagle", "Glock18", "Create CS 1.6 Weapon Reference Presets", "CSMRecoilProfile", "accuracyRecoveryWindow"):
+    if weaponPresetBuilder and token not in weaponPresetBuilder:
+        errors.append(f"Weapon reference preset builder is missing: {token}")
+
 
 require("DEVELOPMENT_RULES.md", "development rules")
 require("docs/APPROVED_PROJECT_DECISIONS.md", "approved project decisions")

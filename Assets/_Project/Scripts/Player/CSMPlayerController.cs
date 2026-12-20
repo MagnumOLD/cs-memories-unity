@@ -44,6 +44,8 @@ namespace CounterStrikeMemories.Player
         private float staminaTimerMilliseconds;
         private float pitch;
         private float recoilPitchOffset;
+        private float recoilYawOffset;
+        private float defaultMaximumSpeed;
         [SerializeField, Min(0f)] private float recoilRecoverySpeed = 20f;
         private bool cursorLocked;
         private bool jumpWasHeld;
@@ -60,6 +62,7 @@ namespace CounterStrikeMemories.Player
         private void Awake()
         {
             character = GetComponent<CharacterController>();
+            defaultMaximumSpeed = maximumSpeed;
             if (playerCamera == null)
                 playerCamera = GetComponentInChildren<Camera>();
 
@@ -91,6 +94,9 @@ namespace CounterStrikeMemories.Player
         {
             float deltaTime = Time.deltaTime;
             recoilPitchOffset = Mathf.MoveTowards(recoilPitchOffset, 0f, recoilRecoverySpeed * deltaTime);
+            float previousYawOffset = recoilYawOffset;
+            recoilYawOffset = Mathf.MoveTowards(recoilYawOffset, 0f, recoilRecoverySpeed * deltaTime);
+            transform.Rotate(Vector3.up, recoilYawOffset - previousYawOffset, Space.Self);
 
             if (Input.GetKeyDown(KeyCode.Escape))
                 LockCursor(false);
@@ -130,11 +136,19 @@ namespace CounterStrikeMemories.Player
             playerCamera.transform.localRotation = Quaternion.Euler(Mathf.Clamp(pitch - recoilPitchOffset, minimumPitch, maximumPitch), 0f, 0f);
         }
 
-        public void ApplyWeaponRecoil(float pitchImpulse, float yawImpulse)
+        public void ApplyWeaponRecoil(float pitchImpulse, float yawImpulse, float maximumPitch, float maximumYaw, int yawDirection)
         {
-            recoilPitchOffset += Mathf.Max(0f, pitchImpulse);
-            if (yawImpulse > 0f)
-                transform.Rotate(Vector3.up, Random.Range(-yawImpulse, yawImpulse), Space.Self);
+            float pitchTarget = recoilPitchOffset + Mathf.Max(0f, pitchImpulse);
+            recoilPitchOffset = maximumPitch > 0f ? Mathf.Min(pitchTarget, maximumPitch) : pitchTarget;
+            float previousYawOffset = recoilYawOffset;
+            float yawTarget = previousYawOffset + Mathf.Abs(yawImpulse) * Mathf.Clamp(yawDirection, -1, 1);
+            recoilYawOffset = maximumYaw > 0f ? Mathf.Clamp(yawTarget, -maximumYaw, maximumYaw) : yawTarget;
+            transform.Rotate(Vector3.up, recoilYawOffset - previousYawOffset, Space.Self);
+        }
+
+        public void SetWeaponMaximumSpeed(float speed)
+        {
+            maximumSpeed = speed > 0f ? speed : defaultMaximumSpeed;
         }
 
         private void OnTriggerEnter(Collider other)
