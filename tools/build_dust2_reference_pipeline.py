@@ -31,11 +31,14 @@ def main():
     ap.add_argument("bsp",type=Path)
     ap.add_argument("--output",type=Path,required=True,help="Local-only output directory")
     ap.add_argument("--texture-dir",type=Path,help="Local extracted TGA texture directory")
+    ap.add_argument("--route-reference",type=Path,default=ROOT/"Assets/_Project/Data/Maps/de_dust2_RouteReference.json",help="Source-hash-bound committed route reference")
     args=ap.parse_args()
     bsp=args.bsp.resolve(); out=args.output.resolve()
     if not bsp.is_file(): raise SystemExit(f"Missing BSP: {bsp}")
     actual=sha(bsp)
     if actual!=EXPECTED: raise SystemExit(f"Refusing unapproved BSP: SHA-256 {actual}")
+    route_reference=args.route_reference.resolve()
+    if not route_reference.is_file(): raise SystemExit(f"Missing route reference: {route_reference}")
     out.mkdir(parents=True,exist_ok=True)
     analysis=out/"de_dust2.analysis.json"
     lighting=out/"de_dust2_lighting_reference.json"
@@ -53,13 +56,17 @@ def main():
     run([ROOT/"tools/build_goldsrc_lightmap_atlas.py",bsp,lighting,"--output-prefix",atlas_prefix])
     mesh_package=lightmaps/"models_mesh.json"
     run([ROOT/"tools/build_dust2_unity_mesh_package.py",analysis,atlas_prefix.with_suffix(".json"),"--output",mesh_package])
+    clearance=out/"de_dust2_CorridorClearanceReference.schema2.json"
+    run([ROOT/"tools/analyze_dust2_route_clearance.py",bsp,route_reference,"--output",clearance])
     decoded_atlas=lightmaps/"lightmap_atlas_decoded.rgb"
     decoded_metadata=lightmaps/"lightmap_atlas_decoded.json"
     run([ROOT/"tools/decode_goldsrc_lightmap.py",atlas_prefix.with_suffix(".rgb"),atlas_prefix.with_suffix(".json"),lighting,"--output",decoded_atlas,"--metadata",decoded_metadata])
     manifest={
         "schema_version":1,"map":"de_dust2","source_sha256":actual,
-        "outputs":{str(p.relative_to(out)):sha(p) for p in (analysis,lighting,models/"entity_manifest.json",atlas_prefix.with_suffix(".rgb"),atlas_prefix.with_suffix(".json"),mesh_package,decoded_atlas,decoded_metadata)},
+        "outputs":{str(p.relative_to(out)):sha(p) for p in (analysis,lighting,models/"entity_manifest.json",atlas_prefix.with_suffix(".rgb"),atlas_prefix.with_suffix(".json"),mesh_package,decoded_atlas,decoded_metadata,clearance)},
         "model_count":len(list(models.glob("model_*.obj"))),
+        "route_clearance_schema":2,
+        "route_clearance_output":clearance.name,
         "lighting_summary":report["summary"],
         "proprietary_source_policy":"All generated geometry, texture references and original-derived analysis are local-only; do not commit or redistribute.",
         "unity_status":"Source-bound mesh/UV2 package and decoded GoldSrc lightmap are prepared. Unity Editor import/scene build, compilation, visual review and Play Mode remain separate checks."
