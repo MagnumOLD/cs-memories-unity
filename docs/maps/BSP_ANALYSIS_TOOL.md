@@ -150,3 +150,10 @@ python tools/validate_dust2_collision_spawns.py /path/to/de_dust2.analysis.json 
 The BSP analyzer now exports each inline brush entity's original keyvalues as an ordered `properties` array, while retaining the convenience fields used by the importer. This preserves entity links and behavior parameters rather than discarding them during geometry conversion. The Unity local preview attaches `CSMGoldSrcBrushEntityMetadata` to each of the 42 inline entity objects; it exposes exact source keyvalues for later behavior adapters and does not execute guessed behavior.
 
 For the approved Dust2 BSP, the source contains 10 `func_breakable` entities with `health=1`, `material=2`, `explodemagnitude=100`, and `spawnflags=1` (trigger-only). Their targetnames are `tgt_a` or `tgt_b`. The two `func_bomb_target` entities preserve their `target` links to those names. This is metadata preservation only: target dispatch, breakable visuals/effects, and the exact bomb-explosion trigger path remain unimplemented pending source-behavior verification.
+
+
+## Ladder contents and trigger-only breakables
+
+The analyzer now records BSP leaf contents and inline brush entities whose `skin` equals GoldSrc `CONTENTS_LADDER` (-16). The approved Dust2 source has 1,455 leaves, none with contents -16, and no inline brush entity with `skin=-16`; it therefore contains no GoldSrc ladder brush to convert. The generic `CSMLadderVolume` remains available for maps that actually use ladder brushes.
+
+The ten Dust2 `func_breakable` entities have `spawnflags=1`, which ReGameDLL defines as `SF_BREAK_TRIGGER_ONLY`; their spawn code sets `takedamage=DAMAGE_NO`. The source importer preserves their full keyvalues and the Unity preview keeps them as raycast blockers, but does not apply bullet damage. The two bomb-target target links are also preserved. ReGameDLL's bomb-explosion target firing is guarded by `REGAMEDLL_FIXES`, so target dispatch is deliberately deferred until vanilla CS 1.6 behavior is established.

@@ -209,3 +209,17 @@ A separate read-only analyzer now inventories upward-facing world-model render p
 ## Inline entity keyvalue preservation
 
 The local BSP importer now retains all 218 parsed key/value pairs across the 42 inline brush entities in the entity manifest and attaches those values to preview entity metadata components. Source inspection confirms the ten Dust2 `func_breakable` entities are trigger-only (`spawnflags=1`), with `health=1`, material 2, and explosion magnitude 100; their targetnames link to `tgt_a` or `tgt_b`, the respective `func_bomb_target` target values. These values are preserved verbatim. No bullet-damage behavior is assigned to these breakables because the source spawnflag explicitly marks them as trigger-only; the preview builder adds MeshColliders so they still obstruct weapon raycasts. `func_illusionary` stays non-solid. Target dispatch and bomb-explosion behavior remain pending a separate source-grounded implementation.
+
+
+## GoldSrc entity-behavior source checks
+
+The approved BSP's ten `func_breakable` entities use `spawnflags=1`. ReGameDLL defines bit 0 as `SF_BREAK_TRIGGER_ONLY`; `CBreakable::Spawn` sets `takedamage=DAMAGE_NO` and removes touch handling for this flag. Their health/material/explosion fields are therefore preserved as source metadata, but they must not be made bullet-damageable. `CBreakable::Use` is the trigger-driven break path.
+
+The two `func_bomb_target` entities link to `tgt_a` and `tgt_b`. ReGameDLL's `CBombTarget::BombTargetUse` dispatches its targets, but the bomb-explosion call to `pBombTarget->Use` in `ggrenade.cpp` is guarded by `REGAMEDLL_FIXES`. That conditional is not proof of vanilla CS 1.6 behavior, so the project preserves the links but does not yet fire them on bomb detonation. This avoids silently importing an optional ReGameDLL fix as if it were original game behavior.
+
+References:
+- [ReGameDLL func_break.h](https://github.com/rehlds/ReGameDLL_CS/blob/master/regamedll/dlls/func_break.h)
+- [ReGameDLL func_break.cpp](https://github.com/rehlds/ReGameDLL_CS/blob/master/regamedll/dlls/func_break.cpp)
+- [ReGameDLL triggers.cpp](https://github.com/rehlds/ReGameDLL_CS/blob/master/regamedll/dlls/triggers.cpp)
+- [ReGameDLL ggrenade.cpp](https://github.com/rehlds/ReGameDLL_CS/blob/master/regamedll/dlls/ggrenade.cpp)
+- [ReGameDLL pm_shared.cpp](https://github.com/rehlds/ReGameDLL_CS/blob/master/regamedll/pm_shared/pm_shared.cpp)
