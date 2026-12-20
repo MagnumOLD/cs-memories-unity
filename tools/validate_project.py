@@ -30,7 +30,7 @@ if version and not re.search(r"m_EditorVersion:\s*6000\.6\.12f1\b", version):
 
 constants = require("Assets/_Project/Scripts/Player/GoldSrcMovementConstants.cs", "GoldSrc movement constants")
 for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight = 36f",
-              "PlayerMaxSpeed = 250f", "Gravity = 800f", "JumpVelocity = 270f",
+              "PlayerMaxSpeed = 250f", "Gravity = 800f", "JumpVelocity = 268.3282f", "JumpHeight = 45f", "JumpStaminaTimerMilliseconds = 1315.789429f", "BunnyJumpMaxSpeedFactor = 1.2f", "BunnyJumpSpeedScale = 0.8f",
               "GroundAcceleration = 10f", "GroundFriction = 4f", "AirWishSpeedCap = 30f"):
     if constants and token not in constants:
         errors.append(f"GoldSrc reference constants are missing: {token}")
@@ -38,7 +38,7 @@ for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight 
 controller = require("Assets/_Project/Scripts/Player/CSMPlayerController.cs", "player controller")
 for token in ("CharacterController", "HandleLook", "SimulateMovement", "UpdateCrouch",
               "ApplyGroundFriction", "AccelerateGround", "AccelerateAir",
-              "jumpLockedUntilRelease", "HasStandingClearance", "OnControllerColliderHit"):
+              "jumpWasHeld", "staminaTimerMilliseconds", "ApplyBunnyHopSpeedPenalty", "ApplyGroundStaminaPenalty", "HasStandingClearance", "OnControllerColliderHit"):
     if controller and token not in controller:
         errors.append(f"Player controller is missing expected implementation marker: {token}")
 
@@ -50,12 +50,12 @@ for axis in ("Horizontal", "Vertical", "Mouse X", "Mouse Y"):
 builder = require("Assets/_Project/Editor/CSMPrototypeSceneBuilder.cs", "prototype scene builder")
 for token in ("MovementPrototype.unity", "Build Movement Prototype Scene", "CharacterController",
               "CreatePrimitive", "GoldSrcMovementConstants.ToMeters", "18 GU Step Test",
-              "45.56f", "Crouch Tunnel Roof"):
+              "JumpHeight", "Crouch Tunnel Roof"):
     if builder and token not in builder:
         errors.append(f"Scene builder is missing expected implementation marker: {token}")
 
 baseline = require("docs/PLAYER_CONTROLLER_BASELINE.md", "controller baseline documentation")
-for token in ("250 GU/s", "0.333", "0.52", "270 GU/s", "World scale", "Verification still required"):
+for token in ("250 GU/s", "0.333", "0.52", "268.3282 GU/s", "World scale", "Verification still required"):
     if baseline and token not in baseline:
         errors.append(f"Controller baseline documentation is missing: {token}")
 require("DEVELOPMENT_RULES.md", "development rules")

@@ -5,6 +5,8 @@ namespace CounterStrikeMemories.Player
     [RequireComponent(typeof(CharacterController))]
     public sealed class CSMPlayerController : MonoBehaviour
     {
+        private const float GroundContactSpeedMetersPerSecond = 2f;
+
         [SerializeField] private Camera playerCamera;
 
         [Header("GoldSrc movement values (GoldSrc units)")]
@@ -34,9 +36,10 @@ namespace CounterStrikeMemories.Player
         private CharacterController character;
         private Vector3 planarVelocity; // GoldSrc units per second.
         private float verticalVelocity; // GoldSrc units per second.
+        private float staminaTimerMilliseconds;
         private float pitch;
         private bool cursorLocked;
-        private bool jumpLockedUntilRelease;
+        private bool jumpWasHeld;
         private bool crouching;
         private CollisionFlags lastCollisionFlags;
 
@@ -87,11 +90,11 @@ namespace CounterStrikeMemories.Player
                 HandleLook();
 
             bool jumpHeld = Input.GetKey(KeyCode.Space);
-            if (!jumpHeld)
-                jumpLockedUntilRelease = false;
+            bool jumpPressed = jumpHeld && !jumpWasHeld;
+            jumpWasHeld = jumpHeld;
 
             UpdateCrouch(deltaTime);
-            SimulateMovement(deltaTime, jumpHeld);
+            SimulateMovement(deltaTime, jumpPressed);
         }
 
         private void LockCursor(bool value)
@@ -168,16 +171,21 @@ namespace CounterStrikeMemories.Player
             return true;
         }
 
-        private void SimulateMovement(float deltaTime, bool jumpHeld)
+        private void SimulateMovement(float deltaTime, bool jumpPressed)
         {
             if (deltaTime <= 0f)
                 return;
 
+            // CS 1.6 stores jump stamina in fuser2 and reduces it by command time in milliseconds.
+            staminaTimerMilliseconds = Mathf.Max(0f, staminaTimerMilliseconds - deltaTime * 1000f);
+
             bool grounded = character.isGrounded || (lastCollisionFlags & CollisionFlags.Below) != 0;
-            if (jumpHeld && grounded && !jumpLockedUntilRelease)
+            if (jumpPressed && grounded)
             {
-                verticalVelocity = jumpVelocity;
-                jumpLockedUntilRelease = true;
+                float jumpScale = GetStaminaVelocityScale();
+                verticalVelocity = jumpVelocity * jumpScale;
+                ApplyBunnyHopSpeedPenalty();
+                staminaTimerMilliseconds = GoldSrcMovementConstants.JumpStaminaTimerMilliseconds;
                 grounded = false;
             }
 
@@ -200,11 +208,11 @@ namespace CounterStrikeMemories.Player
 
             if (grounded)
             {
-                if (verticalVelocity < 0f)
-                    verticalVelocity = 0f;
-
+                // A small downward bias is only a Unity CharacterController grounding aid.
+                verticalVelocity = -GroundContactSpeedMetersPerSecond * GoldSrcMovementConstants.UnitsPerMeter;
                 ApplyGroundFriction(deltaTime);
                 AccelerateGround(wishDirection, wishSpeed, deltaTime);
+                ApplyGroundStaminaPenalty();
             }
             else
             {
@@ -220,6 +228,32 @@ namespace CounterStrikeMemories.Player
                 verticalVelocity = 0f;
             if ((lastCollisionFlags & CollisionFlags.Below) != 0 && verticalVelocity < 0f)
                 verticalVelocity = 0f;
+        }
+
+        private float GetStaminaVelocityScale()
+        {
+            if (staminaTimerMilliseconds <= 0f)
+                return 1f;
+
+            return Mathf.Clamp01(
+                (100f - staminaTimerMilliseconds * 0.001f * GoldSrcMovementConstants.StaminaVelocityPenalty) *
+                0.01f);
+        }
+
+        private void ApplyGroundStaminaPenalty()
+        {
+            if (staminaTimerMilliseconds > 0f)
+                planarVelocity *= GetStaminaVelocityScale();
+        }
+
+        private void ApplyBunnyHopSpeedPenalty()
+        {
+            float speed = planarVelocity.magnitude;
+            float maximumScaledSpeed = maximumSpeed * GoldSrcMovementConstants.BunnyJumpMaxSpeedFactor;
+            if (maximumScaledSpeed <= 0f || speed <= maximumScaledSpeed)
+                return;
+
+            planarVelocity *= (maximumScaledSpeed / speed) * GoldSrcMovementConstants.BunnyJumpSpeedScale;
         }
 
         private void ApplyGroundFriction(float deltaTime)

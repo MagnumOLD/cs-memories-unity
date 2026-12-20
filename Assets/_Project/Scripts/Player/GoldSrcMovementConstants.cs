@@ -1,7 +1,7 @@
 namespace CounterStrikeMemories.Player
 {
     /// <summary>
-    /// Reference dimensions and movement values used by the GoldSrc player controller.
+    /// Reference dimensions and movement values used by the CS 1.6 / GoldSrc controller.
     /// Unity world scale: one Unity unit represents one metre.
     /// GoldSrc world units are treated as inches (1 GU = 0.0254 metres).
     /// </summary>
@@ -25,12 +25,19 @@ namespace CounterStrikeMemories.Player
 
         // GoldSrc movement model reference values.
         public const float Gravity = 800f;
-        public const float JumpVelocity = 270f;
+        public const float JumpHeight = 45f;
+        public const float JumpVelocity = 268.3282f;
         public const float GroundAcceleration = 10f;
         public const float GroundFriction = 4f;
         public const float StopSpeed = 100f;
         public const float AirWishSpeedCap = 30f;
         public const float DuckTransitionSeconds = 0.4f;
+
+        // Counter-Strike 1.6 jump stamina and bunny-hop limiter.
+        public const float JumpStaminaTimerMilliseconds = 1315.789429f;
+        public const float StaminaVelocityPenalty = 19f;
+        public const float BunnyJumpMaxSpeedFactor = 1.2f;
+        public const float BunnyJumpSpeedScale = 0.8f;
 
         public static float ToMeters(float goldSrcUnits)
         {

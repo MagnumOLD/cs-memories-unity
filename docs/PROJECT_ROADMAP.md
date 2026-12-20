@@ -54,7 +54,7 @@ Modernize rendering quality, not the underlying spatial identity of Counter-Stri
 - [x] Establish the Unity world-unit conversion: 1 Unity unit = 1 metre; 1 GoldSrc unit = 0.0254 metres. Actual map-by-map measurement validation remains pending.
 
 ### Stage 2 — Player controller and core feel
-- [x] Implement the first-person controller using a source-informed GoldSrc movement model (Unity Editor and in-game validation pending).
+- [x] Implement the first-person controller using a source-informed CS 1.6 movement model, including jump stamina and the bunny-hop limiter (Unity Editor and in-game validation pending).
 - [ ] Forward/backward/left/right movement.
 - [ ] Walking and running.
 - [ ] Jumping and air control.

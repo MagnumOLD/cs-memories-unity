@@ -116,7 +116,7 @@ namespace CounterStrikeMemories.Editor
 
         private static void BuildJumpTests(Material wall, Material accent)
         {
-            float[] heights = { 24f, 36f, 45.56f };
+            float[] heights = { 24f, 36f, GoldSrcMovementConstants.JumpHeight };
             for (int i = 0; i < heights.Length; i++)
             {
                 float height = GoldSrcMovementConstants.ToMeters(heights[i]);
