@@ -57,3 +57,37 @@ detailed = module.analyze_route(route, standing, crouched, include_measurements=
 assert len(detailed["measurements"]) == 5
 assert all(item["equivalent_corridor_width_gu"] == 64 for item in detailed["measurements"])
 print("Dust2 route clearance summaries, absolute choke thresholds, and optional measurements passed.")
+
+# Source identity and route-set guards prevent stale local clearance references.
+approved_hash = "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286"
+valid_routes = {
+    "map": "de_dust2",
+    "source_sha256": approved_hash,
+    "routes": {
+        "info_player_start_to_A": {"median_route_waypoints_goldsrc_gu": [[0, 0, 18], [32, 0, 18]]},
+        "info_player_start_to_B": {"median_route_waypoints_goldsrc_gu": [[0, 0, 18], [32, 0, 18]]},
+        "info_player_deathmatch_to_A": {"median_route_waypoints_goldsrc_gu": [[0, 0, 18], [32, 0, 18]]},
+        "info_player_deathmatch_to_B": {"median_route_waypoints_goldsrc_gu": [[0, 0, 18], [32, 0, 18]]},
+    },
+}
+module.validate_route_reference(valid_routes, approved_hash)
+for invalid, message in (
+    ({**valid_routes, "source_sha256": "0" * 64}, "hash"),
+    ({**valid_routes, "map": "de_inferno"}, "map"),
+    ({**valid_routes, "routes": {"only_one": valid_routes["routes"]["info_player_start_to_A"]}}, "routes"),
+):
+    try:
+        module.validate_route_reference(invalid, approved_hash)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(f"Invalid route reference was accepted ({message})")
+bad_waypoints = json.loads(json.dumps(valid_routes))
+bad_waypoints["routes"]["info_player_start_to_A"]["median_route_waypoints_goldsrc_gu"] = [[0, 0]]
+try:
+    module.validate_route_reference(bad_waypoints, approved_hash)
+except ValueError:
+    pass
+else:
+    raise AssertionError("Malformed route waypoint was accepted")
+print("Dust2 route-reference provenance and shape checks passed.")
