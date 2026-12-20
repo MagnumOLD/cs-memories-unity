@@ -33,6 +33,7 @@ public static class CSMDust2LightmapMeshImporter {
   return root;
  }
  static Material CreateSourceMaterial(Material source){
+  if(source==null||source.mainTexture==null)throw new InvalidDataException("A BSP face material has no imported diffuse texture: "+(source==null?"<null>":source.name));
   bool transparent=source.renderQueue>=3000||(source.HasProperty("_Mode")&&source.GetFloat("_Mode")>=2f);string tag=source.GetTag("RenderType",false,"");bool cutout=!transparent&&(source.renderQueue==2450||tag=="TransparentCutout"||(source.HasProperty("_Mode")&&Mathf.RoundToInt(source.GetFloat("_Mode"))==1));
   string shaderName=transparent?TransparentShader:OpaqueShader;Shader shader=Shader.Find(shaderName);if(shader==null)throw new InvalidOperationException("Required Dust2 source-lightmap shader is missing: "+shaderName);
   string path=MaterialOut+"CSM_Dust2_"+SafeName(source.name)+".mat";Material result=AssetDatabase.LoadAssetAtPath<Material>(path);if(result==null){result=new Material(shader){name="CSM_Dust2_"+source.name};AssetDatabase.CreateAsset(result,path);}else result.shader=shader;

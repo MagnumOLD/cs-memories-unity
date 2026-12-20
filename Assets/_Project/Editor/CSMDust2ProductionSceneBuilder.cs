@@ -220,7 +220,7 @@ namespace CounterStrikeMemories.Editor
                     foreach (Material material in renderer.sharedMaterials)
                     {
                         materialSlots++;
-                        if (material == null || material.mainTexture == null || !material.shader.name.StartsWith("CounterStrikeMemories/GoldSrc/Source Lightmapped", System.StringComparison.Ordinal) || !material.HasProperty("_SourceLightmap") || material.GetTexture("_SourceLightmap") != lightmapMetadata.SourceLightmapAtlas)
+                        if (lightmapMetadata == null || material == null || material.mainTexture == null || !material.shader.name.StartsWith("CounterStrikeMemories/GoldSrc/Source Lightmapped", System.StringComparison.Ordinal) || !material.HasProperty("_SourceLightmap") || material.GetTexture("_SourceLightmap") != lightmapMetadata.SourceLightmapAtlas)
                             errors.Add("Map world has a missing or untextured material on " + renderer.name + ".");
                     }
                 }
@@ -239,6 +239,10 @@ namespace CounterStrikeMemories.Editor
             foreach (MeshFilter filter in inline.GetComponentsInChildren<MeshFilter>(true))
                 if (filter.sharedMesh != null && filter.sharedMesh.uv2.Length != filter.sharedMesh.vertexCount)
                     errors.Add("Inline BSP mesh is missing a complete UV2 channel: " + filter.name);
+            foreach (MeshRenderer renderer in inline.GetComponentsInChildren<MeshRenderer>(true))
+                foreach (Material material in renderer.sharedMaterials)
+                    if (lightmapMetadata == null || material == null || material.mainTexture == null || !material.shader.name.StartsWith("CounterStrikeMemories/GoldSrc/Source Lightmapped", System.StringComparison.Ordinal) || !material.HasProperty("_SourceLightmap") || material.GetTexture("_SourceLightmap") != lightmapMetadata.SourceLightmapAtlas)
+                        errors.Add("Inline brush renderer has an invalid source-lightmapped material: " + renderer.name);
             if (metadata.Length != 42 || inline.childCount != 42)
                 errors.Add("Map must preserve all 42 inline brush entities.");
 

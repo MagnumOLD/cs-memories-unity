@@ -386,7 +386,7 @@ namespace CounterStrikeMemories.Editor
                     foreach (Material material in renderer.sharedMaterials)
                     {
                         materialSlotCount++;
-                        if (material == null || material.mainTexture == null || !material.shader.name.StartsWith("CounterStrikeMemories/GoldSrc/Source Lightmapped", StringComparison.Ordinal) || !material.HasProperty("_SourceLightmap") || material.GetTexture("_SourceLightmap") != lightmapMetadata.SourceLightmapAtlas)
+                        if (lightmapMetadata == null || material == null || material.mainTexture == null || !material.shader.name.StartsWith("CounterStrikeMemories/GoldSrc/Source Lightmapped", StringComparison.Ordinal) || !material.HasProperty("_SourceLightmap") || material.GetTexture("_SourceLightmap") != lightmapMetadata.SourceLightmapAtlas)
                             errors.Add("World renderer has a missing material slot: " + renderer.name);
                         else if (material.mainTexture != null)
                             texturedMaterialSlotCount++;
