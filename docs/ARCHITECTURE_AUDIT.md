@@ -150,7 +150,7 @@ Correction in this audit:
 - Marked the two connected fixtures as fully supported and the isolated fixture as unsupported, preserving the intended clustering test.
 - Did not weaken or remove the analyzer's requirement.
 
-The relevant existing tests are extended rather than replaced. CI must be rerun on the resulting commit. Unity Editor compilation, production scene generation, Play Mode, and live CS 1.6 comparison remain unverified and are not claimed.
+The relevant existing tests were extended rather than replaced. GitHub Actions Project Validation run [#50647872341](https://github.com/MagnumOLD/cs-memories-unity/actions/runs/50647872341) completed successfully on commit `e4df96c727beb6610a0a6dd05528a460092e29a7`; all 25 validation steps passed, including the walkable-surface fixture and the expanded player/combat integration check. Unity Editor compilation, production scene generation, Play Mode, and live CS 1.6 comparison remain unverified and are not claimed.
 
 ## Recommended order
 
