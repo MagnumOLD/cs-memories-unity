@@ -88,7 +88,7 @@ def parse_bsp(path: Path):
     surfedges = [v[0] for v in unpack_records(lumps["surfedges"], "i", "surfedges")]
     texinfo = unpack_records(lumps["texinfo"], "8fii", "texinfo")
     faces = unpack_records(lumps["faces"], "Hhihh4Bi", "faces")
-    models = unpack_records(lumps["models"], "9f4ii", "models")
+    models = unpack_records(lumps["models"], "9f7i", "models")
     textures = parse_textures(lumps["textures"])
 
     output_faces = []
