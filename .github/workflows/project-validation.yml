@@ -25,6 +25,8 @@ jobs:
         run: python tools/test_movement_reference.py
       - name: Test GoldSrc Studio Model v10 inspector
         run: python tools/test_goldsrc_mdl_inspector.py
+      - name: Test AK-47 Unity Editor importer source
+        run: python tools/test_ak47_unity_importer.py
       - name: Test de_dust2 reference bounds and scale
         run: python tools/test_map_reference.py
       - name: Test sampled route chokepoint analysis
