@@ -42,7 +42,6 @@ for token in ("CharacterController", "HandleLook", "SimulateMovement", "Simulate
     if controller and token not in controller:
         errors.append(f"Player controller is missing expected implementation marker: {token}")
 if controller:
-    stamina_at = controller.find("ApplyGroundStaminaPenalty();")
     friction_at = controller.find("ApplyGroundFriction(deltaTime, frictionMultiplier);")
     acceleration_at = controller.find("AccelerateGround(wishDirection, wishSpeed, deltaTime);")
     if not (0 <= friction_at < acceleration_at):
@@ -66,7 +65,9 @@ for axis in ("Horizontal", "Vertical", "Mouse X", "Mouse Y"):
 builder = require("Assets/_Project/Editor/CSMPrototypeSceneBuilder.cs", "prototype scene builder")
 for token in ("MovementPrototype.unity", "Build Movement Prototype Scene", "CharacterController",
               "CreatePrimitive", "GoldSrcMovementConstants.ToMeters", "18 GU Step Test",
-              "JumpHeight", "Crouch Tunnel Roof", "BuildEdgeFrictionTest"):
+              "JumpHeight", "Crouch Tunnel Roof", "BuildEdgeFrictionTest",
+              "BuildSlopeTests", "30 Degree Slope Test", "45 Degree Slope Limit Test",
+              "camera.fieldOfView = 74f"):
     if builder and token not in builder:
         errors.append(f"Scene builder is missing expected implementation marker: {token}")
 
