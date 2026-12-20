@@ -69,10 +69,9 @@ python tools/analyze_dust2_walkable_surfaces.py /path/to/de_dust2.bsp -o /path/t
 python tools/test_dust2_walkable_surfaces.py
 ```
 
-The analyzer inventories upward-facing world-model render polygons, horizontal tread clusters, and inclined ramp candidates. It excludes inline brush-model faces until their entity transforms are applied. The detailed JSON contains source-derived polygon geometry and must remain local-only. Render-face candidates are not proof of player walkability: compare them with the GoldSrc collision hull before authoring final collision or marking stairs/ramps as verified.
+The analyzer inventories upward-facing world-model render polygons, horizontal tread clusters, and inclined ramp candidates. It checks each candidate center and nine additional player-center positions against the actual GoldSrc standing collision hull (hull 1). The nine positions follow the source face plane and use a normal-dependent center height derived from the standing hull extents (X/Y ±16 GU, Z ±36 GU). Inline `func_breakable` top surfaces are checked separately by `tools/analyze_dust2_inline_breakable_surfaces.py`; its source audit verifies the identity transforms of all 42 inline brush entities. Detailed source-derived geometry remains local-only.
 
-
-The walkable-surface analyzer also samples each candidate polygon center against the standing-player clip hull, placing the player-hull origin 36 GU above the render surface and requiring solid support within 18 GU below. This is a center-point cross-check only; full player-footprint clearance and inline brush-model transforms remain separate work.
+The nine-position support filter is discrete, not a continuous sweep over the complete player footprint. Stair-tread candidates also receive fixed-displacement transition probes using the GoldSrc `PM_WalkMove` step/slide selection and `PM_FlyMove` collision-plane solver, with world and inline `func_breakable` collision. The current Dust2 scan tests 18 adjacent transitions; 15 reach the upper tread. These are source-collision checks, not full movement simulation or Unity runtime validation. See `docs/maps/DE_DUST2_SURFACE_ANALYSIS.md` for the current counts and limitations.
 
 
 ## Local BSP/WAD3 texture extraction
