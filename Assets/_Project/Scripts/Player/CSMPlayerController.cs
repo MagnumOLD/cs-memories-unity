@@ -269,6 +269,31 @@ namespace CounterStrikeMemories.Player
             duckTransitionActive = false;
             duckTransitionElapsed = duckTransitionSeconds;
             crouching = true;
+
+            if (!preserveCenter && goldSrcCollisionWorld != null)
+                FixPlayerCrouchStuck();
+        }
+
+        private void FixPlayerCrouchStuck()
+        {
+            Vector3 originalCenter = CollisionCenter;
+            if (!goldSrcCollisionWorld.IsPlayerCenterSolid(originalCenter, true, out bool startSolid) || !startSolid)
+                return;
+
+            float oneUnit = GoldSrcMovementConstants.ToMeters(1f);
+            int maximumMoveUnits = Mathf.RoundToInt(GoldSrcMovementConstants.CrouchingHullHeight * 0.5f);
+            for (int i = 0; i < maximumMoveUnits; i++)
+            {
+                Vector3 candidate = CollisionCenter + Vector3.up * oneUnit;
+                if (!goldSrcCollisionWorld.IsPlayerCenterSolid(candidate, true, out bool isSolid))
+                    break;
+
+                MovePlayerCenterTo(candidate);
+                if (!isSolid)
+                    return;
+            }
+
+            MovePlayerCenterTo(originalCenter);
         }
 
         private void SetStandingHull(bool preserveCenter)
