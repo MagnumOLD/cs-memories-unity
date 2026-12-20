@@ -378,10 +378,11 @@ namespace CounterStrikeMemories.Editor
             foreach (BrushEntityRecord entity in manifest.brush_model_entities)
             {
                 if (entity == null || !models.ContainsKey(entity.model_index) ||
+                    entity.properties == null || entity.properties.Length == 0 ||
                     (entity.origin != null && !IsZero(entity.origin)) ||
                     !string.IsNullOrEmpty(entity.angles) || !string.IsNullOrEmpty(entity.angle))
                 {
-                    Debug.LogError("A Dust2 inline entity has an unresolved origin/angle or invalid model reference. Refusing to apply guessed transforms.");
+                    Debug.LogError("A Dust2 inline entity has missing source keyvalues, an unresolved origin/angle, or an invalid model reference. Refusing to apply guessed transforms.");
                     return false;
                 }
             }

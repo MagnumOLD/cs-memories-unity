@@ -38,7 +38,7 @@ def validate_package(analysis_path, texture_manifest_path, entity_manifest_path,
     if len(manifest_brush_entities)!=len(source_brush_entities):
         raise ValueError("Inline brush entity count differs from the BSP analysis")
     for source_entity, manifest_entity in zip(source_brush_entities,manifest_brush_entities):
-        for field in ("entity_index","classname","model_index","targetname","origin","angles","angle","properties"):
+        for field in ("entity_index","classname","model_index","targetname","target","origin","angles","angle","properties"):
             if manifest_entity.get(field)!=source_entity.get(field):
                 raise ValueError(f"Inline brush entity {source_entity.get('entity_index')} field {field} differs from the source BSP analysis")
     source_bomb_targets=analysis.get("bomb_target_entities") or []
