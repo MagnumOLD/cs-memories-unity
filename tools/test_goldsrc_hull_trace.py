@@ -26,5 +26,5 @@ class GoldSrcHullTraceTests(unittest.TestCase):
  def test_union_trace_reports_earliest_model(self):
   planes=[[0,0,1,0,2],[0,0,1,5,2]]; nodes=[[0,-1,-2],[1,-1,-2]]
   r=MODULE.trace_models(planes,nodes,[(0,0),(1,1)],[0,0,10],[0,0,-10])
-  self.assertEqual(r["hit_model_index"],0); self.assertLess(r["fraction"],1.0)
+  self.assertEqual(r["hit_model_index"],1); self.assertLess(r["fraction"],1.0)
 if __name__=="__main__":unittest.main()
