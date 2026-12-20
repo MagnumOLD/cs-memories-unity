@@ -67,6 +67,7 @@ Modernize rendering quality, not the underlying spatial identity of Counter-Stri
 ### Stage 3 — Combat foundation
 - [x] Data-driven weapon definitions and explicit per-slot weapon/ammunition state (source implementation; Unity setup and runtime verification pending).
 - [x] Add an optional camera-relative first-person weapon presentation adapter with per-weapon prefab transforms, Animator triggers, and optional fire/reload/draw audio; presentation consumes controller events without owning combat state.
+- [x] Add a local-only GoldSrc MDL v10 and ZIP/WAV inspector with SHA-256 inventory, geometry/sequence/texture counts, triangle-command and skin-reference validation, filename/internal-name mismatch warnings, and synthetic CI regression tests.
 - [ ] Import and verify the supplied friends' weapon models and animations, beginning with AK-47; the source archive must be available for fresh binary inspection and conversion.
 - [x] Single-shot and automatic hitscan firing (source implementation; runtime verification pending).
 - [x] Configurable recoil and spread, including standing, moving, airborne, and crouched states (source implementation; CS 1.6 tuning and runtime verification pending).
