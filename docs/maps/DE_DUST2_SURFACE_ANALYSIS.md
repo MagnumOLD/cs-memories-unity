@@ -53,7 +53,7 @@ Candidate groups, in GoldSrc coordinates:
 | 5 | 3 | 0 to 16 GU | X 192…384, Y 320…480, Z 0…16 |
 | 6 | 3 | 64 to 80 GU | X 1632…1808, Y 416…624, Z 64…80 |
 
-## Inline func_breakable top-surface support (schema 3)
+## Inline func_breakable top-surface support (schema 4)
 
 A separate analyzer checks the ten inline `func_breakable` models using their actual GoldSrc standing collision hull (hull 1). The source contains 42 inline brush entities; all 42 model origin vectors are zero and all 42 entities omit `origin`, `angles`, and `angle`, so identity placement is verified for this BSP.
 
@@ -78,4 +78,4 @@ python tools/test_dust2_inline_breakable_surfaces.py
 
 The generated JSON files include exact source-derived polygon coordinates, bounds, normals, texture names, candidate clusters, standing-hull support gaps, and per-transition step traversal results. They must not be committed to the public repository. Use them as local measurement references when creating project-owned geometry and collision. The fixed-displacement GoldSrc step probe is a static collision check; live movement and Unity runtime validation remain pending.
 
-These inventories improve world-model and breakable-top collision references but do not complete the full route, choke-point, stair, ramp, and clearance task. GoldSrc movement-level traversal validation and Unity runtime verification remain outstanding.
+These inventories improve world-model and breakable-top collision references but do not complete the full route, choke-point, stair, ramp, and clearance task. Full gameplay movement and Unity runtime verification remain outstanding.
