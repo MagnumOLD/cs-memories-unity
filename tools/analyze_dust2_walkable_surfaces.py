@@ -116,22 +116,23 @@ def analyze(path: Path):
         surfaces.append(record)
         if texture!="sky" and 0.70<=normal[2]<0.985 and area>=128: ramps.append(record)
     treads=[s for s in surfaces if s["normal"][2]>=0.985 and s["texture"]!="sky"]
+    stair_treads=[s for s in treads if s["standing_hull_center_supported"]]
     links=[]
-    for i,a in enumerate(treads):
+    for i,a in enumerate(stair_treads):
         ca=a["center_goldsrc_gu"]; ba=a["bounds_goldsrc_gu"]
         ab=(ba["min"][0],ba["min"][1],ba["max"][0],ba["max"][1])
-        for j in range(i+1,len(treads)):
-            b=treads[j]; cb=b["center_goldsrc_gu"]; dz=abs(ca[2]-cb[2])
+        for j in range(i+1,len(stair_treads)):
+            b=stair_treads[j]; cb=b["center_goldsrc_gu"]; dz=abs(ca[2]-cb[2])
             if dz<4 or dz>24: continue
             bb=b["bounds_goldsrc_gu"]; bb2=(bb["min"][0],bb["min"][1],bb["max"][0],bb["max"][1])
             if bbox_gap(ab,bb2)<=3 and math.hypot(ca[0]-cb[0],ca[1]-cb[1])<=96: links.append((i,j))
     stairs=[]
-    for group in connected_components(len(treads),links):
+    for group in connected_components(len(stair_treads),links):
         if len(group)<3: continue
-        members=[treads[i] for i in group]; zs=[m["center_goldsrc_gu"][2] for m in members]
+        members=[stair_treads[i] for i in group]; zs=[m["center_goldsrc_gu"][2] for m in members]
         if max(zs)-min(zs)<12: continue
         stairs.append({"face_indices":sorted(m["face_index"] for m in members),"tread_count":len(members),
-          "standing_hull_supported_tread_centers":sum(m["standing_hull_center_supported"] for m in members),
+          "standing_hull_supported_tread_centers":len(members),
           "elevation_range_gu":[round(min(zs),2),round(max(zs),2)],
           "bounds_goldsrc_gu":{"min":[round(min(m["bounds_goldsrc_gu"]["min"][i] for m in members),2) for i in range(3)],
             "max":[round(max(m["bounds_goldsrc_gu"]["max"][i] for m in members),2) for i in range(3)]},
@@ -146,7 +147,7 @@ def analyze(path: Path):
       "summary":{"world_model_upward_surface_faces":len(surfaces),
         "standing_hull_supported_surface_centers":sum(s["standing_hull_center_supported"] for s in surfaces),
         "horizontal_tread_candidates":len(treads),
-        "standing_hull_supported_tread_centers":sum(s["standing_hull_center_supported"] for s in treads),
+        "standing_hull_supported_tread_centers":len(stair_treads),
         "inclined_ramp_face_candidates":len(ramps),
         "standing_hull_supported_ramp_centers":sum(s["standing_hull_center_supported"] for s in ramps),
         "stair_candidate_groups":len(stairs),"stair_candidate_faces":sum(g["tread_count"] for g in stairs),

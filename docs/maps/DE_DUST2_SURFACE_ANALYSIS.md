@@ -27,7 +27,7 @@ These counts add a source-derived surface inventory to the existing route and pl
 - Calculate each polygon's outward-facing normal, area, centroid, and bounds in original GoldSrc coordinates.
 - Keep upward-facing world-model polygons with normal Z at least 0.55 and area at least 16 GU².
 - Mark ramp-face candidates when normal Z is 0.70–0.985, area is at least 128 GU², and the texture is not sky.
-- Group horizontal faces into stair-like clusters when neighboring centers differ by 4–24 GU in elevation, their projected bounds are within 3 GU, and their centers are within 96 GU. A candidate cluster requires at least three faces and 12 GU of total elevation range.
+- First require the face center to pass the standing-hull support check. Then group those supported horizontal faces when neighboring centers differ by 4–24 GU in elevation, their projected bounds are within 3 GU, and their centers are within 96 GU. A candidate cluster requires at least three faces and 12 GU of total elevation range.
 - For each candidate face center, place the standing GoldSrc hull origin 36 GU above the render surface. Count a center as supported only if that point is clear and a solid collision-hull sample is found within 18 GU directly below it.
 
 ## Important limitations
@@ -35,7 +35,7 @@ These counts add a source-derived surface inventory to the existing route and pl
 - Render polygons are not the GoldSrc player collision clip hull. An upward-facing render surface may be decorative, obstructed, or otherwise non-walkable.
 - The standing-hull cross-check samples only each polygon center; it does not prove that the full 32 GU player footprint fits. The counts are candidate center checks, not complete traversability certification.
 - Inline brush-model faces are excluded because their entity origins and angles must be applied before world-space analysis. Their local geometry needs a separate transform-aware pass.
-- Stair clusters are geometric candidates. Broad landings, ledges, and nearby stepped geometry can create false positives.
+- Stair clusters are geometric candidates. Broad landings, ledges, and nearby stepped geometry can create false positives. The largest detected candidate contains nine tread faces across 128 GU of elevation; its detailed coordinates remain local-only.
 - Ramp candidates include sloped terrain and other inclined upward-facing surfaces; they are not yet classified by GoldSrc's actual movement slope rules.
 - The analysis does not measure rendered visibility, live player traversal, or gameplay timing.
 
