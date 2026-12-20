@@ -14,6 +14,7 @@ namespace CounterStrikeMemories.Editor
         private const string ModelsFolder = "Assets/_Project/Art/Maps/de_dust2/ReferenceLocal/Models/";
         private const string ManifestPath = ModelsFolder + "entity_manifest.json";
         private const string CollisionDataPath = "Assets/_Project/Art/Maps/de_dust2/ReferenceLocal/collision_hulls.bytes";
+        private const string LightingReferencePath = "Assets/_Project/Art/Maps/de_dust2/ReferenceLocal/de_dust2_lighting_reference.json";
         private const string WorldModelPath = ModelsFolder + "model_00.obj";
         private const string ScenePath = "Assets/_Project/Scenes/de_dust2_ReferencePreview.unity";
         private const string MapRootName = "de_dust2_REFERENCE_PREVIEW";
@@ -105,9 +106,10 @@ namespace CounterStrikeMemories.Editor
                 return;
 
             TextAsset collisionData = AssetDatabase.LoadAssetAtPath<TextAsset>(CollisionDataPath);
-            if (collisionData == null)
+            TextAsset lightingReference = AssetDatabase.LoadAssetAtPath<TextAsset>(LightingReferencePath);
+            if (collisionData == null || lightingReference == null)
             {
-                Debug.LogError("Cannot build de_dust2_REFERENCE_PREVIEW: missing collision data at " + CollisionDataPath);
+                Debug.LogError("Cannot build de_dust2_REFERENCE_PREVIEW: missing local collision or source lighting reference data.");
                 return;
             }
 
@@ -130,6 +132,12 @@ namespace CounterStrikeMemories.Editor
             SceneManager.SetActiveScene(scene);
             GameObject mapRoot = new GameObject(MapRootName);
             SceneManager.MoveGameObjectToScene(mapRoot, scene);
+            if (!CSMDust2SourceSunlightBuilder.Build(mapRoot, lightingReference))
+            {
+                UnityEngine.Object.DestroyImmediate(mapRoot);
+                EditorSceneManager.CloseScene(scene, true);
+                return;
+            }
 
             CSMGoldSrcBspCollisionWorld collisionWorld = mapRoot.AddComponent<CSMGoldSrcBspCollisionWorld>();
             if (!collisionWorld.Configure(collisionData))
@@ -139,7 +147,7 @@ namespace CounterStrikeMemories.Editor
                 return;
             }
 
-            GameObject worldInstance = CSMDust2LightmapMeshImporter.BuildModelGeometry(worldAsset, 0);
+            GameObject worldInstance = CSMDust2LightmapMeshImporter.BuildModelGeometry(worldAsset, 0, mapRoot);
             SceneManager.MoveGameObjectToScene(worldInstance, scene);
             worldInstance.transform.SetParent(mapRoot.transform, false);
 
@@ -344,8 +352,11 @@ namespace CounterStrikeMemories.Editor
 
                 Transform worldRoot = mapRoot.transform.Find("World Geometry");
                 CSMDust2SourceLightmapMetadata lightmapMetadata = mapRoot.GetComponent<CSMDust2SourceLightmapMetadata>();
-                if (lightmapMetadata == null || lightmapMetadata.SourceSha256 != "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286" || lightmapMetadata.FaceCount <= 0 || lightmapMetadata.LightmappedFaceCount <= 0 || lightmapMetadata.SourceLightmapAtlas == null)
-                    errors.Add("World geometry is missing source-hash-bound face-aligned lightmap UV2 metadata.");
+                if (lightmapMetadata == null || lightmapMetadata.SourceSha256 != "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286" || lightmapMetadata.FaceCount <= 0 || lightmapMetadata.LightmappedFaceCount <= 0 || lightmapMetadata.TotalFaceCount != 5383 || lightmapMetadata.TotalLightmappedFaceCount != 4002 || lightmapMetadata.SourceLightmapAtlas == null || lightmapMetadata.RawSourceLightmapAtlas == null)
+                    errors.Add("Map root is missing source-hash-bound decoded/raw lightmap provenance.");
+                CSMDust2SourceSunlightMetadata sunlight = mapRoot.GetComponentInChildren<CSMDust2SourceSunlightMetadata>(true);
+                if (sunlight == null || sunlight.SourceSha256 != "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286" || Vector3.Dot(sunlight.transform.forward, sunlight.SourceDirectionUnity) < 0.999f)
+                    errors.Add("Map is missing its fixed source-derived light_environment directional sun.");
                 if (worldRoot == null)
                     errors.Add("Imported world geometry root is missing.");
                 else
@@ -375,7 +386,7 @@ namespace CounterStrikeMemories.Editor
                     foreach (Material material in renderer.sharedMaterials)
                     {
                         materialSlotCount++;
-                        if (material == null)
+                        if (material == null || material.mainTexture == null || !material.shader.name.StartsWith("CounterStrikeMemories/GoldSrc/Source Lightmapped", StringComparison.Ordinal) || !material.HasProperty("_SourceLightmap") || material.GetTexture("_SourceLightmap") != lightmapMetadata.SourceLightmapAtlas)
                             errors.Add("World renderer has a missing material slot: " + renderer.name);
                         else if (material.mainTexture != null)
                             texturedMaterialSlotCount++;

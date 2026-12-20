@@ -1,58 +1,56 @@
 #if UNITY_EDITOR
-using System; using System.Collections.Generic; using System.IO;
-using UnityEditor; using UnityEngine; using UnityEngine.Rendering; using CounterStrikeMemories.Maps;
+using System;using System.Collections.Generic;using System.IO;using UnityEditor;using UnityEngine;using UnityEngine.Rendering;using CounterStrikeMemories.Maps;
 namespace CounterStrikeMemories.Editor {
 public static class CSMDust2LightmapMeshImporter {
- const string Ref="Assets/_Project/Art/Maps/de_dust2/ReferenceLocal/Lightmaps/";
- const string MeshJson=Ref+"models_mesh.json", AtlasRaw=Ref+"lightmap_atlas.rgb", AtlasJson=Ref+"lightmap_atlas.json";
- const string Out="Assets/_Project/Art/Maps/de_dust2/MaterialsLocal/", AtlasPath=Out+"de_dust2_source_lightmap.asset";
- [Serializable] class Package { public int schema_version,atlas_width,atlas_height,model_count,total_face_count,total_lightmapped_face_count; public string map,source_sha256; public Model[] models; }
- [Serializable] class AtlasMeta { public string source_sha256; public Atlas atlas; }
- [Serializable] class Atlas { public int width,height; public string format; }
- [Serializable] class Model { public int model_index,first_face,face_count,lightmapped_face_count; public Face[] faces; }
- [Serializable] class Face { public int face; public string material; public V3[] vertices; public V2[] uv0,uv2; public bool lightmapped; }
- [Serializable] class V2 { public float x,y; } [Serializable] class V3 { public float x,y,z; }
- sealed class Bucket { public readonly List<int> indices=new List<int>(); }
- static Package package; static Texture2D atlas;
- public static void Prepare(){package=null;atlas=null;LoadSourcePackage();}
- public static GameObject BuildModelGeometry(GameObject imported,int modelIndex) {
-  if(imported==null)throw new ArgumentNullException(nameof(imported)); LoadSourcePackage();
-  Model model=null; foreach(Model candidate in package.models)if(candidate.model_index==modelIndex){model=candidate;break;}
+ const string Ref="Assets/_Project/Art/Maps/de_dust2/ReferenceLocal/Lightmaps/",MeshJson=Ref+"models_mesh.json",RawFile=Ref+"lightmap_atlas.rgb",AtlasJson=Ref+"lightmap_atlas.json",DecodedFile=Ref+"lightmap_atlas_decoded.rgb",DecodedJson=Ref+"lightmap_atlas_decoded.json";
+ const string Out="Assets/_Project/Art/Maps/de_dust2/MaterialsLocal/",MeshOut=Out+"Meshes/",MaterialOut=Out+"Materials/",RawPath=Out+"de_dust2_source_lightmap_raw.asset",AtlasPath=Out+"de_dust2_source_lightmap.asset";
+ const string OpaqueShader="CounterStrikeMemories/GoldSrc/Source Lightmapped",TransparentShader="CounterStrikeMemories/GoldSrc/Source Lightmapped Transparent";
+ [Serializable]class Package{public int schema_version,atlas_width,atlas_height,model_count,total_face_count,total_lightmapped_face_count;public string map,source_sha256;public Model[] models;}
+ [Serializable]class AtlasMeta{public string source_sha256;public Atlas atlas;public Summary summary;}
+ [Serializable]class Summary{public int source_lit_faces;}
+ [Serializable]class Atlas{public int width,height;public string format;}
+ [Serializable]class DecodedMeta{public string source_sha256,map;public Atlas atlas;public Decode decode;}
+ [Serializable]class Decode{public float gamma,texture_gamma,gamma_exponent;public int light_style_scale,overbright;public int[] light_styles;}
+ [Serializable]class Model{public int model_index,first_face,face_count,lightmapped_face_count;public Face[] faces;}
+ [Serializable]class Face{public int face;public string material;public V3[] vertices;public V2[] uv0,uv2;public bool lightmapped;}
+ [Serializable]class V2{public float x,y;}[Serializable]class V3{public float x,y,z;}
+ sealed class Bucket{public readonly List<int> indices=new List<int>();}
+ static Package package;static Texture2D atlas,rawAtlas;static DecodedMeta decodedMeta;
+ public static void Prepare(){package=null;atlas=null;rawAtlas=null;decodedMeta=null;LoadSourcePackage();}
+ public static GameObject BuildModelGeometry(GameObject imported,int modelIndex,GameObject metadataOwner=null){
+  if(imported==null)throw new ArgumentNullException(nameof(imported));LoadSourcePackage();Model model=null;foreach(Model m in package.models)if(m.model_index==modelIndex){model=m;break;}
   if(model==null||model.faces==null||model.faces.Length!=model.face_count)throw new InvalidDataException("Missing or incomplete source face range for BSP model "+modelIndex+".");
-  string meshPath=Out+"de_dust2_model_"+modelIndex.ToString("00")+"_uv2.asset";
-  Dictionary<string,Material> mats=new Dictionary<string,Material>(StringComparer.Ordinal);
-  foreach(var renderer in imported.GetComponentsInChildren<MeshRenderer>(true))foreach(var m in renderer.sharedMaterials)if(m!=null){
-   if(mats.TryGetValue(m.name,out var prior)&&prior!=m)throw new InvalidOperationException("Conflicting imported material name: "+m.name);mats[m.name]=m;}
-  SortedSet<string> names=new SortedSet<string>(StringComparer.Ordinal);int expectedFace=model.first_face;
-  foreach(Face f in model.faces){if(f==null||f.face!=expectedFace++||string.IsNullOrEmpty(f.material)||f.vertices==null||f.uv0==null||f.uv2==null||f.vertices.Length<3||f.uv0.Length!=f.vertices.Length||f.uv2.Length!=f.vertices.Length)throw new InvalidDataException("Invalid or unordered source face corner data in model "+modelIndex+".");for(int c=0;c<f.uv2.Length;c++){V2 l=f.uv2[c];if(!Finite(l.x)||!Finite(l.y)||(f.lightmapped?(l.x<0f||l.x>1f||l.y<0f||l.y>1f):(l.x!=-1f||l.y!=-1f)))throw new InvalidDataException("Face lightmap UV2 does not match its lit/unlit source state.");}if(!mats.ContainsKey(f.material))throw new InvalidDataException("Imported material missing: "+f.material);names.Add(f.material);}
-  List<Vector3> vs=new List<Vector3>();List<Vector2> uv=new List<Vector2>(),uv2=new List<Vector2>();Dictionary<string,Bucket> buckets=new Dictionary<string,Bucket>(StringComparer.Ordinal);foreach(string n in names)buckets.Add(n,new Bucket());
-  int lit=0;foreach(Face f in model.faces){int first=vs.Count;for(int i=0;i<f.vertices.Length;i++){V3 v=f.vertices[i];V2 t=f.uv0[i],l=f.uv2[i];if(!Finite(v.x)||!Finite(v.y)||!Finite(v.z)||!Finite(t.x)||!Finite(t.y)||!Finite(l.x)||!Finite(l.y))throw new InvalidDataException("Non-finite BSP face data.");vs.Add(new Vector3(v.x,v.y,v.z));uv.Add(new Vector2(t.x,t.y));uv2.Add(new Vector2(l.x,l.y));}
-   Bucket b=buckets[f.material];for(int i=1;i<f.vertices.Length-1;i++){b.indices.Add(first);b.indices.Add(first+i);b.indices.Add(first+i+1);}if(f.lightmapped)lit++;}
+  Dictionary<string,Material> source=new Dictionary<string,Material>(StringComparer.Ordinal);foreach(var r in imported.GetComponentsInChildren<MeshRenderer>(true))foreach(var m in r.sharedMaterials)if(m!=null){if(source.TryGetValue(m.name,out var prior)&&prior!=m)throw new InvalidOperationException("Conflicting imported material name: "+m.name);source[m.name]=m;}
+  SortedSet<string> names=new SortedSet<string>(StringComparer.Ordinal);int expected=model.first_face;foreach(Face f in model.faces){if(f==null||f.face!=expected++||string.IsNullOrEmpty(f.material)||f.vertices==null||f.uv0==null||f.uv2==null||f.vertices.Length<3||f.uv0.Length!=f.vertices.Length||f.uv2.Length!=f.vertices.Length)throw new InvalidDataException("Invalid or unordered source face corner data.");foreach(V2 u in f.uv2)if(!Finite(u.x)||!Finite(u.y)||(f.lightmapped?(u.x<0||u.x>1||u.y<0||u.y>1):(u.x!=-1||u.y!=-1)))throw new InvalidDataException("Face UV2 does not match lit/unlit source state.");if(!source.ContainsKey(f.material))throw new InvalidDataException("Imported material missing: "+f.material);names.Add(f.material);}
+  Dictionary<string,Material> mats=new Dictionary<string,Material>(StringComparer.Ordinal);foreach(string n in names)mats.Add(n,CreateSourceMaterial(source[n]));
+  List<Vector3> vs=new List<Vector3>();List<Vector2> uv=new List<Vector2>(),uv2=new List<Vector2>();Dictionary<string,Bucket> buckets=new Dictionary<string,Bucket>(StringComparer.Ordinal);foreach(string n in names)buckets.Add(n,new Bucket());int lit=0;
+  foreach(Face f in model.faces){int first=vs.Count;for(int i=0;i<f.vertices.Length;i++){V3 v=f.vertices[i];V2 t=f.uv0[i],l=f.uv2[i];if(!Finite(v.x)||!Finite(v.y)||!Finite(v.z)||!Finite(t.x)||!Finite(t.y)||!Finite(l.x)||!Finite(l.y))throw new InvalidDataException("Non-finite BSP face data.");vs.Add(new Vector3(v.x,v.y,v.z));uv.Add(new Vector2(t.x,t.y));uv2.Add(new Vector2(l.x,l.y));}Bucket b=buckets[f.material];for(int i=1;i<f.vertices.Length-1;i++){b.indices.Add(first);b.indices.Add(first+i);b.indices.Add(first+i+1);}if(f.lightmapped)lit++;}
   if(lit!=model.lightmapped_face_count)throw new InvalidDataException("Per-model lightmapped face count mismatch.");
-  Mesh mesh=new Mesh{name="de_dust2_model_"+modelIndex.ToString("00")+"_uv2",indexFormat=vs.Count>65535?IndexFormat.UInt32:IndexFormat.UInt16};mesh.SetVertices(vs);mesh.SetUVs(0,uv);mesh.SetUVs(1,uv2);mesh.subMeshCount=names.Count;
-  Material[] materials=new Material[names.Count];int sub=0;foreach(string n in names){mesh.SetTriangles(buckets[n].indices,sub,false);materials[sub++]=mats[n];}mesh.RecalculateNormals();mesh.RecalculateBounds();
-  EnsureOutputFolder();Mesh existing=AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);if(existing==null)AssetDatabase.CreateAsset(mesh,meshPath);else{EditorUtility.CopySerialized(mesh,existing);UnityEngine.Object.DestroyImmediate(mesh);mesh=existing;}
+  Mesh mesh=new Mesh{name="de_dust2_model_"+modelIndex.ToString("00")+"_uv2",indexFormat=vs.Count>65535?IndexFormat.UInt32:IndexFormat.UInt16};mesh.SetVertices(vs);mesh.SetUVs(0,uv);mesh.SetUVs(1,uv2);mesh.subMeshCount=names.Count;Material[] materials=new Material[names.Count];int sub=0;foreach(string n in names){mesh.SetTriangles(buckets[n].indices,sub,false);materials[sub++]=mats[n];}mesh.RecalculateNormals();mesh.RecalculateBounds();
+  EnsureOutput();string meshPath=MeshOut+"de_dust2_model_"+modelIndex.ToString("00")+"_uv2.asset";Mesh existing=AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);if(existing==null)AssetDatabase.CreateAsset(mesh,meshPath);else{EditorUtility.CopySerialized(mesh,existing);UnityEngine.Object.DestroyImmediate(mesh);mesh=existing;}
   GameObject root=new GameObject(modelIndex==0?"World Geometry":"Geometry"),go=new GameObject("BSP_Model_"+modelIndex.ToString("00"));go.transform.SetParent(root.transform,false);go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterials=materials;
-  if(modelIndex==0)root.AddComponent<CSMDust2SourceLightmapMetadata>().Configure(package.source_sha256,model.face_count,lit,atlas);
+  if(modelIndex==0){if(metadataOwner==null)throw new InvalidOperationException("World-model lightmap provenance must be stored on the map root.");metadataOwner.AddComponent<CSMDust2SourceLightmapMetadata>().Configure(package.source_sha256,model.face_count,lit,package.total_face_count,package.total_lightmapped_face_count,atlas,rawAtlas,decodedMeta.decode.gamma_exponent,decodedMeta.decode.light_style_scale);}
   return root;
  }
- static void LoadSourcePackage(){
-  if(package!=null&&atlas!=null)return;AssetDatabase.Refresh();
-  if(!File.Exists(MeshJson)||!File.Exists(AtlasRaw)||!File.Exists(AtlasJson))throw new FileNotFoundException("Missing local Dust2 lightmap import package; run the reference pipeline first.");
-  package=JsonUtility.FromJson<Package>(File.ReadAllText(MeshJson));AtlasMeta meta=JsonUtility.FromJson<AtlasMeta>(File.ReadAllText(AtlasJson));
-  const string hash="15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286";
-  if(package==null||package.schema_version!=2||package.map!="de_dust2"||package.models==null||package.models.Length!=package.model_count||package.model_count!=43||package.source_sha256!=hash||
-     meta==null||meta.source_sha256!=hash||meta.atlas==null||meta.atlas.width!=package.atlas_width||meta.atlas.height!=package.atlas_height||meta.atlas.format!="RGB24 raw")throw new InvalidDataException("Dust2 mesh package, atlas metadata, or pinned BSP hash mismatch.");
-  int total=0,lit=0,nextFace=0;for(int i=0;i<package.models.Length;i++){Model m=package.models[i];if(m.model_index!=i||m.first_face!=nextFace||m.faces==null||m.faces.Length!=m.face_count)throw new InvalidDataException("BSP model face ranges are missing, duplicated, or unordered.");nextFace+=m.face_count;total+=m.face_count;lit+=m.lightmapped_face_count;}
-  if(total!=package.total_face_count||lit!=package.total_lightmapped_face_count||total!=5383||lit!=4002)throw new InvalidDataException("Dust2 mesh package aggregate counts mismatch with the approved 5,383-face / 4,002-lit-face BSP.");
-  byte[] raw=File.ReadAllBytes(AtlasRaw);if(raw.LongLength!=(long)package.atlas_width*package.atlas_height*3)throw new InvalidDataException("Atlas byte count mismatch.");FlipRows(raw,package.atlas_width,package.atlas_height);
-  EnsureOutputFolder();atlas=AssetDatabase.LoadAssetAtPath<Texture2D>(AtlasPath);if(atlas!=null&&(atlas.width!=package.atlas_width||atlas.height!=package.atlas_height))throw new InvalidOperationException("Existing local atlas asset dimensions differ.");
-  if(atlas==null){atlas=new Texture2D(package.atlas_width,package.atlas_height,TextureFormat.RGB24,false,true){name="de_dust2_source_lightmap",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};AssetDatabase.CreateAsset(atlas,AtlasPath);}
-  atlas.LoadRawTextureData(raw);atlas.Apply(false,false);EditorUtility.SetDirty(atlas);
+ static Material CreateSourceMaterial(Material source){
+  bool transparent=source.renderQueue>=3000||(source.HasProperty("_Mode")&&source.GetFloat("_Mode")>=2f);string tag=source.GetTag("RenderType",false,"");bool cutout=!transparent&&(source.renderQueue==2450||tag=="TransparentCutout"||(source.HasProperty("_Mode")&&Mathf.RoundToInt(source.GetFloat("_Mode"))==1));
+  string shaderName=transparent?TransparentShader:OpaqueShader;Shader shader=Shader.Find(shaderName);if(shader==null)throw new InvalidOperationException("Required Dust2 source-lightmap shader is missing: "+shaderName);
+  string path=MaterialOut+"CSM_Dust2_"+SafeName(source.name)+".mat";Material result=AssetDatabase.LoadAssetAtPath<Material>(path);if(result==null){result=new Material(shader){name="CSM_Dust2_"+source.name};AssetDatabase.CreateAsset(result,path);}else result.shader=shader;
+  result.SetTexture("_MainTex",source.mainTexture);result.SetColor("_Color",source.HasProperty("_Color")?source.color:Color.white);result.SetTextureScale("_MainTex",source.GetTextureScale("_MainTex"));result.SetTextureOffset("_MainTex",source.GetTextureOffset("_MainTex"));result.SetTexture("_SourceLightmap",atlas);
+  if(!transparent){result.SetFloat("_AlphaClip",cutout?1f:0f);result.SetFloat("_Cutoff",source.HasProperty("_Cutoff")?source.GetFloat("_Cutoff"):0.5f);}result.SetOverrideTag("RenderType",transparent?"Transparent":cutout?"TransparentCutout":"Opaque");result.renderQueue=transparent?3000:cutout?2450:2000;EditorUtility.SetDirty(result);return result;
  }
- static void FlipRows(byte[] b,int w,int h){int n=checked(w*3);byte[] row=new byte[n];for(int y=0;y<h/2;y++){int a=y*n,z=(h-1-y)*n;Buffer.BlockCopy(b,a,row,0,n);Buffer.BlockCopy(b,z,b,a,n);Buffer.BlockCopy(row,0,b,z,n);}}
+ static string SafeName(string s){foreach(char c in Path.GetInvalidFileNameChars())s=s.Replace(c,'_');return s.Replace('/','_').Replace('\\','_');}
+ static void LoadSourcePackage(){
+  if(package!=null&&atlas!=null&&rawAtlas!=null&&decodedMeta!=null)return;AssetDatabase.Refresh();foreach(string p in new[]{MeshJson,RawFile,AtlasJson,DecodedFile,DecodedJson})if(!File.Exists(p))throw new FileNotFoundException("Missing local Dust2 source-lightmap package file: "+p);
+  package=JsonUtility.FromJson<Package>(File.ReadAllText(MeshJson));AtlasMeta meta=JsonUtility.FromJson<AtlasMeta>(File.ReadAllText(AtlasJson));decodedMeta=JsonUtility.FromJson<DecodedMeta>(File.ReadAllText(DecodedJson));const string hash="15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286";
+  if(package==null||package.schema_version!=2||package.map!="de_dust2"||package.models==null||package.models.Length!=43||package.model_count!=43||package.source_sha256!=hash||meta==null||meta.source_sha256!=hash||meta.atlas==null||meta.atlas.width!=package.atlas_width||meta.atlas.height!=package.atlas_height||meta.atlas.format!="RGB24 raw"||meta.summary==null||meta.summary.source_lit_faces!=4002||decodedMeta==null||decodedMeta.source_sha256!=hash||decodedMeta.map!="de_dust2"||decodedMeta.atlas==null||decodedMeta.atlas.width!=package.atlas_width||decodedMeta.atlas.height!=package.atlas_height||decodedMeta.atlas.format!="RGB24 linear decoded RGB24"||decodedMeta.decode==null||Mathf.Abs(decodedMeta.decode.gamma_exponent-2.2f)>0.0001f||decodedMeta.decode.light_style_scale!=264||decodedMeta.decode.overbright!=0||decodedMeta.decode.light_styles==null||decodedMeta.decode.light_styles.Length!=1||decodedMeta.decode.light_styles[0]!=0)throw new InvalidDataException("Dust2 mesh package, raw/decoded atlas metadata, or pinned BSP hash mismatch.");
+  int total=0,lit=0,next=0;for(int i=0;i<package.models.Length;i++){Model m=package.models[i];if(m.model_index!=i||m.first_face!=next||m.faces==null||m.faces.Length!=m.face_count)throw new InvalidDataException("BSP model face ranges are missing, duplicated, or unordered.");next+=m.face_count;total+=m.face_count;int ml=0,expected=m.first_face;foreach(Face f in m.faces){if(f.face!=expected++)throw new InvalidDataException("Model face order mismatch.");int n=f.vertices==null?0:f.vertices.Length;if(n<3||f.uv0==null||f.uv2==null||f.uv0.Length!=n||f.uv2.Length!=n)throw new InvalidDataException("Face corner arrays are incomplete.");foreach(V2 u in f.uv2)if(!Finite(u.x)||!Finite(u.y)||(f.lightmapped?(u.x<0||u.x>1||u.y<0||u.y>1):(u.x!=-1||u.y!=-1)))throw new InvalidDataException("Face UV2 does not match lit/unlit source state.");if(f.lightmapped)ml++;}if(ml!=m.lightmapped_face_count)throw new InvalidDataException("Model lightmapped face count mismatch.");lit+=ml;}
+  if(total!=package.total_face_count||lit!=package.total_lightmapped_face_count||total!=5383||lit!=4002||next!=5383)throw new InvalidDataException("Dust2 mesh package aggregate counts mismatch.");
+  byte[] raw=File.ReadAllBytes(RawFile),decoded=File.ReadAllBytes(DecodedFile);long bytes=(long)package.atlas_width*package.atlas_height*3;if(raw.LongLength!=bytes||decoded.LongLength!=bytes)throw new InvalidDataException("Raw/decoded atlas byte count mismatch.");EnsureOutput();rawAtlas=LoadTexture(RawPath,package.atlas_width,package.atlas_height,raw);atlas=LoadTexture(AtlasPath,package.atlas_width,package.atlas_height,decoded);
+ }
+ static Texture2D LoadTexture(string path,int w,int h,byte[] data){Texture2D t=AssetDatabase.LoadAssetAtPath<Texture2D>(path);if(t!=null&&(t.width!=w||t.height!=h))throw new InvalidOperationException("Existing atlas dimensions differ: "+path);if(t==null){t=new Texture2D(w,h,TextureFormat.RGB24,false,true){name=Path.GetFileNameWithoutExtension(path),filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};AssetDatabase.CreateAsset(t,path);}t.LoadRawTextureData(data);t.Apply(false,false);EditorUtility.SetDirty(t);return t;}
  static bool Finite(float x)=>!float.IsNaN(x)&&!float.IsInfinity(x);
- static void EnsureOutputFolder(){Folder("Assets/_Project/Art");Folder("Assets/_Project/Art/Maps");Folder("Assets/_Project/Art/Maps/de_dust2");Folder(Out.TrimEnd('/'));}
+ static void EnsureOutput(){Folder("Assets/_Project/Art");Folder("Assets/_Project/Art/Maps");Folder("Assets/_Project/Art/Maps/de_dust2");Folder(Out.TrimEnd('/'));Folder(MeshOut.TrimEnd('/'));Folder(MaterialOut.TrimEnd('/'));}
  static void Folder(string p){if(AssetDatabase.IsValidFolder(p))return;int i=p.LastIndexOf('/');Folder(p.Substring(0,i));AssetDatabase.CreateFolder(p.Substring(0,i),p.Substring(i+1));}
 }}
 #endif
