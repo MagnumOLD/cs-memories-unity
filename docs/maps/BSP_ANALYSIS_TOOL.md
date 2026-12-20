@@ -14,12 +14,16 @@ Y-up and polygon winding corrected for the handedness change. The accompanying
 
 ```bash
 python tools/analyze_goldsrc_bsp.py /path/to/de_dust2.bsp --expected-sha256 15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286
-python tools/export_goldsrc_bsp_obj.py /path/to/de_dust2.analysis.json -o Assets/_Project/Art/Maps/de_dust2/ReferenceLocal
+python tools/extract_goldsrc_textures.py /path/to/de_dust2.bsp --wad /path/to/halflife.wad --wad /path/to/decals.wad --wad /path/to/cs_dust.wad --output /path/to/ReferenceLocal/Textures
+python tools/export_goldsrc_bsp_obj.py /path/to/de_dust2.analysis.json --texture-dir /path/to/ReferenceLocal/Textures -o /path/to/ReferenceLocal/Models
 ```
 
 By default the exporter writes beside the analysis JSON; the `-o` argument
-sets the exact output folder. MTL files contain neutral placeholders only and
-no original texture pixels.
+sets the exact output folder. When `--texture-dir` is supplied, MTL files
+reference matching extracted TGA textures (including masked-texture alpha via
+`map_d`). Texture paths are relative so the local model folder can be moved
+together with its sibling texture folder. Without `--texture-dir`, material
+slots remain neutral placeholders.
 
 ## Approved reference validation\n\nRun `python tools/validate_dust2_reference.py /path/to/de_dust2.bsp` after recovering the approved local BSP. The validator checks the expected SHA-256, file/version identity, source counts, world-model and render-vertex bounds, spawn/objective/buy-zone counts, collision clipnode hash, hull 1–3 graph structure, and static spawn-point contents. It does not require the BSP to be committed to the repository. It does not run Unity or gameplay tests.\n\n## Transform limitation
 
