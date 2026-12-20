@@ -27,13 +27,14 @@ This document is the persistent reference for decisions explicitly approved by t
 
 ## Approved artistic and asset direction
 
-### Own assets, guided by Counter-Strike 1.6
-- Create Counter-Strike: Memories' own character models, weapon models, maps, geometry, textures, and materials.
-- Use Counter-Strike 1.6 as the visual and gameplay reference for the recognizable design, proportions, silhouette, layouts, spatial relationships, and atmosphere.
-- Do not treat extracted original game files as the finished, distributable project assets.
-- Keep proprietary original game files and extracted reference assets out of the public GitHub repository. Use references only where lawfully obtained and permitted.
-- Independently create project meshes, details, textures, and materials. Do not assume that a small modification or conversion of a copyrighted asset makes it freely distributable.
-- Before public release, verify rights and permissions for references and final assets; obtain permission or replace anything that cannot lawfully be distributed.
+### Import-first asset workflow, guided by Counter-Strike 1.6
+- Prefer importing suitable existing CS 1.6 reference assets over manually recreating content that can be imported reliably. This applies to maps (including GoldSrc BSP), weapon models, player models, textures, skeletons, animations, sounds, and related content.
+- Adapt imported content to Unity with repeatable, maintainable import tooling. Preserve original geometry, scale, proportions, UVs, texture alignment, model structure, skeletons, animations, recognizable silhouettes, and gameplay identity wherever the source format supports them.
+- Modernize the technical presentation and integration (materials, rendering, lighting, collision, runtime systems, and asset organization) without changing the recognizable CS 1.6 identity or gameplay-critical dimensions.
+- Do not assume a direct import is automatically complete: validate coordinate systems, pivots, entity transforms, collision, animation rigs, material assignments, sound formats, and runtime behavior as applicable.
+- Keep proprietary original files and extracted reference assets local-only and out of the public GitHub repository. Use them only where lawfully obtained and permitted.
+- Importing, converting, modifying, or locally using an asset does not grant redistribution rights. Before public release, verify rights and permissions for every reference and final asset; obtain permission or replace anything that cannot lawfully be distributed.
+- Where original content cannot be lawfully redistributed, create or commission project-owned replacements using verified reference measurements and preserve provenance records.
 
 ### Map production order
 - The first map to produce is **de_dust2**.

@@ -18,16 +18,15 @@ Create a modern, technically maintained game that faithfully preserves the recog
 - Keep gameplay boundaries sensible so a later player-hosted Listen Server can be added without rewriting the game. Intended target: up to 10 players (host + 9), without requiring our own dedicated-server infrastructure.
 - Do not promise free relay, automatic NAT traversal, or reliable connectivity until verified.
 
-### Original project assets guided by Counter-Strike 1.6
-The approved artistic and asset-production direction is to create our own Counter-Strike: Memories assets, using the original Counter-Strike 1.6 content as a visual and gameplay reference—not simply importing the original assets as the finished project content.
+### Import-first asset workflow guided by Counter-Strike 1.6
+The approved default is to import suitable existing reference content and adapt it to Unity, rather than manually rebuilding content that can be imported reliably. This includes GoldSrc BSP maps, weapon and player models, textures, skeletons, animations, sounds, and related assets.
 
-- **Characters:** Study the original player models as references for proportions, silhouette, recognizable design features, clothing layout, and overall visual identity. Build new character meshes and details independently; create our own textures and materials.
-- **Weapons:** Apply the same approach to weapon models: preserve the recognizable shape, proportions, and defining visual details while independently producing the project geometry, textures, and materials.
-- **Maps:** Use classic maps as references for their recognizable layout, routes, spatial relationships, gameplay positions, and atmosphere. Rebuild the environment with independently created geometry, textures, materials, lighting, and presentation rather than treating extracted original map files as distributable project assets.
-- The goal is for players to immediately recognize the visual identity and feel of Counter-Strike 1.6, while the actual project assets are independently created and maintained by Counter-Strike: Memories.
-- Original game files may be inspected or used locally as references only where they have been lawfully obtained and their use is permitted. Keep proprietary source files and extracted assets outside the public GitHub repository.
-- Do not assume that recreating, modifying, converting, or closely matching an original asset automatically makes the result legally independent or freely redistributable. Copyright and other applicable rights can also affect highly similar reproductions, designs, maps, and distinctive content.
-- Before public release, review the provenance and legal status of all references and final assets. Obtain permission where required, or revise/replace anything that cannot lawfully be distributed. Keep records of asset authorship, source references, licenses, and permissions.
+- Build repeatable import tools/pipelines for the source formats actually used. Preserve source geometry, scale, proportions, UVs, texture alignment, model structure, skeletons, animations, and recognizable visual identity wherever technically supported.
+- Adapt imported content for Unity: coordinate conversion, pivots and entity transforms, materials, lighting, collision, animation/runtime integration, sound formats, and content organization.
+- Import does not mean blindly treating source files as production-ready. Validate each format and each imported asset, and retain source-based analyzers and measurements as independent fidelity checks.
+- Keep proprietary original files and extracted reference assets local-only and outside the public GitHub repository. Use them only where lawfully obtained and permitted.
+- Conversion, modification, or local import does not grant redistribution rights. Before public release, verify rights and permissions for every reference and final asset; obtain permission or replace anything that cannot lawfully be distributed.
+- Where content cannot lawfully be redistributed, create or commission project-owned replacements guided by verified reference measurements. Keep clear asset provenance and license/permission records.
 
 ### Geometry and proportion fidelity — mandatory
 Modernize rendering quality, not the underlying spatial identity of Counter-Strike 1.6. Faithfulness to the original geometry, dimensions, and proportions is a core project requirement.
@@ -103,17 +102,18 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 - [x] Run standing/crouched clearance and static world-BSP sightline probes along the rebuilt grounded centerlines; document sampling and dynamic-occluder limits.\n- [x] Replace collision-clear but airborne simplified polylines with continuous ground-supported graph paths and regenerate route, clearance, and sightline references.
 - [x] Generate a source-hash-bound, read-only world-model surface inventory for upward faces, stair-tread clusters, and ramp candidates; sample candidate centers against the standing collision hull and keep detailed source-derived geometry local-only. Full player-footprint verification remains pending.
 - [ ] Measure and cross-check exact route lengths, sightlines, choke points, stairs, ramps, and map clearances against the player collision dimensions. Record provisional versus verified values.
-- [ ] Build an independently authored de_dust2 Unity scene with matching geometry, collision, navigation, lighting, sky, and environment.
+- [ ] Build and validate a local-only GoldSrc BSP-to-Unity import pipeline for de_dust2, preserving world geometry, UVs, texture assignments, brush submodels, entity transforms, and source scale; keep proprietary imported content out of the public repository.
+- [ ] Adapt imported Dust2 content to Unity materials, lighting, collision, navigation, sky, and runtime gameplay systems; retain the existing BSP analyzers and source-measured references as fidelity checks.
 
 - [x] Convert measured spawn entity origins into Unity CharacterController feet-root positions using the source-derived +1 GU spawn lift and 36 GU hull half-height; preserve raw BSP origins in the reference data.
 - [x] Add source-measured gameplay layout data and a guarded Editor builder for 40 spawns, two bombsite triggers, two team-restricted buy zones, C4 objective creation, and CSMMatchManager wiring; no original map geometry is imported.
 - [ ] Execute the gameplay-layout builder in the saved production scene and validate all generated entities and manager references.
-- [ ] Create and refine project-owned Dust2 materials, textures, environment meshes, and decorative assets while preserving the original spatial identity.
+- [ ] Refine imported Dust2 materials, textures, environment presentation, and any necessary project-owned replacement assets while preserving the original spatial identity.
 - [ ] Establish repeatable map scene loading and content organization.
 - [ ] After de_dust2 is complete, apply the validated process to the remaining classic maps.
 - [ ] Implement classic weapon roster: pistols, shotguns, SMGs, rifles, sniper rifles, machine gun, and knife.
 - [ ] Implement HE, flashbang, and smoke grenades.
-- [ ] Original project character and weapon models, textures, materials, animations, and third-person presentation, guided by CS 1.6 visual references and preserving verified original proportions.
+- [ ] Establish repeatable import and Unity-adaptation workflows for the supplied CS 1.6 weapon and player models, including textures, materials, skeletons, animations, pivots, and third-person presentation; preserve verified original proportions and validate redistribution rights.
 - [ ] Audio: weapons, footsteps, reloads, impacts, radio, voice lines, music, and environment.
 - [ ] Maintain clear asset provenance and license/permission records.
 - [ ] Validate recreated maps and models against reference measurements and comparison captures.
