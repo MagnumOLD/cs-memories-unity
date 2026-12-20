@@ -33,8 +33,22 @@ def validate_package(analysis_path, texture_manifest_path, entity_manifest_path,
     source_models=analysis.get("models") or []
     if len(model_records)!=len(source_models) or not model_records:
         raise ValueError("Exported model count does not match the BSP analysis")
-    if len(entity_manifest.get("brush_model_entities") or [])!=len(analysis.get("brush_model_entities") or []):
+    source_brush_entities=analysis.get("brush_model_entities") or []
+    manifest_brush_entities=entity_manifest.get("brush_model_entities") or []
+    if len(manifest_brush_entities)!=len(source_brush_entities):
         raise ValueError("Inline brush entity count differs from the BSP analysis")
+    for source_entity, manifest_entity in zip(source_brush_entities,manifest_brush_entities):
+        for field in ("entity_index","classname","model_index","targetname","origin","angles","angle","properties"):
+            if manifest_entity.get(field)!=source_entity.get(field):
+                raise ValueError(f"Inline brush entity {source_entity.get('entity_index')} field {field} differs from the source BSP analysis")
+    source_bomb_targets=analysis.get("bomb_target_entities") or []
+    manifest_bomb_targets=entity_manifest.get("bomb_target_entities") or []
+    if len(manifest_bomb_targets)!=len(source_bomb_targets):
+        raise ValueError("Bomb-target entity count differs from the BSP analysis")
+    for source_entity, manifest_entity in zip(source_bomb_targets,manifest_bomb_targets):
+        for field in ("entity_index","classname","model_index","targetname","target","properties"):
+            if manifest_entity.get(field)!=source_entity.get(field):
+                raise ValueError(f"Bomb-target entity {source_entity.get('entity_index')} field {field} differs from the source BSP analysis")
     total_vertices=0; total_faces=0; files=[]
     for record in model_records:
         index=record.get("model_index")
@@ -145,7 +159,13 @@ def validate_package(analysis_path, texture_manifest_path, entity_manifest_path,
             "matched_external_texture_slots":texture_manifest.get("matched_external_texture_count"),
             "missing_external_texture_names":texture_manifest.get("missing_external_texture_names",[]),
             "spawn_entities":len(entity_manifest.get("spawn_entities") or []),
-            "bomb_target_entities":len(entity_manifest.get("bomb_target_entities") or [])
+            "bomb_target_entities":len(manifest_bomb_targets),
+            "inline_entity_keyvalue_pairs":sum(len(entity.get("properties") or []) for entity in manifest_brush_entities),
+            "trigger_only_breakables":sum(1 for entity in manifest_brush_entities
+                if entity.get("classname")=="func_breakable" and any(
+                    prop.get("key")=="spawnflags" and (int(prop.get("value","0")) & 1)!=0
+                    for prop in entity.get("properties") or [])),
+            "bomb_target_links":sum(1 for entity in manifest_bomb_targets if entity.get("target"))
         },
         "collision_hulls":{"plane_count":plane_count,"clipnode_count":clipnode_count,
                            "collision_model_count":collision_model_count,
@@ -155,7 +175,7 @@ def validate_package(analysis_path, texture_manifest_path, entity_manifest_path,
         "coordinate_conversion":"Unity(x,y,z) = GoldSrc(x,z,y) * 0.0254",
         "brush_transform_policy":"Identity placement is accepted only after zero model pivots and absent entity origin/angle keys are verified.",
         "files":file_records,
-        "limitations":["Clipnode trace data is exported, but CSMPlayerController movement integration is still pending.","No Unity Editor scene build or Play Mode movement validation is performed by this validator.","Local-only proprietary reference assets; do not redistribute without rights."]
+        "limitations":["CSMPlayerController has source-level clipnode integration, but Unity Editor compilation and Play Mode movement validation have not been performed.","Imported inline entity keyvalues are preserved as metadata; target dispatch and entity-specific behavior are not yet implemented.","Local-only proprietary reference assets; do not redistribute without rights."]
     }
     if output_path:
         output_path.parent.mkdir(parents=True,exist_ok=True)

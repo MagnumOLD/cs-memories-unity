@@ -192,7 +192,7 @@ namespace CounterStrikeMemories.Editor
                 "; source entity metadata: " + inlineRoot.GetComponentsInChildren<CSMGoldSrcBrushEntityMetadata>(true).Length +
                 "; hidden trigger renderers: " + hiddenTriggerRendererCount +
                 ". Inline transforms are identity only because this Dust2 BSP has zero model pivots and no entity origin/angle keys. " +
-                "The source-hash-verified clipnode query is attached; PlayerController movement integration and breakable behavior remain pending.");
+                "The source-hash-verified clipnode query and source-level PlayerController movement integration are present; Unity runtime verification and entity-specific behavior remain pending.");
         }
 
         [MenuItem("Counter-Strike Memories/Validate de_dust2 Local Reference Preview")]

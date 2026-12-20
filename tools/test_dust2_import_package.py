@@ -45,6 +45,21 @@ class ImportPackageTests(unittest.TestCase):
             root=Path(td); a,t,e,m,tx,cd,cm,cv=self.make_package(root,False)
             with self.assertRaisesRegex(ValueError,"MTL texture reference"):
                 MODULE.validate_package(a,t,e,m,tx,cd,cm,cv)
+    def test_rejects_mismatched_inline_entity_keyvalues(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); a,t,e,m,tx,cd,cm,cv=self.make_package(root)
+            analysis=json.loads(a.read_text())
+            entity={"entity_index":7,"classname":"func_breakable","model_index":0,"origin":None,
+                    "angles":None,"angle":None,"targetname":"tgt_a",
+                    "properties":[{"key":"health","value":"1"},{"key":"spawnflags","value":"1"}]}
+            analysis["brush_model_entities"]=[entity]
+            a.write_text(json.dumps(analysis))
+            manifest=json.loads(e.read_text()); manifest["brush_model_entities"]=[dict(entity)]
+            manifest["brush_model_entities"][0]["properties"][0]["value"]="10"
+            e.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError,"properties differs from the source BSP analysis"):
+                MODULE.validate_package(a,t,e,m,tx,cd,cm,cv)
+
     def test_rejects_nonzero_brush_transform(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); a,t,e,m,tx,cd,cm,cv=self.make_package(root)

@@ -144,6 +144,14 @@ require("Assets/_Project/Scripts/Match/CSMSpawnPoint.cs", "team spawn point")
 require("Assets/_Project/Scripts/Match/CSMBuyZone.cs", "buy zone")
 require("Assets/_Project/Scripts/Match/CSMBombSite.cs", "bomb site")
 require("Assets/_Project/Scripts/Match/CSMHostageRescueZone.cs", "hostage rescue zone")
+entityMetadata = require("Assets/_Project/Scripts/Maps/CSMGoldSrcBrushEntityMetadata.cs", "GoldSrc brush entity metadata")
+for token in ("KeyValue", "IsTriggerOnlyBreakable", "GetValue", "GetInt", "GetFloat", "Configure"):
+    if entityMetadata and token not in entityMetadata:
+        errors.append(f"GoldSrc brush entity metadata is missing: {token}")
+dust2_builder = require("Assets/_Project/Editor/CSMDust2SceneBuilder.cs", "Dust2 reference scene builder")
+for token in ("CSMGoldSrcBrushEntityMetadata", "record.properties", "breakableCount != 10", "bombTargetCount != 2"):
+    if dust2_builder and token not in dust2_builder:
+        errors.append(f"Dust2 scene builder is missing entity metadata validation: {token}")
 
 require("DEVELOPMENT_RULES.md", "development rules")
 require("docs/APPROVED_PROJECT_DECISIONS.md", "approved project decisions")
