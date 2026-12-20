@@ -92,13 +92,14 @@ def validate_package(analysis_path, texture_manifest_path, entity_manifest_path,
         if record.get("masked") and raw[16]!=32:
             raise ValueError(f"Masked texture does not have an alpha channel: {texture_path.name}")
         files.append(texture_path)
-    files.extend((analysis_path,texture_manifest_path,entity_manifest_path))
+    files.extend((texture_manifest_path,entity_manifest_path))
     file_records=[]
     for path in sorted(set(p.resolve() for p in files),key=lambda p:p.as_posix().lower()):
         file_records.append({"path":path.name,"bytes":path.stat().st_size,"sha256":sha256(path)})
     report={
         "schema_version":1,"map":"de_dust2",
         "source_bsp":{"sha256":source_hash,"bsp_version":analysis.get("source",{}).get("bsp_version"),"bytes":analysis.get("source",{}).get("size_bytes")},
+        "source_analysis":{"file":analysis_path.name,"sha256":sha256(analysis_path)},
         "verified_counts":{
             "bsp_models":len(model_records),"inline_brush_entities":len(entity_manifest.get("brush_model_entities") or []),
             "faces":total_faces,"vertices":total_vertices,"textures":len(texture_records),
