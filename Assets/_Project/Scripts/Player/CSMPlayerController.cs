@@ -127,7 +127,13 @@ namespace CounterStrikeMemories.Player
             bool jumpPressed = jumpHeld && !jumpWasHeld;
             jumpWasHeld = jumpHeld;
 
-            if (!movementLocked){UpdateCrouch(deltaTime);SimulateMovement(deltaTime,jumpPressed,jumpHeld);}
+            if (!movementLocked)
+            {
+                if (goldSrcCollisionWorld != null)
+                    goldSrcGrounded = CategorizeGoldSrcGround();
+                UpdateCrouch(deltaTime);
+                SimulateMovement(deltaTime, jumpPressed, jumpHeld);
+            }
         }
 
         private void LockCursor(bool value)
