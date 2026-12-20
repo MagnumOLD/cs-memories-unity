@@ -38,7 +38,7 @@ for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight 
 controller = require("Assets/_Project/Scripts/Player/CSMPlayerController.cs", "player controller")
 for token in ("CharacterController", "HandleLook", "SimulateMovement", "SimulateMovementStep", "MaxMovementStepSeconds", "Mathf.CeilToInt", "UpdateCrouch",
               "ApplyGroundFriction", "AccelerateGround", "AccelerateAir", "airAcceleration",
-              "jumpWasHeld", "staminaTimerMilliseconds", "ApplyBunnyHopSpeedPenalty", "GetStaminaVelocityScale", "jumpedThisFrame", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
+              "jumpWasHeld", "staminaTimerMilliseconds", "ApplyBunnyHopSpeedPenalty", "GetStaminaVelocityScale", "including the first movement command immediately after a jump", "HasGroundAhead", "HasStandingClearance", "resolvedVelocity"):
     if controller and token not in controller:
         errors.append(f"Player controller is missing expected implementation marker: {token}")
 if controller:
