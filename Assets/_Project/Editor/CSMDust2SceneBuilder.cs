@@ -9,8 +9,8 @@ namespace CounterStrikeMemories.Editor
 {
     public static class CSMDust2SceneBuilder
     {
-        private const string WorldModelPath = "Assets/_Project/Art/Maps/de_dust2_REFERENCE_PREVIEW/ReferenceLocal/model_00.obj";
-        private const string ScenePath = "Assets/_Project/Scenes/de_dust2_REFERENCE_PREVIEW_ReferencePreview.unity";
+        private const string WorldModelPath = "Assets/_Project/Art/Maps/de_dust2/ReferenceLocal/model_00.obj";
+        private const string ScenePath = "Assets/_Project/Scenes/de_dust2_ReferencePreview.unity";
         private const string MapRootName = "de_dust2_REFERENCE_PREVIEW";
 
         [MenuItem("Counter-Strike Memories/Build de_dust2 Local Reference Preview")]
