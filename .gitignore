@@ -31,7 +31,6 @@ Thumbs.db
 *.unitypackage
 *.app
 *.exe
-*.dll
 
 # Local-only reference material and secrets
 /LocalReferenceAssets/
