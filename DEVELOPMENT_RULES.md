@@ -1,0 +1,77 @@
+# Development Rules — Counter-Strike: Memories
+
+These rules define how the project is planned, implemented, tested, and maintained. The goal is to avoid wasted work, unnecessary rewrites, and scope drift.
+
+## 1. Plan before implementation
+- Before each substantial task, inspect the current project state and relevant existing solutions.
+- Present a concrete plan, expected result, affected areas, and meaningful risks.
+- Wait for the user's explicit approval ("Одобряю, приступай") before substantial changes.
+- Do not silently change the agreed direction or expand the scope.
+
+## 2. Work in complete stages
+- Execute an approved stage as a coherent unit; avoid unnecessary micro-updates and repeated confirmations.
+- After implementation, run the relevant checks, fix issues within the approved scope, and report the consolidated result.
+- If a blocker requires a material change of direction or scope, stop and explain it before proceeding.
+
+## 3. Protect working project state
+- Do not rewrite working systems without a clear technical reason.
+- Do not delete useful code, assets, history, branches, or project data without explicit approval.
+- Keep changes limited to the agreed scope; unrelated cleanup is not part of a task.
+- Do not hide defects with temporary workarounds or claim a fix without verification.
+
+## 4. Architecture: Offline First, Network Later
+- Build a complete offline single-player foundation first.
+- Design gameplay boundaries with future multiplayer in mind, but do not add networking SDKs, RPCs, replication, or speculative abstractions prematurely.
+- Keep input, gameplay simulation/rules, and visual presentation appropriately separated.
+- Give important gameplay actions and state explicit interfaces so they can later support host authority, prediction/reconciliation, hit validation, and lag compensation.
+- The intended future model is a Listen Server / player-hosted match for up to 10 players (host + 9), without requiring our own dedicated-server infrastructure.
+- Do not promise free relay, automatic NAT traversal, or universal connectivity until tested. Select the networking stack only after the offline foundation and a practical proof of concept.
+
+## 5. Reuse proven solutions responsibly
+- Prefer suitable, maintained, compatible existing components over rebuilding commodity systems.
+- Verify technical compatibility, maintenance status, licensing, redistribution rights, and platform constraints before adoption.
+- Do not add dependencies merely because they appear to save time.
+
+## 6. Preserve the identity and feel of Counter-Strike 1.6
+The objective is to modernize the technical foundation without turning the game into a different shooter. Preserve and validate, as closely as practical:
+- movement, input response, mouse feel, and overall control;
+- weapon behavior, firing, recoil, spread, reload, and hit registration;
+- recognizable player and weapon models, animations, sounds, maps, geometry, textures, lighting, and atmosphere.
+
+Any intentional departure from the original feel must be discussed and approved.
+
+## 7. Verify results, not just builds
+- Run compilation/build checks and relevant automated tests.
+- Test gameplay behavior in-engine whenever feasible; a successful build alone does not prove a feature works.
+- Check regressions in adjacent systems affected by the change.
+- Clearly distinguish verified results, partial checks, assumptions, and untested areas.
+
+## 8. GitHub and change management
+- GitHub is the primary project workspace; use automation where practical to minimize unnecessary local setup.
+- Use clear branch names and focused commit messages.
+- Keep `main` in a usable, reviewable state.
+- Do not merge into `main`, delete branches, or remove project history without explicit approval.
+- Do not publish assets, code, or archives unless their licenses permit the intended use and redistribution.
+- Keep secrets, credentials, and private data out of the public repository.
+
+## 9. Avoid wasted effort
+- Do not reopen settled decisions without new evidence or a concrete technical reason.
+- Do not create mockups, demos, or prototypes that do not advance an agreed goal.
+- Avoid needless complexity, duplicated systems, and premature optimization.
+- When a faster, simpler, and reliable approach exists, explain it and recommend it directly.
+
+## 10. Be accurate and transparent
+- Never present assumptions as facts.
+- Do not claim that something was implemented, tested, fixed, or is compatible unless there is evidence.
+- Be explicit about limitations, costs, licensing uncertainty, and unresolved risks.
+- Do not promise performance, multiplayer reliability, or third-party service availability before measurement.
+
+## Standard work cycle
+1. Analyze the task and current repository state.
+2. Present the plan, scope, expected outcome, and risks.
+3. Obtain explicit approval for substantial work.
+4. Implement the approved scope as a complete stage.
+5. Run relevant checks and fix in-scope defects.
+6. Report what changed, files affected, checks performed, remaining issues, and direct GitHub links.
+
+These rules apply throughout the project unless the user explicitly approves a change.
