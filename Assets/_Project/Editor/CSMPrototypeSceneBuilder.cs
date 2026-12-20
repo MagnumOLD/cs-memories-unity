@@ -183,6 +183,9 @@ namespace CounterStrikeMemories.Editor
             BoxCollider volume = ladder.AddComponent<BoxCollider>();
             volume.isTrigger = true;
             volume.size = new Vector3(1.2f, 4f, 0.5f);
+            Rigidbody body = ladder.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
             ladder.AddComponent<CSMLadderVolume>();
 
             Block("Ladder Left Rail", new Vector3(9.55f, 2f, -10f), new Vector3(0.08f, 4f, 0.08f), accent, false);

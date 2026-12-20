@@ -282,7 +282,7 @@ namespace CounterStrikeMemories.Player
                 verticalVelocity = -gravity * deltaTime * 0.5f;
                 ApplyBunnyHopSpeedPenalty();
 
-                // CS 1.6 fuser2 scales only the new vertical jump impulse.
+                // PM_Jump scales the new vertical impulse; PM_WalkMove's horizontal penalty is handled separately.
                 verticalVelocity = jumpVelocity * GetStaminaVelocityScale();
                 staminaTimerMilliseconds = GoldSrcMovementConstants.JumpStaminaTimerMilliseconds;
                 grounded = false;

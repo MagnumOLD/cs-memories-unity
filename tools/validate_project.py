@@ -77,7 +77,7 @@ builder = require("Assets/_Project/Editor/CSMPrototypeSceneBuilder.cs", "prototy
 for token in ("MovementPrototype.unity", "Build Movement Prototype Scene", "CharacterController",
               "CreatePrimitive", "GoldSrcMovementConstants.ToMeters", "18 GU Step Test",
               "JumpHeight", "Crouch Tunnel Roof", "BuildEdgeFrictionTest",
-              "BuildSlopeTests", "30 Degree Slope Test", "45 Degree Slope Limit Test", "46 Degree Steep Slope Test", "BuildLadderTest", "GoldSrc Ladder Test", "Quaternion.identity",
+              "BuildSlopeTests", "30 Degree Slope Test", "45 Degree Slope Limit Test", "46 Degree Steep Slope Test", "BuildLadderTest", "GoldSrc Ladder Test", "Quaternion.identity", "body.isKinematic = true", "body.useGravity = false",
               "camera.fieldOfView = 74f"):
     if builder and token not in builder:
         errors.append(f"Scene builder is missing expected implementation marker: {token}")
