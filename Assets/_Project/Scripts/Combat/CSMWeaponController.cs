@@ -23,7 +23,7 @@ namespace CounterStrikeMemories.Combat {
   public bool IsReloading=>reloadRoutine!=null;
   public CSMWeaponDefinition ActiveWeaponDefinition=>activeWeapon!=null?activeWeapon.definition:null;
   public event System.Action<CSMWeaponDefinition> WeaponChanged;
-  public event Action<CSMWeaponDefinition> WeaponFired;
+  public event System.Action<CSMWeaponDefinition> WeaponFired;
   public event Action<CSMWeaponDefinition> ReloadStarted;
   public event Action<CSMWeaponDefinition> ReloadFinished;
   public event Action<CSMWeaponDefinition> ReloadCancelled;
@@ -131,12 +131,13 @@ namespace CounterStrikeMemories.Combat {
   }
   void DropActiveWeapon(){
    if(activeWeapon==null||activeWeapon.definition.PickupPrefab==null)return;
-   WeaponState dropped=activeWeapon;inventory.Remove(dropped);activeWeapon=null;CancelReload();
+   WeaponState dropped=activeWeapon;inventory.Remove(dropped);CancelReload();activeWeapon=null;
    DropState(dropped,playerCamera.transform.position+playerCamera.transform.forward*0.8f);
    if(inventory.Count>0){
     activeWeapon=inventory[0];activeWeapon.accuracy=activeWeapon.definition.InitialAccuracy;
     activeWeapon.shotsFired=0;activeWeapon.lastShotTime=-1f;ApplyMovementSpeed();
    }else ApplyMovementSpeed();
+   WeaponChanged?.Invoke(activeWeapon!=null?activeWeapon.definition:null);
   }
   void DropState(WeaponState state,Vector3 position){
    if(state.definition.PickupPrefab==null)return;
