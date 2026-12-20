@@ -1,34 +1,36 @@
-# GoldSrc BSP v30 analysis tool
+# GoldSrc BSP v30 analysis and geometry export
 
-`tools/analyze_goldsrc_bsp.py` is a read-only, dependency-free parser for the
-GoldSrc BSP v30 structure used by Counter-Strike 1.6.
+`tools/analyze_goldsrc_bsp.py` reads a GoldSrc BSP v30 file without modifying it.
+It writes a JSON report containing raw GoldSrc vertex coordinates, face
+polygons, texture references and dimensions, texinfo vectors, model face
+ranges, and entity data.
+
+`tools/export_goldsrc_bsp_obj.py` converts the world model (model 0) from that
+JSON report into Wavefront OBJ/MTL. It converts GoldSrc coordinates to Unity
+metres using 1 GU = 0.0254 m and maps GoldSrc Z-up to Unity Y-up. It reverses
+polygon winding to account for the handedness change and calculates texture
+UVs from BSP texinfo vectors.
 
 ## Usage
 
 ```bash
 python tools/analyze_goldsrc_bsp.py /path/to/de_dust2.bsp
+python tools/export_goldsrc_bsp_obj.py /path/to/de_dust2.analysis.json
 ```
 
-It writes `de_dust2.analysis.json` beside the input unless `--output` is used.
-The JSON contains raw GoldSrc vertex coordinates, face polygons and texture
-references, model face ranges, entity key/value data, player spawn entities,
-bomb-target entities, and vertex bounds.
+The generated OBJ can be imported as a model asset in Unity. MTL entries are
+neutral placeholders only; they are not extracted original textures and must
+be replaced by project-owned materials and textures.
 
-## Important boundaries
+## Boundaries
 
-- The parser never modifies the BSP.
-- It does not convert axes or units; raw coordinates remain authoritative.
-- It does not infer brush volumes, collision hulls, visibility, navigation, or
-  final Unity scene setup from vertex bounds alone.
-- Entity-based spawn and bomb-target summaries are only as complete as the
-  entity lump. Some gameplay volumes are brush models referenced by entities;
-  those need to be resolved against model face ranges and BSP geometry in the
-  next extraction step.
-- Output is analysis data, not a finished or faithful Unity map.
-
-## Validation
-
-`tools/test_bsp_parser.py` builds a tiny synthetic BSP v30 fixture in memory
-and checks header handling, face-to-edge-to-vertex reconstruction, texture
-lookup, model ranges, and spawn entity parsing. It does not claim to validate
-the original de_dust2 BSP itself.
+- The source BSP remains unchanged and must stay local-only.
+- The exporter currently emits world model 0. Brush submodels such as doors and
+  objective volumes are reported in model/entity data but are not yet assembled
+  into independent scene objects.
+- Collision hulls, visibility, navigation, lighting, and special surface
+  behavior require separate processing; the OBJ is structural render geometry,
+  not a finished playable map.
+- Runtime gameplay testing remains owner-controlled.
+- Tests use a synthetic BSP fixture and do not claim to validate the original
+  de_dust2 file.

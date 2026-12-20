@@ -45,7 +45,7 @@ class BspParserTests(unittest.TestCase):
         self.assertEqual(result["faces"][0]["vertex_indices"], [0,1,2])
         self.assertEqual(result["faces"][0]["texture"], "TEST")
         self.assertEqual(result["spawn_entities"][0]["origin"], [1.0,2.0,3.0])
-        self.assertEqual(result["vertex_bounds_goldsrc"]["maxs"], [1.0,1.0,0.0])
+        self.assertEqual(result["vertex_bounds_goldsrc"]["maxs"], [1.0,1.0,0.0])\n            from_export = __import__("export_goldsrc_bsp_obj")\n            obj = Path(td) / "fixture.obj"\n            exported = from_export.export_world_obj(result, obj)\n            self.assertEqual(exported["world_face_count"], 1)\n            self.assertIn("v 0.0000000 0.0000000 0.0000000", obj.read_text())\n            self.assertTrue(obj.with_suffix(".mtl").exists())
 
     def test_rejects_non_v30_file(self):
         with tempfile.TemporaryDirectory() as td:
