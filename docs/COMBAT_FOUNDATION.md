@@ -11,7 +11,7 @@ This is an offline foundation. The initial optional first-person presentation ad
 1. Create a weapon asset using Assets > Create > Counter-Strike Memories > Weapon Definition.
 2. Configure weapon identity, slot, fire mode, RPM, damage, range in GoldSrc units, spread, recoil, magazine, reserve, and reload time.
 3. Add CSMWeaponController to the player root. Assign its camera, root transform, and starting primary/secondary definitions.
-4. Optionally add CSMWeaponViewModel to the player root. Assign the same player camera used by CSMWeaponController and an AudioSource for presentation audio. Configure each weapon definition's first-person prefab, local position/rotation/scale, and optional fire/reload/draw clips. The prefab should contain an Animator whose controller uses the configurable Draw, Fire, and Reload trigger names (or change those names on CSMWeaponViewModel). Leave the prefab unset until its source model has been correctly identified and converted.
+4. Optionally add CSMWeaponViewModel to the player root. Assign the same player camera used by CSMWeaponController and an AudioSource for presentation audio. Configure each weapon definition's first-person prefab, local position/rotation/scale, and optional fire/reload/draw clips. The prefab should contain an Animator whose controller uses the configurable Draw, Fire, Reload, ReloadFinished, and ReloadCancelled trigger names (or change those names on CSMWeaponViewModel). Leave the prefab unset until its source model has been correctly identified and converted.
 5. Add CSMHealthArmor to damageable player or bot roots. Set health, armor, helmet, and auto-respawn.
 6. Add CSMHitbox to individual colliders when a distinct hit region or multiplier is needed.
 7. Add CSMWeaponPickup to a pickup prefab with a collider and weapon definition. Its collider is configured as a trigger.
@@ -70,7 +70,7 @@ No proprietary game assets are included. Unity compilation, Play Mode, and live 
 
 ## First-person weapon presentation
 
-`CSMWeaponViewModel` is a presentation-only component. It subscribes to notifications from `CSMWeaponController` and creates the selected definition's optional prefab as a child of the player camera. It reacts to weapon changes, successful shots, and reload starts. The controller remains authoritative for weapon identity, ammunition, fire cadence, reload completion/cancellation, hit resolution, and recoil.
+`CSMWeaponViewModel` is a presentation-only component. It subscribes to notifications from `CSMWeaponController` and creates the selected definition's optional prefab as a child of the player camera. It reacts to weapon changes, successful shots, reload starts, and reload completion/cancellation. The controller remains authoritative for weapon identity, ammunition, fire cadence, reload completion/cancellation, hit resolution, and recoil.
 
 Presentation fields are optional, so existing weapon definitions and combat-only setups continue to work without view-model assets. The view-model component does not parse GoldSrc MDL files at runtime. Imported prefabs and animation clips must be produced by the asset pipeline after the source model identity has been verified. No friend-supplied proprietary model or audio files are stored in this repository.
 
