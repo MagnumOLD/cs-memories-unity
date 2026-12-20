@@ -16,7 +16,7 @@ def safe_name(value):
     name = re.sub(r"[^A-Za-z0-9_]+", "_", value or "missing_texture").strip("_")
     return name or "missing_texture"
 
-def export_model_obj(report, output, model_index):
+def export_model_obj(report, output, model_index, texture_dir=None):
     vertices = report["vertices_goldsrc"]
     faces = report["faces"]
     models = report["models"]
@@ -66,10 +66,28 @@ def export_model_obj(report, output, model_index):
             polygon.reverse()
             obj.write("f " + " ".join(f"{v}/{uv}" for v, uv in polygon) + "\n")
 
+    material_textures = {}
+    for face in model_faces:
+        texture_index = face["texture_index"]
+        texture = textures[texture_index] if 0 <= texture_index < len(textures) else None
+        material_textures[material_names[face["index"]]] = texture
+
     with mtl_path.open("w", encoding="utf-8", newline="\n") as mtl:
-        mtl.write("# Placeholder materials only; create project-owned Unity materials.\n")
+        mtl.write("# Generated material slots; source texture pixels remain local-only.\n")
         for name in sorted(set(material_names.values())):
-            mtl.write(f"newmtl {name}\nKd 0.8 0.8 0.8\nKa 0.2 0.2 0.2\n\n")
+            texture = material_textures.get(name)
+            texture_file = None
+            if texture_dir is not None and texture is not None and texture.get("name"):
+                candidate = texture_dir / (safe_name(texture["name"]) + ".tga")
+                if candidate.is_file():
+                    import os
+                    texture_file = Path(os.path.relpath(candidate, output.parent)).as_posix()
+            mtl.write(f"newmtl {name}\nKd 0.8 0.8 0.8\nKa 0.2 0.2 0.2\n")
+            if texture_file:
+                mtl.write(f"map_Kd {texture_file}\n")
+                if texture.get("name", "").startswith("{"):
+                    mtl.write(f"map_d {texture_file}\n")
+            mtl.write("\n")
     return {
         "model_index": model_index,
         "obj": output.name,
@@ -81,16 +99,17 @@ def export_model_obj(report, output, model_index):
         "goldsrc_origin": model["origin"],
     }
 
-def export_all_models(report, output_dir):
+def export_all_models(report, output_dir, texture_dir=None):
     output_dir.mkdir(parents=True, exist_ok=True)
     model_exports = []
     for model in report["models"]:
         index = model["index"]
         output = output_dir / f"model_{index:02d}.obj"
-        model_exports.append(export_model_obj(report, output, index))
+        model_exports.append(export_model_obj(report, output, index, texture_dir))
     manifest = {
         "coordinate_conversion": "Unity(x,y,z) = GoldSrc(x,z,y) * 0.0254",
         "models": model_exports,
+        "texture_directory": str(texture_dir) if texture_dir is not None else None,
         "brush_model_entities": report.get("brush_model_entities", []),
         "spawn_entities": report.get("spawn_entities", []),
         "bomb_target_entities": report.get("bomb_target_entities", []),
@@ -110,10 +129,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("analysis_json", type=Path)
     parser.add_argument("-o", "--output-dir", type=Path)
+    parser.add_argument("--texture-dir", type=Path, help="Local directory containing extracted <texture>.tga files")
     args = parser.parse_args()
     report = json.loads(args.analysis_json.read_text(encoding="utf-8"))
     output_dir = args.output_dir or args.analysis_json.parent / (args.analysis_json.stem + "_models")
-    print(json.dumps(export_all_models(report, output_dir), indent=2))
+    print(json.dumps(export_all_models(report, output_dir, args.texture_dir), indent=2))
 
 if __name__ == "__main__":
     main()

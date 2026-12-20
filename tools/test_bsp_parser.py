@@ -52,9 +52,13 @@ class BspParserTests(unittest.TestCase):
             path.write_bytes(make_bsp())
             result = MODULE.parse_bsp(path)
             output_dir = Path(td) / "models"
-            exported = EXPORTER.export_all_models(result, output_dir)
+            texture_dir = Path(td) / "Textures"
+            texture_dir.mkdir()
+            (texture_dir / "TEST.tga").write_bytes(b"synthetic texture reference")
+            exported = EXPORTER.export_all_models(result, output_dir, texture_dir)
             manifest = json.loads((output_dir / "entity_manifest.json").read_text())
             model_obj = (output_dir / "model_01.obj").read_text()
+            world_mtl = (output_dir / "model_00.mtl").read_text()
             world_mtl_exists = (output_dir / "model_00.mtl").exists()
         self.assertEqual(result["summary"]["vertex_count"], 3)
         self.assertEqual(len(result["source"]["sha256"]), 64)
@@ -76,6 +80,7 @@ class BspParserTests(unittest.TestCase):
         self.assertEqual(manifest["spawn_entities"][0]["angle"], "90")
         self.assertEqual(manifest["bomb_target_entities"][0]["model_index"], 1)
         self.assertTrue(world_mtl_exists)
+        self.assertIn("map_Kd ../Textures/TEST.tga", world_mtl)
 
     def test_rejects_non_v30_file(self):
         with tempfile.TemporaryDirectory() as td:
