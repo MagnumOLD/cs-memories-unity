@@ -138,6 +138,7 @@ namespace CounterStrikeMemories.Editor
             inlineRoot.transform.SetParent(mapRoot.transform, false);
             int inlineEntityCount = 0;
             int hiddenTriggerRendererCount = 0;
+            int breakableRaycastColliderCount = 0;
             foreach (BrushEntityRecord record in manifest.brush_model_entities)
             {
                 GameObject entityObject = new GameObject(
@@ -152,6 +153,18 @@ namespace CounterStrikeMemories.Editor
                     modelAssets[record.model_index], scene);
                 modelInstance.name = "Geometry";
                 modelInstance.transform.SetParent(entityObject.transform, false);
+
+                if (record.classname == "func_breakable")
+                {
+                    MeshFilter[] breakableMeshes = modelInstance.GetComponentsInChildren<MeshFilter>(true);
+                    int entityColliderCount = AttachStaticRaycastColliders(breakableMeshes);
+                    if (entityColliderCount == 0)
+                    {
+                        Debug.LogError("A source func_breakable entity has no imported mesh for weapon raycasts: " + record.entity_index);
+                        return;
+                    }
+                    breakableRaycastColliderCount += entityColliderCount;
+                }
 
                 if (record.classname == "func_bomb_target" || record.classname == "func_buyzone")
                 {
@@ -190,6 +203,7 @@ namespace CounterStrikeMemories.Editor
                 "World mesh colliders: " + colliderCount +
                 "; inline brush entities: " + inlineEntityCount +
                 "; source entity metadata: " + inlineRoot.GetComponentsInChildren<CSMGoldSrcBrushEntityMetadata>(true).Length +
+                "; func_breakable raycast MeshColliders: " + breakableRaycastColliderCount +
                 "; hidden trigger renderers: " + hiddenTriggerRendererCount +
                 ". Inline transforms are identity only because this Dust2 BSP has zero model pivots and no entity origin/angle keys. " +
                 "The source-hash-verified clipnode query and source-level PlayerController movement integration are present; Unity runtime verification and entity-specific behavior remain pending.");
@@ -231,6 +245,7 @@ namespace CounterStrikeMemories.Editor
             int colliderCount = 0;
             int inlineEntityCount = 0;
             int inlineMeshCount = 0;
+            int breakableEntityColliderCount = 0;
             int materialSlotCount = 0;
             int texturedMaterialSlotCount = 0;
             if (mapRoot != null)
@@ -248,12 +263,21 @@ namespace CounterStrikeMemories.Editor
                     int bombTargetCount = 0;
                     foreach (CSMGoldSrcBrushEntityMetadata entity in metadata)
                     {
+                        MeshCollider[] entityColliders = entity.GetComponentsInChildren<MeshCollider>(true);
                         if (entity.ClassName == "func_breakable")
                         {
                             breakableCount++;
+                            if (entityColliders.Length == 0)
+                                errors.Add("func_breakable is missing its weapon-raycast MeshCollider at entity " + entity.EntityIndex + ".");
+                            else
+                                breakableEntityColliderCount++;
                             if (!entity.IsTriggerOnlyBreakable || entity.GetFloat("health") != 1f ||
                                 entity.GetInt("material") != 2 || entity.GetFloat("explodemagnitude") != 100f)
                                 errors.Add("func_breakable source keyvalues differ from the approved Dust2 BSP at entity " + entity.EntityIndex + ".");
+                        }
+                        else if (entity.ClassName == "func_illusionary" && entityColliders.Length != 0)
+                        {
+                            errors.Add("func_illusionary must remain non-solid for weapon raycasts at entity " + entity.EntityIndex + ".");
                         }
                         else if (entity.ClassName == "func_bomb_target")
                         {
@@ -263,6 +287,7 @@ namespace CounterStrikeMemories.Editor
                         }
                     }
                     if (breakableCount != 10) errors.Add("Expected 10 metadata-backed func_breakable entities, found " + breakableCount + ".");
+                    if (breakableEntityColliderCount != 10) errors.Add("Expected weapon-raycast colliders on all 10 func_breakable entities.");
                     if (bombTargetCount != 2) errors.Add("Expected 2 metadata-backed func_bomb_target entities, found " + bombTargetCount + ".");
                     if (inlineEntityCount != 42)
                         errors.Add("Expected 42 inline brush entity instances, found " + inlineEntityCount + ".");
@@ -388,6 +413,27 @@ namespace CounterStrikeMemories.Editor
             }
 
             return true;
+        }
+
+        private static int AttachStaticRaycastColliders(MeshFilter[] filters)
+        {
+            int count = 0;
+            foreach (MeshFilter filter in filters)
+            {
+                Mesh mesh = filter.sharedMesh;
+                if (mesh == null || mesh.vertexCount == 0)
+                    continue;
+
+                MeshCollider collider = filter.GetComponent<MeshCollider>();
+                if (collider == null)
+                    collider = filter.gameObject.AddComponent<MeshCollider>();
+                collider.sharedMesh = null;
+                collider.sharedMesh = mesh;
+                collider.convex = false;
+                filter.gameObject.isStatic = true;
+                count++;
+            }
+            return count;
         }
 
         private static bool IsZero(float[] value)
