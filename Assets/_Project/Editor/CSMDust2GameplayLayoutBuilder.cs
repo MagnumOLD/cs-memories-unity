@@ -83,6 +83,18 @@ namespace CounterStrikeMemories.Editor
                 return;
             }
 
+            CSMMatchManager manager = FindMatchManager(scene);
+            if (manager == null)
+            {
+                Debug.LogError("Add a CSMMatchManager to the saved production scene before building the Dust2 gameplay entities.");
+                return;
+            }
+            if (manager.Rules == null)
+            {
+                Debug.LogError("Assign a CSMMatchRules asset to CSMMatchManager before building the Dust2 gameplay entities.");
+                return;
+            }
+
             foreach (GameObject rootObject in scene.GetRootGameObjects())
             {
                 if (rootObject.name == RootName)
@@ -109,24 +121,22 @@ namespace CounterStrikeMemories.Editor
             foreach (VolumeRecord record in layout.buy_zones)
                 buyZones.Add(CreateBuyZone(root.transform, record));
 
-            CSMMatchManager manager = UnityEngine.Object.FindFirstObjectByType<CSMMatchManager>();
-            if (manager != null)
-            {
-                Undo.RecordObject(manager, "Assign de_dust2 gameplay entities");
-                SerializedObject serializedManager = new SerializedObject(manager);
-                SetObjectArray(serializedManager, "spawnPoints", spawnPoints.ToArray());
-                SetObjectArray(serializedManager, "bombSites", bombSites.ToArray());
-                SetObjectArray(serializedManager, "buyZones", buyZones.ToArray());
-                serializedManager.ApplyModifiedProperties();
-                EditorUtility.SetDirty(manager);
-            }
+            CSMBombObjective bombObjective = CreateBombObjective(root.transform, manager);
+
+            Undo.RecordObject(manager, "Assign de_dust2 gameplay entities");
+            SerializedObject serializedManager = new SerializedObject(manager);
+            serializedManager.FindProperty("bomb").objectReferenceValue = bombObjective;
+            SetObjectArray(serializedManager, "spawnPoints", spawnPoints.ToArray());
+            SetObjectArray(serializedManager, "bombSites", bombSites.ToArray());
+            SetObjectArray(serializedManager, "buyZones", buyZones.ToArray());
+            serializedManager.ApplyModifiedProperties();
+            EditorUtility.SetDirty(manager);
 
             EditorSceneManager.MarkSceneDirty(scene);
             Debug.Log(
                 "Created source-measured de_dust2 gameplay entities: " + spawnPoints.Count +
-                " spawns, " + bombSites.Count + " bombsites, " + buyZones.Count + " buy zones. " +
-                (manager != null ? "CSMMatchManager references assigned." : "No CSMMatchManager was found; assign the generated components later.") +
-                " No map geometry was created or modified.");
+                " spawns, " + bombSites.Count + " bombsites, " + buyZones.Count + " buy zones, and an empty C4 objective. " +
+                "CSMMatchManager references assigned. No map geometry or bomb visual was created or modified.");
         }
 
         [MenuItem("Counter-Strike Memories/Validate de_dust2 Gameplay Entities")]
@@ -139,6 +149,12 @@ namespace CounterStrikeMemories.Editor
                     root = rootObject;
 
             List<string> errors = new List<string>();
+            CSMMatchManager manager = FindMatchManager(scene);
+            if (manager == null)
+                errors.Add("CSMMatchManager is missing from the active production scene.");
+            else if (manager.Rules == null)
+                errors.Add("CSMMatchManager has no CSMMatchRules asset assigned.");
+
             if (root == null)
                 errors.Add("Gameplay entity root is missing.");
             else
@@ -146,12 +162,33 @@ namespace CounterStrikeMemories.Editor
                 CSMSpawnPoint[] spawns = root.GetComponentsInChildren<CSMSpawnPoint>(true);
                 CSMBombSite[] sites = root.GetComponentsInChildren<CSMBombSite>(true);
                 CSMBuyZone[] zones = root.GetComponentsInChildren<CSMBuyZone>(true);
+                CSMBombObjective bombObjective = root.GetComponentInChildren<CSMBombObjective>(true);
                 if (spawns.Length != 40) errors.Add("Expected 40 spawn points, found " + spawns.Length + ".");
                 if (sites.Length != 2) errors.Add("Expected 2 bombsites, found " + sites.Length + ".");
                 if (zones.Length != 2) errors.Add("Expected 2 buy zones, found " + zones.Length + ".");
+                if (bombObjective == null) errors.Add("The C4 objective component is missing.");
+
+                int terroristSpawns = 0;
+                int counterTerroristSpawns = 0;
+                foreach (CSMSpawnPoint spawn in spawns)
+                {
+                    if (spawn.Team == CSMTeam.Terrorists) terroristSpawns++;
+                    if (spawn.Team == CSMTeam.CounterTerrorists) counterTerroristSpawns++;
+                }
+                if (terroristSpawns != 20 || counterTerroristSpawns != 20)
+                    errors.Add("Expected 20 T and 20 CT spawn points.");
+
+                bool hasA = false;
+                bool hasB = false;
                 foreach (CSMBombSite site in sites)
+                {
+                    if (site.SiteId == "A") hasA = true;
+                    if (site.SiteId == "B") hasB = true;
                     if (site.GetComponent<BoxCollider>() == null || !site.GetComponent<BoxCollider>().isTrigger)
                         errors.Add("Bombsite is missing its trigger BoxCollider: " + site.name);
+                }
+                if (!hasA || !hasB) errors.Add("Expected bombsites A and B.");
+
                 int terroristZones = 0;
                 int counterTerroristZones = 0;
                 foreach (CSMBuyZone zone in zones)
@@ -163,15 +200,70 @@ namespace CounterStrikeMemories.Editor
                 }
                 if (terroristZones != 1 || counterTerroristZones != 1)
                     errors.Add("Expected one Terrorist and one Counter-Terrorist buy zone.");
+
+                if (manager != null)
+                {
+                    SerializedObject managerData = new SerializedObject(manager);
+                    if (managerData.FindProperty("bomb").objectReferenceValue != bombObjective)
+                        errors.Add("CSMMatchManager is not wired to the generated C4 objective.");
+                    ValidateReferenceArray(managerData, "spawnPoints", 40, errors);
+                    ValidateReferenceArray(managerData, "bombSites", 2, errors);
+                    ValidateReferenceArray(managerData, "buyZones", 2, errors);
+
+                    if (bombObjective != null)
+                    {
+                        SerializedObject bombData = new SerializedObject(bombObjective);
+                        if (bombData.FindProperty("match").objectReferenceValue != manager)
+                            errors.Add("C4 objective is not wired back to CSMMatchManager.");
+                    }
+                }
             }
 
             if (errors.Count == 0)
-                Debug.Log("de_dust2 gameplay entity structure passed validation. This does not validate map geometry, Unity compilation, or runtime gameplay.");
+                Debug.Log("de_dust2 gameplay entity structure and CSMMatchManager wiring passed validation. This does not validate map geometry, Unity compilation, or runtime gameplay.");
             else
             {
                 foreach (string error in errors) Debug.LogError(error);
                 Debug.LogError("de_dust2 gameplay entity validation failed with " + errors.Count + " issue(s).");
             }
+        }
+
+        private static CSMMatchManager FindMatchManager(Scene scene)
+        {
+            foreach (GameObject rootObject in scene.GetRootGameObjects())
+            {
+                CSMMatchManager manager = rootObject.GetComponentInChildren<CSMMatchManager>(true);
+                if (manager != null)
+                    return manager;
+            }
+            return null;
+        }
+
+        private static void ValidateReferenceArray(
+            SerializedObject serialized, string propertyName, int expectedCount, List<string> errors)
+        {
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property == null || !property.isArray || property.arraySize != expectedCount)
+            {
+                errors.Add("CSMMatchManager array " + propertyName + " must contain " + expectedCount + " references.");
+                return;
+            }
+
+            for (int i = 0; i < property.arraySize; i++)
+                if (property.GetArrayElementAtIndex(i).objectReferenceValue == null)
+                    errors.Add("CSMMatchManager array " + propertyName + " contains a missing reference at index " + i + ".");
+        }
+
+        private static CSMBombObjective CreateBombObjective(Transform parent, CSMMatchManager manager)
+        {
+            GameObject bombObject = new GameObject("C4Objective");
+            bombObject.transform.SetParent(parent, false);
+            Undo.RegisterCreatedObjectUndo(bombObject, "Create de_dust2 C4 objective");
+            CSMBombObjective objective = bombObject.AddComponent<CSMBombObjective>();
+            SerializedObject serializedObjective = new SerializedObject(objective);
+            serializedObjective.FindProperty("match").objectReferenceValue = manager;
+            serializedObjective.ApplyModifiedProperties();
+            return objective;
         }
 
         private static bool TryLoadLayout(out LayoutFile layout)

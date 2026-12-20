@@ -96,7 +96,7 @@ python tools/export_goldsrc_bsp_obj.py /path/to/de_dust2.analysis.json -o Assets
 
 The local export contains 43 OBJ/MTL model pairs. World model 0 contains 5,130 faces and 6,217 referenced vertices. Materials are neutral placeholders; no original texture pixels are exported. The extracted geometry and the temporary `de_dust2_REFERENCE_PREVIEW` scene are reference-only and ignored by Git.
 
-The Unity Editor preview builder and gameplay-layout builder have not yet been executed in this environment. No claim is made that either scene workflow has been compiled or run in Unity, or that Unity colliders reproduce GoldSrc player hulls. The gameplay-layout builder creates only measured spawn points and trigger volumes in an already-saved production scene; it does not create or alter map geometry.
+The Unity Editor preview builder and gameplay-layout builder have not yet been executed in this environment. No claim is made that either scene workflow has been compiled or run in Unity, or that Unity colliders reproduce GoldSrc player hulls. The gameplay-layout builder requires a saved production scene with a configured CSMMatchManager and CSMMatchRules asset. It creates the measured spawn points, team-restricted buy-zone triggers, bombsite triggers, and an empty C4 objective component, then wires them into the manager. It does not create or alter map geometry or provide a bomb visual.
 
 ## Production requirements
 
