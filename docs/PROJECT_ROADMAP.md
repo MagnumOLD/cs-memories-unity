@@ -93,10 +93,15 @@ Implementation notes: see docs/COMBAT_FOUNDATION.md. Source implementation and s
 Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and automated static checks do not establish Unity compilation or runtime gameplay correctness; owner-requested runtime verification remains pending.
 
 ### Stage 5 — Maps and content
-- [ ] Map loading and scene/content organization.
-- [ ] Independently created map geometry, collision, navigation, lighting, sky, and environment, guided by classic CS 1.6 references.
-- [ ] Reproduce verified original map dimensions, geometry relationships, routes, sightlines, gameplay positions, and scale; do not arbitrarily alter map proportions or spaces.
-- [ ] Spawn points, bomb sites, and hostage areas.
+**Map order: de_dust2 first. Do not start another map until de_dust2 is complete and validated to the agreed quality.**
+
+- [ ] Establish the de_dust2 reference baseline from a lawfully obtained original CS 1.6 map file and reference captures; keep proprietary source files local-only.
+- [ ] Verify map bounds, coordinate origin, vertical range, player-scale measurements, routes, sightlines, choke points, bombsite positions, and spawn positions from the original reference. Record provisional versus verified values.
+- [ ] Build an independently authored de_dust2 Unity scene with matching geometry, collision, navigation, lighting, sky, and environment.
+- [ ] Configure team spawn points, buy zones, bomb sites, and the CSMMatchManager in the de_dust2 scene.
+- [ ] Create and refine project-owned Dust2 materials, textures, environment meshes, and decorative assets while preserving the original spatial identity.
+- [ ] Establish repeatable map scene loading and content organization.
+- [ ] After de_dust2 is complete, apply the validated process to the remaining classic maps.
 - [ ] Implement classic weapon roster: pistols, shotguns, SMGs, rifles, sniper rifles, machine gun, and knife.
 - [ ] Implement HE, flashbang, and smoke grenades.
 - [ ] Original project character and weapon models, textures, materials, animations, and third-person presentation, guided by CS 1.6 visual references and preserving verified original proportions.

@@ -35,6 +35,13 @@ This document is the persistent reference for decisions explicitly approved by t
 - Independently create project meshes, details, textures, and materials. Do not assume that a small modification or conversion of a copyrighted asset makes it freely distributable.
 - Before public release, verify rights and permissions for references and final assets; obtain permission or replace anything that cannot lawfully be distributed.
 
+### Map production order
+- The first map to produce is **de_dust2**.
+- Complete and bring de_dust2 to the agreed quality before starting work on any other map.
+- Use the original CS 1.6 de_dust2 layout and spatial relationships as the reference. Do not replace it with a new layout, a derivative map, or a guessed blockout presented as faithful recreation.
+- Record which dimensions and placements are directly verified from a lawful original reference and which remain provisional.
+- Keep original proprietary map files and extracted assets out of the public repository; independently create distributable project geometry and content.
+
 ### Geometry and proportions must match CS 1.6
 This is a mandatory fidelity requirement, not an optional art preference.
 
@@ -55,7 +62,6 @@ This is a mandatory fidelity requirement, not an optional art preference.
 - The intended later multiplayer target is a player-hosted Listen Server for up to 10 players (host + 9); networking technology is not selected until a practical proof of concept is tested.
 - A successful compile alone does not prove gameplay works. Reports must distinguish implemented, tested, partially tested, and unverified work.
 - Follow `DEVELOPMENT_RULES.md`: plan significant work, obtain explicit approval before implementation, work in complete stages, avoid unrelated changes, and report honestly.
-
 
 ## Testing schedule and implementation simplicity
 
