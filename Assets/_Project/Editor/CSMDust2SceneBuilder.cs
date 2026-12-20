@@ -221,20 +221,26 @@ namespace CounterStrikeMemories.Editor
                         errors.Add("Expected 42 inline brush submodel meshes, found " + inlineMeshCount + ".");
                 }
 
-                MeshFilter[] meshes = mapRoot.GetComponentsInChildren<MeshFilter>(true);
-                foreach (MeshFilter filter in meshes)
+                Transform worldRoot = mapRoot.transform.Find("World Geometry");
+                if (worldRoot == null)
+                    errors.Add("Imported world geometry root is missing.");
+                else
                 {
-                    if (filter.sharedMesh == null || filter.sharedMesh.vertexCount == 0)
+                    MeshFilter[] meshes = worldRoot.GetComponentsInChildren<MeshFilter>(true);
+                    foreach (MeshFilter filter in meshes)
                     {
-                        errors.Add("An imported world MeshFilter has no geometry: " + filter.name);
-                        continue;
+                        if (filter.sharedMesh == null || filter.sharedMesh.vertexCount == 0)
+                        {
+                            errors.Add("An imported world MeshFilter has no geometry: " + filter.name);
+                            continue;
+                        }
+                        meshCount++;
+                        MeshCollider collider = filter.GetComponent<MeshCollider>();
+                        if (collider == null || collider.sharedMesh != filter.sharedMesh)
+                            errors.Add("World mesh is missing its matching MeshCollider: " + filter.name);
+                        else
+                            colliderCount++;
                     }
-                    meshCount++;
-                    MeshCollider collider = filter.GetComponent<MeshCollider>();
-                    if (collider == null || collider.sharedMesh != filter.sharedMesh)
-                        errors.Add("World mesh is missing its matching MeshCollider: " + filter.name);
-                    else
-                        colliderCount++;
                 }
 
                 MeshRenderer[] renderers = mapRoot.GetComponentsInChildren<MeshRenderer>(true);
