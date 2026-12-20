@@ -6,7 +6,7 @@ namespace CounterStrikeMemories.Match {
   bool planted,defusing;Coroutine timerRoutine,defuseRoutine;public bool IsPlanted=>planted;
   void Awake(){if(bombVisual!=null)bombVisual.SetActive(false);}
   public bool TryPlant(CSMMatchPlayer player,CSMBombSite site){
-   if(planted||player==null||!player.HasBomb||player.Team!=CSMTeam.Terrorists||!player.IsAlive||site==null||Vector3.Distance(player.transform.position,site.transform.position)>interactionRange)return false;
+   if(planted||player==null||!player.HasBomb||player.Team!=CSMTeam.Terrorists||!player.IsAlive||site==null||!site.Contains(player.transform.position))return false;
    planted=true;transform.position=site.transform.position;if(bombVisual!=null)bombVisual.SetActive(true);match.OnBombPlanted(player);timerRoutine=StartCoroutine(BombTimer());return true;
   }
   public bool TryDefuse(CSMMatchPlayer player){
