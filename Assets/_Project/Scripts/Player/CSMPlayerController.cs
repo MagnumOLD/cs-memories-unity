@@ -238,8 +238,9 @@ namespace CounterStrikeMemories.Player
                 SetStandingHull(!grounded);
             }
 
-            crouching = wantsCrouch || duckTransitionActive ||
-                        character.height < StandingHeightMeters - 0.001f;
+            // The collision hull changes only when GoldSrc finishes the duck transition.
+            // While the view offset animates, the player remains on standing hull 0.
+            crouching = character.height < StandingHeightMeters - 0.001f;
 
             if (playerCamera == null)
                 return;
@@ -247,10 +248,17 @@ namespace CounterStrikeMemories.Player
             float crouchT = duckTransitionActive
                 ? Mathf.Clamp01(duckTransitionElapsed / Mathf.Max(duckTransitionSeconds, 0.001f))
                 : (crouching ? 1f : 0f);
-            float eyeHeight = Mathf.SmoothStep(
-                GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.StandingViewOffset),
-                GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.CrouchingViewOffset),
-                crouchT);
+            float standingOriginViewOffset = GoldSrcMovementConstants.StandingViewOffset -
+                                             GoldSrcMovementConstants.StandingHullHeight * 0.5f;
+            float crouchedOriginViewOffset = GoldSrcMovementConstants.CrouchingViewOffset -
+                                             GoldSrcMovementConstants.CrouchingHullHeight * 0.5f;
+            float eyeHeight = duckTransitionActive
+                ? GoldSrcMovementConstants.StandingHullHeight * 0.5f +
+                  Mathf.SmoothStep(standingOriginViewOffset, crouchedOriginViewOffset, crouchT)
+                : (crouching
+                    ? GoldSrcMovementConstants.CrouchingViewOffset
+                    : GoldSrcMovementConstants.StandingViewOffset);
+            eyeHeight = GoldSrcMovementConstants.ToMeters(eyeHeight);
 
             Vector3 localPosition = playerCamera.transform.localPosition;
             localPosition.y = eyeHeight;
@@ -367,7 +375,7 @@ namespace CounterStrikeMemories.Player
             }
 
             input = Vector2.ClampMagnitude(input, 1f);
-            if (crouching)
+            if (Input.GetKey(KeyCode.LeftControl) || crouching)
                 input *= crouchMoveScale;
             if (Input.GetKey(KeyCode.LeftShift))
                 input *= walkSpeedScale;
