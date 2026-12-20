@@ -52,12 +52,12 @@ These are editable baseline settings, not a claim that every server configuratio
 - Bomb planting is restricted to configured bombsites. The C4 countdown continues independently of the round timer. Defusing takes 10 seconds or 5 seconds with a kit and is interrupted if the defuser dies or leaves interaction range.
 - In Hostage Rescue mode, Counter-Terrorists can escort hostages to configured rescue zones. The round ends when the configured hostages have all been rescued.
 - Team elimination and time expiration use the selected objective mode. If C4 has already been planted, ordinary round-time expiration does not override the bomb outcome.
-- The manager exposes team score, round number, remaining timers, match state, and player kill/death/assist counters for later UI use.
+- The manager exposes team score, round number, remaining timers, match state, and player kill/death counters for later UI use. The assist field is reserved but assist attribution is not implemented.
 - The match ends when a team reaches the configured round-win target or the 30-round regulation limit is reached. Sides switch after the configured first-half round count; a tied regulation score is exposed as a draw. A new match can be started with StartMatch().
 
 ## Known limitations
 
-- No player model/weapon drop presentation, planting animation, defuse animation, hostage navigation AI, or hostage damage behavior yet.
+- No player model/weapon drop presentation, planting animation, defuse animation, hostage navigation AI, or hostage damage behavior yet. Dead players currently lose their inventory and have no knife fallback until the Stage 5 weapon roster adds it.
 - Hostage movement is a simple escort follow, not the original hostage pathfinding.
 - Kill rewards use a configurable common default rather than weapon-specific CS reward values.
 - No graphical buy menu or scoreboard is included; the purchase and match data APIs are ready for Stage 7 UI.

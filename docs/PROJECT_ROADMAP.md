@@ -87,7 +87,7 @@ Implementation notes: see docs/COMBAT_FOUNDATION.md. Source implementation and s
 - [x] Hostage escort and rescue-zone rules.
 - [x] Player money, kill/round/objective rewards, loss bonus progression, and money cap.
 - [x] Data-driven buy items, team restrictions, buy zones, weapons, armor, helmet, ammunition, and defuse kits.
-- [x] Match score, player kill/death/assist counters, round results, and match completion state (visual scoreboard remains Stage 7).
+- [x] Match score, player kill/death counters (assist attribution remains deferred), round results, and match completion state (visual scoreboard remains Stage 7).
 - [x] Offline match restart and side switching after 15 rounds.
 
 Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and automated static checks do not establish Unity compilation or runtime gameplay correctness; owner-requested runtime verification remains pending.
