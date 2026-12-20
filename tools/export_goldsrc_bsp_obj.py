@@ -82,7 +82,7 @@ def export_model_obj(report, output, model_index, texture_dir=None):
                 if candidate.is_file():
                     import os
                     texture_file = Path(os.path.relpath(candidate, output.parent)).as_posix()
-            mtl.write(f"newmtl {name}\nKd 0.8 0.8 0.8\nKa 0.2 0.2 0.2\n")
+            mtl.write(f"newmtl {name}\nKd 1.0 1.0 1.0\nKa 0.0 0.0 0.0\n")
             if texture_file:
                 mtl.write(f"map_Kd {texture_file}\n")
                 if texture.get("name", "").startswith("{"):
