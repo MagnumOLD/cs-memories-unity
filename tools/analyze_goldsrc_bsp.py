@@ -184,6 +184,7 @@ def parse_bsp(path: Path):
         "faces": output_faces,
         "models": output_models,
         "textures": textures,
+        "texinfo": [list(row) for row in texinfo],
         "entities": entities,
         "spawn_entities": spawns,
         "bomb_target_entities": objectives,
