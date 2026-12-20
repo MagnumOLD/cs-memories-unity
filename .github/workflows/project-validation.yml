@@ -35,6 +35,10 @@ jobs:
         run: python tools/test_dust2_lighting_pipeline.py
       - name: Test GoldSrc face-lightmap atlas exporter
         run: python tools/test_goldsrc_lightmap_atlas.py
+      - name: Test Xash3D-reference static lightmap decoding
+        run: python tools/test_goldsrc_lightmap_decode.py
+      - name: Test Dust2 source light rendering integration
+        run: python tools/test_dust2_source_light_rendering.py
       - name: Test integrated de_dust2 reference pipeline
         run: python tools/test_dust2_reference_pipeline.py
       - name: Test de_dust2 Unity lightmap mesh package

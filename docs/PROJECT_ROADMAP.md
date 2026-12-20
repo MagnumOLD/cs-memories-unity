@@ -115,7 +115,7 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 - [x] Audit de_dust2 for GoldSrc ladder contents: no inline brush entity has `skin=CONTENTS_LADDER (-16)` and no BSP leaf has `contents=-16`; no Dust2 ladder volumes are required. Keep the generic ladder-volume implementation for maps that actually contain ladder brushes.
 - [ ] Connect source-defined trigger-only breakable target events to SetEntityCollisionEnabled only after the original CS 1.6 bomb-target trigger behavior is verified (ReGameDLL's bomb-target firing path is conditional on REGAMEDLL_FIXES).
 - [ ] Adapt imported Dust2 content to Unity materials, collision, navigation, and runtime gameplay systems; retain the existing BSP analyzers and source-measured references as fidelity checks.
-- [ ] Establish a fixed directional sun from the original de_dust2 lighting reference to preserve the original shadow direction. Do not animate the sun.
+- [x] Add a guarded static directional sun builder driven by the original BSP `light_environment` angle, pitch, and color/intensity; preserve its source hash and direction metadata. Do not animate the sun. Unity Editor execution and visual verification remain pending.
 - [ ] Implement the sky and cloud presentation only after the project owner supplies the approved concept.
 
 - [x] Convert measured spawn entity origins into Unity CharacterController feet-root positions using the source-derived +1 GU spawn lift and 36 GU hull half-height; preserve raw BSP origins in the reference data.
@@ -179,7 +179,7 @@ The discussed two-day target for the initial prototype is a short-term milestone
 - A pinned, reproducible local reference pipeline now regenerates BSP analysis, all model OBJ/MTL references, face-level material/lightmap audit, and output integrity manifest in one command. See `docs/maps/DE_DUST2_ACCELERATED_PIPELINE.md`.
 - Geometry/entity extraction, lighting/material analysis, and gameplay/collision reference analysis remain separate work packages with a shared approved BSP hash; this allows independent work without conflicting outputs.
 - The pipeline is reference preparation only. It does not claim a finished Unity production scene, final Unity LightmapSettings/render integration, visual fidelity, or runtime validation.
-- [x] Add a deterministic source-lightmap atlas exporter and all-model Unity mesh-package importer: preserve style-0 RGB samples, face-corner UV2, original UV0, winding, texture material slots, and source-hash provenance across all 43 BSP models; Unity Editor importer and structural validators consume the generated local package. Exact GoldSrc light decoding, LightmapSettings/render integration, and visual validation remain pending.
+- [x] Add a deterministic source-lightmap atlas exporter, all-model Unity mesh-package importer, and Xash3D-reference lightmap decoder. Preserve raw RGB samples, face-corner UV2, original UV0, winding, material slots, and source-hash provenance across all 43 BSP models; decoded output uses the documented gamma/style-0 formula and raw samples remain available for comparison. Unity Editor material/scene execution and visual validation remain pending.
 
 
 ### Production-scene integration tooling

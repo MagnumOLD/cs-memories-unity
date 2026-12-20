@@ -53,13 +53,16 @@ def main():
     run([ROOT/"tools/build_goldsrc_lightmap_atlas.py",bsp,lighting,"--output-prefix",atlas_prefix])
     mesh_package=lightmaps/"models_mesh.json"
     run([ROOT/"tools/build_dust2_unity_mesh_package.py",analysis,atlas_prefix.with_suffix(".json"),"--output",mesh_package])
+    decoded_atlas=lightmaps/"lightmap_atlas_decoded.rgb"
+    decoded_metadata=lightmaps/"lightmap_atlas_decoded.json"
+    run([ROOT/"tools/decode_goldsrc_lightmap.py",atlas_prefix.with_suffix(".rgb"),atlas_prefix.with_suffix(".json"),lighting,"--output",decoded_atlas,"--metadata",decoded_metadata])
     manifest={
         "schema_version":1,"map":"de_dust2","source_sha256":actual,
-        "outputs":{str(p.relative_to(out)):sha(p) for p in (analysis,lighting,models/"entity_manifest.json",atlas_prefix.with_suffix(".rgb"),atlas_prefix.with_suffix(".json"),mesh_package)},
+        "outputs":{str(p.relative_to(out)):sha(p) for p in (analysis,lighting,models/"entity_manifest.json",atlas_prefix.with_suffix(".rgb"),atlas_prefix.with_suffix(".json"),mesh_package,decoded_atlas,decoded_metadata)},
         "model_count":len(list(models.glob("model_*.obj"))),
         "lighting_summary":report["summary"],
         "proprietary_source_policy":"All generated geometry, texture references and original-derived analysis are local-only; do not commit or redistribute.",
-        "unity_status":"Source-bound mesh and UV2 package prepared. Unity Editor import/scene build, compilation, lightmap rendering, visual review and Play Mode remain separate checks."
+        "unity_status":"Source-bound mesh/UV2 package and decoded GoldSrc lightmap are prepared. Unity Editor import/scene build, compilation, visual review and Play Mode remain separate checks."
     }
     (out/"pipeline_manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
     print(json.dumps(manifest,indent=2))
