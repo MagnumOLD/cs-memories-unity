@@ -47,6 +47,9 @@ Any intentional departure from the original feel must be discussed and approved.
 - Clearly distinguish verified results, partial checks, assumptions, and untested areas.
 
 ## 8. GitHub and change management
+- Work directly in `main`; do not create or use additional branches for routine development.
+- Commit approved work directly to `main` in coherent, focused commits. Pull requests are not the normal workflow for this project.
+- Keep `main` usable by validating each complete stage before proceeding. If direct work on `main` is unsafe or blocked, stop and explain the issue instead of creating a branch without approval.
 - GitHub is the primary project workspace; use automation where practical to minimize unnecessary local setup.
 - Use clear branch names and focused commit messages.
 - Keep `main` in a usable, reviewable state.
