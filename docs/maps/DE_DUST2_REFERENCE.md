@@ -169,30 +169,38 @@ The T → A route has a short two-sample window that sees an offset site target 
 
 The machine-readable summaries are `de_dust2_RouteReference.json`, `de_dust2_CorridorClearanceReference.json`, and `de_dust2_SightlineReference.json`. Their tools reject a BSP whose SHA-256 differs from the approved source. Neither the original BSP nor proprietary textures are included in the repository.
 
-## Local reference extraction
+## Local reference import and collision pipeline
 
-The approved source was revalidated with:
+The approved source was revalidated against SHA-256 `15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286`. The local conversion run produced:
 
-```bash
-python tools/analyze_goldsrc_bsp.py /path/to/de_dust2.bsp --expected-sha256 15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286
-python tools/validate_dust2_reference.py /path/to/de_dust2.bsp
-python tools/export_goldsrc_bsp_obj.py /path/to/de_dust2.analysis.json -o Assets/_Project/Art/Maps/de_dust2/ReferenceLocal
-```
+- 43 OBJ/MTL model pairs: world model 0 plus all 42 inline brush submodels.
+- 5,383 exported faces and 6,555 exported vertices; world model 0 contains 5,130 faces and 6,217 referenced vertices.
+- 44 required TGA textures: 15 embedded in the BSP and all 29 external WAD slots resolved; zero missing external texture names.
+- 42 inline brush entities, 40 player spawn entities, and 2 bomb-target entities.
+- A source-hash-bound collision binary with 9,582 planes, 8,321 clipnodes, and 11 solid collision models: worldspawn plus 10 `func_breakable` submodels.
+- Standing hull 1 and crouched hull 3 roots for the world and solid breakable models.
 
-The local export contains 43 OBJ/MTL model pairs. World model 0 contains 5,130 faces and 6,217 referenced vertices. Materials are neutral placeholders; no original texture pixels are exported. The extracted geometry and the temporary `de_dust2_REFERENCE_PREVIEW` scene are reference-only and ignored by Git.
+The source audit confirms that all 43 BSP model pivots are zero and all 42 inline brush entities omit `origin`, `angles`, and `angle`. The local preview builder therefore uses identity placement for this approved Dust2 source only and refuses to build if those conditions change. It shows the 42 inline submodels separately and hides the two bomb-target and two buy-zone trigger renderers. The clipnode query includes the 10 `func_breakable` models and supports disabling collision by entity index; trigger and `func_illusionary` models are not solid.
 
-The Unity Editor preview builder and gameplay-layout builder have not yet been executed in this environment. No claim is made that either scene workflow has been compiled or run in Unity, or that Unity colliders reproduce GoldSrc player hulls. The gameplay-layout builder requires a saved production scene with a configured CSMMatchManager and CSMMatchRules asset. It creates the measured spawn points, team-restricted buy-zone triggers, bombsite triggers, and an empty C4 objective component, then wires them into the manager. It does not create or alter map geometry or provide a bomb visual.
+A Python reference trace validated all 40 player spawns: 40/40 clear and floor-supported with standing hull 1, and 40/40 clear and floor-supported with crouched hull 3 after lowering the crouched hull center by 18 GU. This is static source-level validation, not a Unity movement test.
+
+The local package is generated outside GitHub and contains OBJ/MTL/TGA reference assets, collision data, manifests, and validation reports. Original BSP/WAD files and derived proprietary assets remain local-only. The public repository contains the importer, analyzers, validators, and Unity integration code, not those assets.
+
+The preview builder now creates world geometry, all inline brush submodels, preview-only world MeshColliders, and a `CSMGoldSrcBspCollisionWorld` component. That component exposes standing/crouched player-center traces, but it is **not yet integrated into `CSMPlayerController`**. Preview MeshColliders are inspection-only and are not the final gameplay collision.
+
+The Unity Editor is unavailable in the current development environment. The preview scene builder and gameplay-layout builder have not been executed in Unity; no C# Unity compilation, scene inspection, or Play Mode movement test has been performed. The gameplay-layout builder still requires a saved production scene with a configured CSMMatchManager and CSMMatchRules asset.
+
+For the reproducible commands and package validation, see `docs/maps/BSP_ANALYSIS_TOOL.md`.
 
 ## Production requirements
 
-1. Complete route, sightline, choke-point, stair, ramp, and player-scale measurements using the verified source and local reference.
-2. Independently author the playable de_dust2 geometry, collision, project-owned materials, textures, lighting, sky, and environment. Do not ship the original BSP, WADs, extracted OBJ/MTL, or converted proprietary assets.
-3. In the saved production scene, use `Counter-Strike Memories/Build de_dust2 Gameplay Entities In Open Scene` to create the measured team spawns, buy zones, bombsites, and wire their arrays into CSMMatchManager. The yaw conversion remains subject to later runtime validation.
-4. Validate the authored map against the verified measurements and local reference. Runtime gameplay testing remains owner-controlled.
+1. Finish integrating the source-hash-bound clipnode tracer into player movement, including standing/crouched hull selection, slide movement, step handling, grounding, and breakable collision state.
+2. Build the production Dust2 scene from the imported geometry and source-measured gameplay layout. Preserve original proportions, routes, sightlines, heights, and cover.
+3. Adapt materials, lighting, sky, and environment to Unity while preserving the original visual identity. Keep proprietary source and derived assets local unless redistribution rights are established; commit only importer tooling and project-owned or authorized assets.
+4. Validate the production scene against the approved BSP measurements and local reference. Runtime gameplay testing remains owner-controlled.
 
 No guessed or generic blockout may be described as a faithful de_dust2 recreation. Do not start another map before de_dust2 reaches the agreed quality.
 
-
 ## World-model stair and ramp surface inventory
 
-A separate read-only analyzer now inventories upward-facing world-model render polygons from the approved BSP. On the verified source it found **1,680 upward-facing surface polygons**, of which 619 polygon-center samples were clear and supported by the standing collision hull within 18 GU. The inventory includes **799 horizontal tread candidates** (506 supported center samples, grouped into 49 connected flat-floor patches comprising 277 faces), **158 inclined ramp-face candidates** (108 supported center samples, grouped into 22 coplanar ramp patches containing 59 faces), and **6 collision-supported geometric stair-like clusters** containing 24 tread faces. The strongest candidate contains nine tread faces across 128 GU of elevation. These are candidate counts, not proof of full player-footprint clearance or a claim that all stairs/ramps have been found. The analyzer excludes inline brush models because their entity transforms have not yet been applied. Detailed polygon coordinates and face geometry are generated into a local-only JSON file and are not committed. Methodology and limitations: `docs/maps/DE_DUST2_SURFACE_ANALYSIS.md`.
+A separate read-only analyzer now inventories upward-facing world-model render polygons from the approved BSP. On the verified source it found **1,680 upward-facing surface polygons**, of which 619 polygon-center samples were clear and supported by the standing collision hull within 18 GU. The inventory includes **799 horizontal tread candidates** (506 supported center samples, grouped into 49 connected flat-floor patches comprising 277 faces), **158 inclined ramp-face candidates** (108 supported center samples, grouped into 22 coplanar ramp patches containing 59 faces), and **6 collision-supported geometric stair-like clusters** containing 24 tread faces. The strongest candidate contains nine tread faces across 128 GU of elevation. These are candidate counts, not proof of full player-footprint clearance or a claim that all stairs/ramps have been found. This inventory analyzes world-model surfaces only; inline brush submodels are tracked separately by the local import pipeline. Detailed polygon coordinates and face geometry are generated into a local-only JSON file and are not committed. Methodology and limitations: `docs/maps/DE_DUST2_SURFACE_ANALYSIS.md`.
