@@ -40,6 +40,8 @@ namespace CounterStrikeMemories.Combat
             weaponController.WeaponChanged += OnWeaponChanged;
             weaponController.WeaponFired += OnWeaponFired;
             weaponController.ReloadStarted += OnReloadStarted;
+            if (weaponController.ActiveWeaponDefinition != null)
+                SetWeapon(weaponController.ActiveWeaponDefinition);
         }
 
         private void Start()
