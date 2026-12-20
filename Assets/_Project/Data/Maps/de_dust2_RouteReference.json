@@ -1,1 +1,440 @@
-{"schema_version":2,"map":"de_dust2","source_sha256":"15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286","method":{"graph":"BSP standing-player clip hull 1; 16 GU horizontal grid offset by 8 GU; 8 GU vertical sampling.","maximum_step_gu":18,"segment_collision_sampling_gu":4,"segment_ground_support_tolerance_gu":16,"breakable_inline_models_as_obstacles":true,"bombsite_destinations":"All grounded nodes inside each source bombsite trigger and the largest connected component.","edge_cost":"3D Euclidean GoldSrc units."},"graph_summary":{"node_count":34458,"edge_count":124730,"component_count":152,"largest_component":23545,"spawn_points_per_team":20,"maximum_spawn_snap_distance_gu":27.44,"all_spawns_reachable_to_both_sites":true,"bombsite_destination_nodes":{"A":44,"B":373}},"waypoint_validation":{"waypoints_are_ground_following":true,"ground_support_sample_spacing_gu":4,"ground_support_probe_step_gu":1,"ground_support_tolerance_gu":18,"routes":{"info_player_start_to_A":{"sample_spacing_gu":4,"support_probe_step_gu":1,"sample_count":450,"ground_supported_within_8_gu":415,"ground_supported_within_16_gu":450,"maximum_support_gap_gu":13,"unsupported_samples":0},"info_player_deathmatch_to_A":{"sample_spacing_gu":4,"support_probe_step_gu":1,"sample_count":1268,"ground_supported_within_8_gu":1127,"ground_supported_within_16_gu":1268,"maximum_support_gap_gu":13,"unsupported_samples":0},"info_player_start_to_B":{"sample_spacing_gu":4,"support_probe_step_gu":1,"sample_count":528,"ground_supported_within_8_gu":360,"ground_supported_within_16_gu":528,"maximum_support_gap_gu":12,"unsupported_samples":0},"info_player_deathmatch_to_B":{"sample_spacing_gu":4,"support_probe_step_gu":1,"sample_count":1259,"ground_supported_within_8_gu":1091,"ground_supported_within_16_gu":1259,"maximum_support_gap_gu":16,"unsupported_samples":0}}},"routes":{"info_player_start_to_A":{"reachable_spawn_count":20,"distance_range_m":[39.73,56.35],"median_distance_m":47.09,"median_spawn_entity_index":67,"spawn_snap_distance_gu":11.36,"target_nodes_in_largest_component":44,"median_route_waypoints_goldsrc_gu":[[248.0,2232.0,-88.0],[552.0,2248.0,-80.0],[1016.0,2280.0,40.0],[1288.0,2280.0,40.0],[1368.0,2344.0,48.0],[1368.0,2440.0,72.0],[1304.0,2776.0,160.0],[1288.0,2760.0,168.0],[1272.0,2616.0,168.0]],"ground_support_audit":{"sample_spacing_gu":4,"support_probe_step_gu":1,"sample_count":450,"ground_supported_within_8_gu":415,"ground_supported_within_16_gu":450,"maximum_support_gap_gu":13,"unsupported_samples":0}},"info_player_deathmatch_to_A":{"reachable_spawn_count":20,"distance_range_m":[123.94,140.82],"median_distance_m":132.28,"median_spawn_entity_index":79,"spawn_snap_distance_gu":14.46,"target_nodes_in_largest_component":44,"median_route_waypoints_goldsrc_gu":[[-744.0,-808.0,168.0],[-504.0,-808.0,168.0],[8.0,-664.0,40.0],[616.0,8.0,40.0],[632.0,264.0,40.0],[648.0,312.0,40.0],[648.0,696.0,40.0],[712.0,792.0,40.0],[968.0,1032.0,40.0],[1320.0,1160.0,40.0],[1352.0,1192.0,40.0],[1368.0,2344.0,48.0],[1368.0,2440.0,72.0],[1304.0,2776.0,160.0],[1288.0,2760.0,168.0],[1272.0,2616.0,168.0]],"ground_support_audit":{"sample_spacing_gu":4,"support_probe_step_gu":1,"sample_count":1268,"ground_supported_within_8_gu":1127,"ground_supported_within_16_gu":1268,"maximum_support_gap_gu":13,"unsupported_samples":0}},"info_player_start_to_B":{"reachable_spawn_count":20,"distance_range_m":[43.11,59.05],"median_distance_m":54.28,"median_spawn_entity_index":60,"spawn_snap_distance_gu":11.36,"target_nodes_in_largest_component":373,"median_route_waypoints_goldsrc_gu":[[344.0,2104.0,-88.0],[-792.0,2120.0,-80.0],[-1144.0,2184.0,40.0],[-1288.0,2184.0,40.0],[-1352.0,2152.0,40.0],[-1384.0,2184.0,40.0],[-1384.0,2504.0,48.0]],"ground_support_audit":{"sample_spacing_gu":4,"support_probe_step_gu":1,"sample_count":528,"ground_supported_within_8_gu":360,"ground_supported_within_16_gu":528,"maximum_support_gap_gu":12,"unsupported_samples":0}},"info_player_deathmatch_to_B":{"reachable_spawn_count":20,"distance_range_m":[124.5,141.38],"median_distance_m":132.84,"median_spawn_entity_index":79,"spawn_snap_distance_gu":14.46,"target_nodes_in_largest_component":373,"median_route_waypoints_goldsrc_gu":[[-744.0,-808.0,168.0],[-504.0,-808.0,168.0],[8.0,-664.0,40.0],[216.0,-440.0,40.0],[216.0,-56.0,40.0],[152.0,200.0,40.0],[-280.0,728.0,40.0],[-280.0,776.0,40.0],[-376.0,1320.0,-88.0],[-376.0,1608.0,-88.0],[-488.0,1960.0,-88.0],[-600.0,2072.0,-88.0],[-824.0,2104.0,-72.0],[-1096.0,2184.0,24.0],[-1144.0,2184.0,40.0],[-1288.0,2184.0,40.0],[-1352.0,2152.0,40.0],[-1384.0,2184.0,40.0],[-1384.0,2504.0,48.0]],"ground_support_audit":{"sample_spacing_gu":4,"support_probe_step_gu":1,"sample_count":1259,"ground_supported_within_8_gu":1091,"ground_supported_within_16_gu":1259,"maximum_support_gap_gu":16,"unsupported_samples":0}}},"limitations":["This is a static collision-hull route graph, not a measured live player trajectory.","Ground support is checked at 4 GU intervals; GoldSrc step and floor-following behavior are approximated.","Jump arcs, ladders, dynamic doors, and player acceleration are not simulated.","Route destinations are any grounded node inside the corresponding bombsite trigger volume, not the bombsite center.","Distances are graph estimates in GoldSrc units converted to metres; they are not round-time or traversal-time predictions."]}
+{
+  "schema_version": 3,
+  "map": "de_dust2",
+  "source_sha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286",
+  "method": {
+    "graph": "BSP standing-player clip hull 1; 16 GU horizontal grid offset by 8 GU; 8 GU vertical sampling.",
+    "maximum_step_gu": 18,
+    "segment_collision_sampling_gu": 4,
+    "segment_ground_support_tolerance_gu": 16,
+    "breakable_inline_models_as_obstacles": true,
+    "bombsite_destinations": "All grounded nodes inside each source bombsite trigger and the largest connected component.",
+    "edge_cost": "3D Euclidean GoldSrc units.",
+    "waypoint_polyline_cross_check": "Compare simplified median-route waypoint polyline length against the median graph path length; require <=5% absolute difference."
+  },
+  "graph_summary": {
+    "node_count": 34458,
+    "edge_count": 124730,
+    "component_count": 152,
+    "largest_component": 23545,
+    "spawn_points_per_team": 20,
+    "maximum_spawn_snap_distance_gu": 27.44,
+    "all_spawns_reachable_to_both_sites": true,
+    "bombsite_destination_nodes": {
+      "A": 44,
+      "B": 373
+    }
+  },
+  "waypoint_validation": {
+    "waypoints_are_ground_following": true,
+    "ground_support_sample_spacing_gu": 4,
+    "ground_support_probe_step_gu": 1,
+    "ground_support_tolerance_gu": 18,
+    "routes": {
+      "info_player_start_to_A": {
+        "sample_spacing_gu": 4,
+        "support_probe_step_gu": 1,
+        "sample_count": 450,
+        "ground_supported_within_8_gu": 415,
+        "ground_supported_within_16_gu": 450,
+        "maximum_support_gap_gu": 13,
+        "unsupported_samples": 0
+      },
+      "info_player_deathmatch_to_A": {
+        "sample_spacing_gu": 4,
+        "support_probe_step_gu": 1,
+        "sample_count": 1268,
+        "ground_supported_within_8_gu": 1127,
+        "ground_supported_within_16_gu": 1268,
+        "maximum_support_gap_gu": 13,
+        "unsupported_samples": 0
+      },
+      "info_player_start_to_B": {
+        "sample_spacing_gu": 4,
+        "support_probe_step_gu": 1,
+        "sample_count": 528,
+        "ground_supported_within_8_gu": 360,
+        "ground_supported_within_16_gu": 528,
+        "maximum_support_gap_gu": 12,
+        "unsupported_samples": 0
+      },
+      "info_player_deathmatch_to_B": {
+        "sample_spacing_gu": 4,
+        "support_probe_step_gu": 1,
+        "sample_count": 1259,
+        "ground_supported_within_8_gu": 1091,
+        "ground_supported_within_16_gu": 1259,
+        "maximum_support_gap_gu": 16,
+        "unsupported_samples": 0
+      }
+    },
+    "median_waypoint_polyline_error_threshold_percent": 5,
+    "maximum_median_waypoint_polyline_error_percent": 4.18,
+    "all_median_waypoint_polylines_within_threshold": true
+  },
+  "routes": {
+    "info_player_start_to_A": {
+      "reachable_spawn_count": 20,
+      "distance_range_m": [
+        39.73,
+        56.35
+      ],
+      "median_distance_m": 47.09,
+      "median_spawn_entity_index": 67,
+      "spawn_snap_distance_gu": 11.36,
+      "target_nodes_in_largest_component": 44,
+      "median_route_waypoints_goldsrc_gu": [
+        [
+          248,
+          2232,
+          -88
+        ],
+        [
+          552,
+          2248,
+          -80
+        ],
+        [
+          1016,
+          2280,
+          40
+        ],
+        [
+          1288,
+          2280,
+          40
+        ],
+        [
+          1368,
+          2344,
+          48
+        ],
+        [
+          1368,
+          2440,
+          72
+        ],
+        [
+          1304,
+          2776,
+          160
+        ],
+        [
+          1288,
+          2760,
+          168
+        ],
+        [
+          1272,
+          2616,
+          168
+        ]
+      ],
+      "ground_support_audit": {
+        "sample_spacing_gu": 4,
+        "support_probe_step_gu": 1,
+        "sample_count": 450,
+        "ground_supported_within_8_gu": 415,
+        "ground_supported_within_16_gu": 450,
+        "maximum_support_gap_gu": 13,
+        "unsupported_samples": 0
+      },
+      "median_waypoint_polyline_distance_m": 45.23,
+      "median_waypoint_polyline_difference_m": -1.86,
+      "median_waypoint_polyline_difference_percent": -3.95
+    },
+    "info_player_deathmatch_to_A": {
+      "reachable_spawn_count": 20,
+      "distance_range_m": [
+        123.94,
+        140.82
+      ],
+      "median_distance_m": 132.28,
+      "median_spawn_entity_index": 79,
+      "spawn_snap_distance_gu": 14.46,
+      "target_nodes_in_largest_component": 44,
+      "median_route_waypoints_goldsrc_gu": [
+        [
+          -744,
+          -808,
+          168
+        ],
+        [
+          -504,
+          -808,
+          168
+        ],
+        [
+          8,
+          -664,
+          40
+        ],
+        [
+          616,
+          8,
+          40
+        ],
+        [
+          632,
+          264,
+          40
+        ],
+        [
+          648,
+          312,
+          40
+        ],
+        [
+          648,
+          696,
+          40
+        ],
+        [
+          712,
+          792,
+          40
+        ],
+        [
+          968,
+          1032,
+          40
+        ],
+        [
+          1320,
+          1160,
+          40
+        ],
+        [
+          1352,
+          1192,
+          40
+        ],
+        [
+          1368,
+          2344,
+          48
+        ],
+        [
+          1368,
+          2440,
+          72
+        ],
+        [
+          1304,
+          2776,
+          160
+        ],
+        [
+          1288,
+          2760,
+          168
+        ],
+        [
+          1272,
+          2616,
+          168
+        ]
+      ],
+      "ground_support_audit": {
+        "sample_spacing_gu": 4,
+        "support_probe_step_gu": 1,
+        "sample_count": 1268,
+        "ground_supported_within_8_gu": 1127,
+        "ground_supported_within_16_gu": 1268,
+        "maximum_support_gap_gu": 13,
+        "unsupported_samples": 0
+      },
+      "median_waypoint_polyline_distance_m": 128.11,
+      "median_waypoint_polyline_difference_m": -4.17,
+      "median_waypoint_polyline_difference_percent": -3.15
+    },
+    "info_player_start_to_B": {
+      "reachable_spawn_count": 20,
+      "distance_range_m": [
+        43.11,
+        59.05
+      ],
+      "median_distance_m": 54.28,
+      "median_spawn_entity_index": 60,
+      "spawn_snap_distance_gu": 11.36,
+      "target_nodes_in_largest_component": 373,
+      "median_route_waypoints_goldsrc_gu": [
+        [
+          344,
+          2104,
+          -88
+        ],
+        [
+          -792,
+          2120,
+          -80
+        ],
+        [
+          -1144,
+          2184,
+          40
+        ],
+        [
+          -1288,
+          2184,
+          40
+        ],
+        [
+          -1352,
+          2152,
+          40
+        ],
+        [
+          -1384,
+          2184,
+          40
+        ],
+        [
+          -1384,
+          2504,
+          48
+        ]
+      ],
+      "ground_support_audit": {
+        "sample_spacing_gu": 4,
+        "support_probe_step_gu": 1,
+        "sample_count": 528,
+        "ground_supported_within_8_gu": 360,
+        "ground_supported_within_16_gu": 528,
+        "maximum_support_gap_gu": 12,
+        "unsupported_samples": 0
+      },
+      "median_waypoint_polyline_distance_m": 53.2,
+      "median_waypoint_polyline_difference_m": -1.08,
+      "median_waypoint_polyline_difference_percent": -1.99
+    },
+    "info_player_deathmatch_to_B": {
+      "reachable_spawn_count": 20,
+      "distance_range_m": [
+        124.5,
+        141.38
+      ],
+      "median_distance_m": 132.84,
+      "median_spawn_entity_index": 79,
+      "spawn_snap_distance_gu": 14.46,
+      "target_nodes_in_largest_component": 373,
+      "median_route_waypoints_goldsrc_gu": [
+        [
+          -744,
+          -808,
+          168
+        ],
+        [
+          -504,
+          -808,
+          168
+        ],
+        [
+          8,
+          -664,
+          40
+        ],
+        [
+          216,
+          -440,
+          40
+        ],
+        [
+          216,
+          -56,
+          40
+        ],
+        [
+          152,
+          200,
+          40
+        ],
+        [
+          -280,
+          728,
+          40
+        ],
+        [
+          -280,
+          776,
+          40
+        ],
+        [
+          -376,
+          1320,
+          -88
+        ],
+        [
+          -376,
+          1608,
+          -88
+        ],
+        [
+          -488,
+          1960,
+          -88
+        ],
+        [
+          -600,
+          2072,
+          -88
+        ],
+        [
+          -824,
+          2104,
+          -72
+        ],
+        [
+          -1096,
+          2184,
+          24
+        ],
+        [
+          -1144,
+          2184,
+          40
+        ],
+        [
+          -1288,
+          2184,
+          40
+        ],
+        [
+          -1352,
+          2152,
+          40
+        ],
+        [
+          -1384,
+          2184,
+          40
+        ],
+        [
+          -1384,
+          2504,
+          48
+        ]
+      ],
+      "ground_support_audit": {
+        "sample_spacing_gu": 4,
+        "support_probe_step_gu": 1,
+        "sample_count": 1259,
+        "ground_supported_within_8_gu": 1091,
+        "ground_supported_within_16_gu": 1259,
+        "maximum_support_gap_gu": 16,
+        "unsupported_samples": 0
+      },
+      "median_waypoint_polyline_distance_m": 127.29,
+      "median_waypoint_polyline_difference_m": -5.55,
+      "median_waypoint_polyline_difference_percent": -4.18
+    }
+  },
+  "limitations": [
+    "This is a static collision-hull route graph, not a measured live player trajectory.",
+    "Ground support is checked at 4 GU intervals; GoldSrc step and floor-following behavior are approximated.",
+    "Jump arcs, ladders, dynamic doors, and player acceleration are not simulated.",
+    "Route destinations are any grounded node inside the corresponding bombsite trigger volume, not the bombsite center.",
+    "Distances are graph estimates in GoldSrc units converted to metres; they are not round-time or traversal-time predictions.",
+    "Simplified waypoint polyline lengths are independently checked against the median graph path distance; the difference is a geometry-simplification cross-check, not a live traversal trace."
+  ]
+}\n
