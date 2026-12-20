@@ -13,7 +13,7 @@ buy=read("Assets/_Project/Scripts/Match/CSMBuyItem.cs")
 expected=("roundsToWin=16","roundsPerSide=15","freezeTimeSeconds=6","buyTimeSeconds=90","roundTimeSeconds=300","bombTimerSeconds=45","defuseSeconds=10","startingMoney=800","maximumMoney=16000","lossBonusStart=1400","lossBonusStep=500","lossBonusMaximum=3400")
 for token in expected:
     assert token in rules, f"Missing CS match rule default: {token}"
-for token in ("RegisterPlayer","StartMatch","StartNextRound","SwitchSides","CanBuy","TryInteract","CheckElimination","EndRound","BombPlanted","HostagesRescued"):
+for token in ("RegisterPlayer","StartMatch","StartNextRound","SwitchSides","CanBuy","TryInteract","CheckElimination","EndRound","BombPlanted","HostagesRescued","MatchWinner"):
     assert token in manager, f"Match manager missing {token}"
 for token in ("HasBomb","TryBuyWeapon","TryBuyArmor","TryBuyDefuseKit","RecordKill","RecordDeath","LossBonus"):
     assert token in player, f"Player match state missing {token}"
@@ -23,6 +23,7 @@ for token in ("TryRescue","escorter","MovePosition","ResetHostage"):
     assert token in hostage, f"Hostage escort missing {token}"
 for token in ("CSMBuyItemType","TryPurchase","ArmorAndHelmet","DefuseKit"):
     assert token in buy, f"Buy system missing {token}"
+assert "roundNumber>=Mathf.Max(1,rules.roundsPerSide)*2" in manager
 assert "stateTimer=rules.roundTimeSeconds" in manager
 assert "buyTimer=rules.buyTimeSeconds" in manager
 assert "bomb==null||!bomb.IsPlanted" in manager

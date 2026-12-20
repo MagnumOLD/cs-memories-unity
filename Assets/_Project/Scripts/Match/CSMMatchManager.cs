@@ -9,7 +9,7 @@ namespace CounterStrikeMemories.Match {
   readonly List<CSMMatchPlayer> players=new List<CSMMatchPlayer>();readonly Dictionary<CSMMatchPlayer,bool> defuseKits=new Dictionary<CSMMatchPlayer,bool>();
   float stateTimer,buyTimer;int terroristScore,counterScore,roundNumber;CSMRoundState state=CSMRoundState.Waiting;
   public CSMMatchRules Rules=>rules;public CSMRoundState State=>state;public int TerroristScore=>terroristScore;public int CounterTerroristScore=>counterScore;
-  public int RoundNumber=>roundNumber;public float RemainingTime=>Mathf.Max(0,stateTimer);public float BuyTimeRemaining=>Mathf.Max(0,buyTimer);public IReadOnlyList<CSMMatchPlayer> Players=>players;
+  public int RoundNumber=>roundNumber;public CSMTeam MatchWinner=>state==CSMRoundState.MatchOver?(terroristScore>counterScore?CSMTeam.Terrorists:(counterScore>terroristScore?CSMTeam.CounterTerrorists:CSMTeam.None)):CSMTeam.None;public float RemainingTime=>Mathf.Max(0,stateTimer);public float BuyTimeRemaining=>Mathf.Max(0,buyTimer);public IReadOnlyList<CSMMatchPlayer> Players=>players;
   void Start(){foreach(var p in FindObjectsByType<CSMMatchPlayer>(FindObjectsSortMode.None)){p.Configure(this,p.Team);RegisterPlayer(p);}if(autoStart)StartMatch();}
   void Update(){
    if(state!=CSMRoundState.FreezeTime&&state!=CSMRoundState.Live)return;
@@ -36,7 +36,7 @@ namespace CounterStrikeMemories.Match {
   }
   void StartNextRound(){
    if(rules==null)return;
-   if(terroristScore>=rules.roundsToWin||counterScore>=rules.roundsToWin){state=CSMRoundState.MatchOver;foreach(var p in players)p.SetFrozen(true);return;}
+   if(terroristScore>=rules.roundsToWin||counterScore>=rules.roundsToWin||roundNumber>=Mathf.Max(1,rules.roundsPerSide)*2){state=CSMRoundState.MatchOver;foreach(var p in players)p.SetFrozen(true);return;}
    roundNumber++;if(roundNumber>1&&(roundNumber-1)%Mathf.Max(1,rules.roundsPerSide)==0)SwitchSides();
    if(bomb!=null)bomb.ResetObjective();foreach(var hostage in hostages)if(hostage!=null)hostage.ResetHostage();defuseKits.Clear();
    state=CSMRoundState.FreezeTime;stateTimer=rules.freezeTimeSeconds;buyTimer=rules.buyTimeSeconds;CSMMatchPlayer carrier=null;

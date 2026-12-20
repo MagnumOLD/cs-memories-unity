@@ -53,7 +53,7 @@ These are editable baseline settings, not a claim that every server configuratio
 - In Hostage Rescue mode, Counter-Terrorists can escort hostages to configured rescue zones. The round ends when the configured hostages have all been rescued.
 - Team elimination and time expiration use the selected objective mode. If C4 has already been planted, ordinary round-time expiration does not override the bomb outcome.
 - The manager exposes team score, round number, remaining timers, match state, and player kill/death/assist counters for later UI use.
-- The match ends when a team reaches the configured round-win target. Sides switch after the configured first-half round count. A new match can be started with StartMatch().
+- The match ends when a team reaches the configured round-win target or the 30-round regulation limit is reached. Sides switch after the configured first-half round count; a tied regulation score is exposed as a draw. A new match can be started with StartMatch().
 
 ## Known limitations
 

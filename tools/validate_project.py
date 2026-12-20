@@ -129,7 +129,7 @@ hostage = require("Assets/_Project/Scripts/Match/CSMHostage.cs", "hostage object
 buyItem = require("Assets/_Project/Scripts/Match/CSMBuyItem.cs", "buy item")
 for source, tokens, label in (
     (matchRules, ("CSMObjectiveMode", "roundsToWin=16", "roundsPerSide=15", "freezeTimeSeconds=6", "buyTimeSeconds=90", "roundTimeSeconds=300", "bombTimerSeconds=45", "defuseSeconds=10", "startingMoney=800", "maximumMoney=16000", "lossBonusStart=1400", "lossBonusStep=500", "lossBonusMaximum=3400"), "match rules"),
-    (matchManager, ("RegisterPlayer", "StartMatch", "StartNextRound", "SwitchSides", "CanBuy", "TryInteract", "CheckElimination", "EndRound", "BombPlanted", "HostagesRescued"), "match manager"),
+    (matchManager, ("RegisterPlayer", "StartMatch", "StartNextRound", "SwitchSides", "CanBuy", "TryInteract", "CheckElimination", "EndRound", "BombPlanted", "HostagesRescued", "MatchWinner", "roundNumber>=Mathf.Max(1,rules.roundsPerSide)*2"), "match manager"),
     (matchPlayer, ("HasBomb", "TryBuyWeapon", "TryBuyArmor", "TryBuyDefuseKit", "RecordKill", "RecordDeath", "LossBonus"), "match player"),
     (bombObjective, ("TryPlant", "TryDefuse", "BombTimer", "DefuseRoutine", "ResetObjective"), "bomb objective"),
     (hostage, ("TryRescue", "escorter", "MovePosition", "ResetHostage"), "hostage objective"),
