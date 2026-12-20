@@ -1,0 +1,95 @@
+# Weapon Asset Import and Integration
+
+**Project:** Counter-Strike: Memories  
+**Status:** Approved workflow; asset inspection and conversion pending  
+**Unity:** 6000.6.12f1
+
+## 1. Approved asset baseline
+
+The user-provided friends' GoldSrc first-person weapon models are the primary starting point for the weapon view-model set.
+
+- Keep the supplied source files unchanged and local-only.
+- Use the original Counter-Strike 1.6 models as fidelity references, not as the default replacement for the friends' models.
+- Preserve the friends' higher geometric detail while retaining the familiar CS 1.6 silhouette, proportions, screen placement, and animation character.
+- The supplied models are an initial baseline, not a final art lock. Further improvements are allowed later, but do not modify the source originals.
+- Do not publish the supplied models, extracted textures, or other proprietary/reference assets in this public repository.
+- Keep an asset provenance manifest with source filename, source hash, internal model name, model version, and conversion outputs.
+
+## 2. Import workflow
+
+For each model:
+
+1. Inventory the GoldSrc MDL header and internal name; verify the external filename matches the internal identity.
+2. Inspect bodyparts, submodels, meshes, vertices, triangles, UV coordinates, skins, texture dimensions, sequence groups, bones, attachments, hitboxes, and animation sequences.
+3. Record source hashes before conversion.
+4. Convert a working copy through a GoldSrc-aware extraction path to an interchange format that preserves geometry, UVs, skeleton, and animation data.
+5. Import into Unity and validate coordinate conversion, scale, pivot, handedness, normals, material assignments, skin textures, rig hierarchy, and animation clips.
+6. Keep the Unity presentation model separate from authoritative weapon simulation. Model or animation changes must not change damage, fire cadence, spread, recoil, ammunition, or reload rules.
+7. Record conversion tool/version and any unsupported or altered source feature.
+
+Do not assume a generic model converter preserves GoldSrc animation semantics. Verify the exported skeleton and clips against the source before building runtime integration around them.
+
+## 3. First control asset: AK-47
+
+Use the AK-47 as the first end-to-end import validation.
+
+- Confirm the file's internal identity before assigning it to AK-47. A filename/internal-name mismatch must be resolved from the model contents, not guessed.
+- Validate the complete model and all available sequences.
+- Check the first-person pivot, camera-relative placement, scale, orientation, normals, UVs, textures, and materials.
+- Compare silhouette and proportions against the CS 1.6 reference.
+- Preserve source animation timing and sequence availability during the initial import.
+- Do not remodel, retime, or cosmetically revise the baseline during the first import pass.
+
+Only after the AK-47 pipeline is verified should it be applied to the remaining models.
+
+## 4. Unity integration boundary
+
+The current combat foundation owns weapon simulation through `CSMWeaponController` and `CSMWeaponDefinition`. The weapon view model belongs to Presentation and must consume weapon identity/state without becoming authoritative.
+
+The view-model presentation layer will need to support:
+
+- A camera-relative first-person model root.
+- Weapon-specific model/rig references.
+- Animation playback for draw, idle, fire, reload, and other sequences that actually exist in each source model.
+- State-driven animation triggers from weapon actions.
+- Weapon switching and interruption/cancellation rules.
+- Optional weapon-specific audio presentation.
+
+Do not invent missing animation sequences. If a source model lacks a sequence, record that fact and keep the first implementation functional without fabricating a replacement.
+
+The initial integration should be minimal and reuse the existing weapon controller. Avoid a second weapon-state system or a broad combat rewrite.
+
+## 5. Audio
+
+Inventory the supplied audio independently from the models.
+
+- Identify file format, sample rate, channel count, duration, and peak level.
+- Listen to each sound and identify its intended weapon/action before assigning it.
+- Compare against the CS 1.6 sound reference for timing and character.
+- Do not substitute manipulation/reload sounds for firing sounds.
+- Preserve originals and convert only working copies to Unity-supported formats.
+
+## 6. Performance and validation
+
+- Prefer a single active first-person weapon model; do not keep all weapon rigs animating.
+- Avoid runtime parsing of GoldSrc MDL files. Convert assets during preparation/import.
+- Check mesh/texture memory and animation complexity before optimizing.
+- Preserve visible detail unless profiling demonstrates a real performance problem.
+- Static asset checks and Unity Editor import checks are distinct from Play Mode validation. Do not claim runtime success until explicitly tested.
+
+## 7. Work order
+
+1. Recover and verify the actual supplied archive in the working environment.
+2. Inventory every model and sound; generate a hash-based local manifest.
+3. Resolve filename/internal-name mismatches.
+4. Complete AK-47 conversion and Unity import.
+5. Establish the minimal first-person presentation integration.
+6. Apply the verified conversion process to the remaining models.
+7. Validate all available animation sequences and audio assignments.
+8. Defer visual refinements until the baseline models work in-game.
+
+## 8. Current implementation boundary
+
+The existing `CSMWeaponController` handles firing, reload timing, ammunition, weapon switching, pickup/drop, spread, and recoil. It currently does not implement first-person model presentation or animation playback. The combat foundation documentation also lists view/world models and animation as outside the original combat-foundation scope.
+
+This document defines the approved import and integration workflow. It does not claim that the source archive has been re-inspected, converted, or imported into Unity.
