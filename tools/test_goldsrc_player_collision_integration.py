@@ -51,6 +51,9 @@ required_scene_builder = (
     'record.classname == "func_breakable"',
     "func_illusionary must remain non-solid for weapon raycasts",
     "breakableEntityColliderCount != 10",
+    "goldsrc_bounds",
+    "TryBuildUnityBounds",
+    "collisionWorld.RegisterEntityBounds",
 )
 for marker in required_scene_builder:
     assert marker in scene_builder, f"Missing imported brush raycast collision behavior: {marker}"
@@ -59,6 +62,12 @@ required_collision = (
     "TryTracePlayerCenter(",
     "IsPlayerCenterSolid(",
     "SetEntityCollisionEnabled(",
+    "RegisterEntityBounds(",
+    "entityLocalBounds.TryGetValue",
+    "SegmentIntersectsExpandedBounds",
+    "ExpandedBoundsContains",
+    "ExpandForPlayerHull",
+    "Bounds.IntersectRay",
     "ExpectedSourceSha256",
     "CSMDHUL1",
 )
