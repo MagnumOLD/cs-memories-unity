@@ -102,14 +102,17 @@ for volume in layout["bomb_sites"] + layout["buy_zones"]:
     for actual, expected_value in zip(volume["unity_bounds_m"]["max"], expected_max):
         assert math.isclose(actual, expected_value, rel_tol=0, abs_tol=1e-6)
 
-assert routes["schema_version"] == 3\nassert routes["source_sha256"] == layout["source"]["sha256"]
+assert routes["schema_version"] == 3
+assert routes["source_sha256"] == layout["source"]["sha256"]
 assert routes["method"]["maximum_step_gu"] == 18
 assert routes["method"]["segment_collision_sampling_gu"] == 4
 assert set(routes["routes"]) == {
     "info_player_start_to_A", "info_player_start_to_B",
     "info_player_deathmatch_to_A", "info_player_deathmatch_to_B",
 }
-assert routes["waypoint_validation"]["waypoints_are_ground_following"] is True\nassert routes["waypoint_validation"]["all_median_waypoint_polylines_within_threshold"] is True\nassert routes["waypoint_validation"]["maximum_median_waypoint_polyline_error_percent"] <= 5.0
+assert routes["waypoint_validation"]["waypoints_are_ground_following"] is True
+assert routes["waypoint_validation"]["all_median_waypoint_polylines_within_threshold"] is True
+assert routes["waypoint_validation"]["maximum_median_waypoint_polyline_error_percent"] <= 5.0
 route_builder = ROOT / "tools/build_dust2_grounded_routes.py"
 ast.parse(route_builder.read_text(encoding="utf-8"))
 assert routes["graph_summary"]["all_spawns_reachable_to_both_sites"] is True
@@ -120,7 +123,12 @@ for route in routes["routes"].values():
     assert audit["ground_supported_within_16_gu"] == audit["sample_count"]
     assert route["reachable_spawn_count"] == 20
     assert route["distance_range_m"][0] <= route["median_distance_m"] <= route["distance_range_m"][1]
-    assert len(route["median_route_waypoints_goldsrc_gu"]) >= 2\n    points=route["median_route_waypoints_goldsrc_gu"]\n    polyline_m=sum(math.dist(points[i-1],points[i]) for i in range(1,len(points)))*0.0254\n    assert math.isclose(polyline_m,route["median_waypoint_polyline_distance_m"],rel_tol=0,abs_tol=0.01)\n    assert math.isclose(polyline_m-route["median_distance_m"],route["median_waypoint_polyline_difference_m"],rel_tol=0,abs_tol=0.02)\n    assert abs(route["median_waypoint_polyline_difference_percent"]) <= routes["waypoint_validation"]["median_waypoint_polyline_error_threshold_percent"]
+    assert len(route["median_route_waypoints_goldsrc_gu"]) >= 2
+    points=route["median_route_waypoints_goldsrc_gu"]
+    polyline_m=sum(math.dist(points[i-1],points[i]) for i in range(1,len(points)))*0.0254
+    assert math.isclose(polyline_m,route["median_waypoint_polyline_distance_m"],rel_tol=0,abs_tol=0.01)
+    assert math.isclose(polyline_m-route["median_distance_m"],route["median_waypoint_polyline_difference_m"],rel_tol=0,abs_tol=0.02)
+    assert abs(route["median_waypoint_polyline_difference_percent"]) <= routes["waypoint_validation"]["median_waypoint_polyline_error_threshold_percent"]
     assert audit["sample_spacing_gu"] == 4
     for point in route["median_route_waypoints_goldsrc_gu"]:
         assert len(point) == 3 and all(math.isfinite(float(v)) for v in point)

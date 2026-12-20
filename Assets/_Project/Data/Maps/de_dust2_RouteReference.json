@@ -437,4 +437,4 @@
     "Distances are graph estimates in GoldSrc units converted to metres; they are not round-time or traversal-time predictions.",
     "Simplified waypoint polyline lengths are independently checked against the median graph path distance; the difference is a geometry-simplification cross-check, not a live traversal trace."
   ]
-}\n
+}
