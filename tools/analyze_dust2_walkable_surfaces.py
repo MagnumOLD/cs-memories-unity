@@ -64,7 +64,24 @@ def clip_contents(point, planes, clipnodes, root):
 
 
 def standing_hull_support_gap(surface_center, planes, clipnodes, root, max_drop=18):
+    """Legacy flat-floor probe: hull-1 center is 36 GU above a horizontal floor."""
     origin = (surface_center[0], surface_center[1], surface_center[2] + 36.0)
+    if clip_contents(origin, planes, clipnodes, root) == -2:
+        return None
+    for drop in range(1, max_drop + 1):
+        if clip_contents((origin[0], origin[1], origin[2] - drop), planes, clipnodes, root) == -2:
+            return drop
+    return None
+
+
+def standing_hull_surface_support_gap(surface_point, normal, planes, clipnodes, root, max_drop=18):
+    """Probe hull 1 from its support height above an upward-facing source plane."""
+    nx, ny, nz = normal
+    if nz < 0.55:
+        return None
+    support_distance = 16.0 * abs(nx) + 16.0 * abs(ny) + 36.0 * abs(nz)
+    center_height = support_distance / nz
+    origin = (surface_point[0], surface_point[1], surface_point[2] + center_height + 0.01)
     if clip_contents(origin, planes, clipnodes, root) == -2:
         return None
     for drop in range(1, max_drop + 1):
@@ -83,9 +100,9 @@ def standing_hull_nine_position_support(surface_center, normal, planes, clipnode
     else:
         for dx, dy in offsets:
             sample_z = surface_center[2] - (normal[0] * dx + normal[1] * dy) / normal[2]
-            gaps.append(standing_hull_support_gap(
+            gaps.append(standing_hull_surface_support_gap(
                 (surface_center[0] + dx, surface_center[1] + dy, sample_z),
-                planes, clipnodes, root))
+                normal, planes, clipnodes, root))
     supported = sum(gap is not None for gap in gaps)
     return {"supported": supported == len(offsets), "supported_point_count": supported,
             "sample_point_count": len(offsets),
@@ -195,7 +212,7 @@ def analyze(path: Path):
         metrics=polygon_metrics(polygon,planes[plane_index][:3],side)
         if metrics is None: continue
         normal,area,center=metrics
-        support_gap=standing_hull_support_gap(center,planes,clipnodes,standing_hull_root)
+        support_gap=standing_hull_surface_support_gap(center,normal,planes,clipnodes,standing_hull_root)
         if normal[2]<0.55 or area<16: continue
         footprint=standing_hull_nine_position_support(center,normal,planes,clipnodes,standing_hull_root) if support_gap is not None else {"supported":False,"supported_point_count":0,"sample_point_count":9,"max_support_gap_gu":None,"support_gaps_gu":[None]*9}
         miptex=texinfo[texinfo_index][8]
@@ -236,10 +253,11 @@ def analyze(path: Path):
     stairs.sort(key=lambda g:(-g["tread_count"],g["bounds_goldsrc_gu"]["min"]))
     ramp_clusters=cluster_ramp_faces(ramps)
     flat_clusters=cluster_flat_surfaces(stair_treads)
-    return {"schema_version":3,"map":"de_dust2","source_sha256":digest,
+    return {"schema_version":4,"map":"de_dust2","source_sha256":digest,
       "method":{"source":"GoldSrc BSP v30 world-model render-face polygons; read-only",
         "world_model_face_range":[first,end-1],"upward_normal_z_min":0.55,"minimum_surface_area_sq_gu":16,
-        "nine_position_support":"nine standing-hull center positions at center, axis offsets and diagonal offsets (15 GU); each sample follows the source face plane height",
+        "nine_position_support":"nine standing-hull center positions at center, axis offsets and diagonal offsets (15 GU); each follows the source face plane and hull-1 support height derived from its normal",
+        "standing_hull1_extents_gu":{"mins":[-16,-16,-36],"maxs":[16,16,36]},
         "support_search_depth_gu":18,"minimum_upward_support_normal_z":0.55,
         "ramp_candidates":"world faces with normal.z 0.70–0.985, area >=128 GU², excluding sky; ramp clusters require all nine standing-hull positions to be supported",
         "stair_candidates":"adjacent horizontal world faces with standing-hull center support, 4–24 GU center elevation difference, <=3 GU projected gap, <=96 GU center spacing; groups of >=3 faces and >=12 GU total rise. Geometric candidates only; no step movement is simulated",

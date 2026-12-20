@@ -13,11 +13,19 @@ def bounded_platform_hull(extent):
     return planes,nodes
 
 planes,nodes=bounded_platform_hull(32.)
-full=module.nine_position_support((0.,0.,0.),planes,nodes,0)
+full=module.nine_position_support((0.,0.,0.),(0.,0.,1.),planes,nodes,0)
 assert full["supported"] and full["supported_position_count"]==9
 assert full["support_gaps_gu"]==[1]*9
+slope_normal=(-0.25,0.0,0.9682458366)
+slope_support_distance=16.0*abs(slope_normal[0])+36.0*abs(slope_normal[2])
+slope_planes=[(*slope_normal,slope_support_distance,2)]
+slope_nodes=[(0,-1,-2)]
+slope=module.nine_position_support((0.,0.,0.),slope_normal,slope_planes,slope_nodes,0)
+assert slope["supported"] and slope["supported_position_count"]==9
+assert slope["support_gaps_gu"]==[1]*9
+
 planes,nodes=bounded_platform_hull(10.)
-partial=module.nine_position_support((0.,0.,0.),planes,nodes,0)
+partial=module.nine_position_support((0.,0.,0.),(0.,0.,1.),planes,nodes,0)
 assert not partial["supported"] and partial["supported_position_count"]==1
 assert partial["support_gaps_gu"]==[1]+[None]*8
 with tempfile.TemporaryDirectory() as directory:

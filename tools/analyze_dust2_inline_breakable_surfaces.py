@@ -3,13 +3,19 @@
 from __future__ import annotations
 import argparse, hashlib, json, re, struct
 from pathlib import Path
-from analyze_dust2_walkable_surfaces import EXPECTED_SHA256, lump, polygon_metrics, standing_hull_support_gap
+from analyze_dust2_walkable_surfaces import EXPECTED_SHA256, lump, polygon_metrics, standing_hull_surface_support_gap
 
 OFFSETS=((0,0),(15,0),(-15,0),(0,15),(0,-15),(15,15),(15,-15),(-15,15),(-15,-15))
 
-def nine_position_support(center,planes,clipnodes,root):
-    gaps=[standing_hull_support_gap((center[0]+dx,center[1]+dy,center[2]),planes,clipnodes,root)
-          for dx,dy in OFFSETS]
+def nine_position_support(center,normal,planes,clipnodes,root):
+    nx,ny,nz=normal
+    if nz<0.55:
+        return {"supported":False,"supported_position_count":0,"sample_position_count":9,"support_gaps_gu":[None]*9}
+    gaps=[]
+    for dx,dy in OFFSETS:
+        sample_z=center[2]-(nx*dx+ny*dy)/nz
+        gaps.append(standing_hull_surface_support_gap(
+            (center[0]+dx,center[1]+dy,sample_z),normal,planes,clipnodes,root))
     count=sum(gap is not None for gap in gaps)
     return {"supported":count==9,"supported_position_count":count,"sample_position_count":9,"support_gaps_gu":gaps}
 
@@ -66,8 +72,8 @@ def analyze(path:Path):
             if metrics is None: continue
             normal,area,center=metrics
             if normal[2]<0.55 or area<16: continue
-            gap=standing_hull_support_gap(center,planes,clips,root)
-            footprint=nine_position_support(center,planes,clips,root)
+            gap=standing_hull_surface_support_gap(center,normal,planes,clips,root)
+            footprint=nine_position_support(center,normal,planes,clips,root)
             tex=texinfo[ti][8]; texture=textures[tex] if 0<=tex<len(textures) else None
             records.append({
               "entity_index":entity_index,"model_index":mi,"face_index":fi,"texture":texture,
@@ -81,14 +87,15 @@ def analyze(path:Path):
                                    "max":[round(max(p[a] for p in polygon),2) for a in range(3)]},
               "vertices_goldsrc_gu":[[round(v,2) for v in p] for p in polygon]})
     records.sort(key=lambda x:(x["model_index"],x["face_index"]))
-    return {"schema_version":3,"map":"de_dust2","source_sha256":digest,
+    return {"schema_version":4,"map":"de_dust2","source_sha256":digest,
       "scope":"upward-facing surfaces on the ten inline func_breakable models; static source collision only",
       "transform_audit":{"inline_brush_entity_count":len(brush),"func_breakable_entity_count":len(breakables),
         "all_inline_model_origin_vectors_zero":zero_origins,"all_inline_entity_origin_angle_keys_absent":no_entity_transforms,
         "applied_entity_transform":"identity, verified from approved BSP source"},
       "method":{"surface_filter":"upward normal Z >= 0.55; area >= 16 GU^2",
-        "center_support":"standing GoldSrc hull 1; center starts 36 GU above the face and must hit solid within 18 GU downward",
-        "nine_position_support":"nine standing-hull center positions at center, axis offsets and diagonal offsets of 15 GU",
+        "center_support":"standing GoldSrc hull 1; center height above the face uses the hull support function for extents [-16,-16,-36] to [16,16,36], then checks for solid within 18 GU downward",
+        "nine_position_support":"nine standing-hull center positions at center, axis offsets and diagonal offsets of 15 GU; each follows the face plane and hull-1 support height derived from its normal",
+        "standing_hull1_extents_gu":{"mins":[-16,-16,-36],"maxs":[16,16,36]},
         "support_sampling_step_gu":1,"units":"GoldSrc units; 1 GU = 0.0254 metres"},
       "summary":{"upward_surface_faces":len(records),
         "standing_hull_center_supported_faces":sum(x["standing_hull_center_supported"] for x in records),
