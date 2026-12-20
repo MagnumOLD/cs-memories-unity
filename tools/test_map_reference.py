@@ -102,16 +102,13 @@ for volume in layout["bomb_sites"] + layout["buy_zones"]:
     for actual, expected_value in zip(volume["unity_bounds_m"]["max"], expected_max):
         assert math.isclose(actual, expected_value, rel_tol=0, abs_tol=1e-6)
 
-assert routes["source"]["sha256"] == layout["source"]["sha256"]
-assert routes["grid"]["horizontal_step_gu"] == 16
-assert routes["grid"]["vertical_step_gu"] == 8
-assert routes["grid"]["candidate_floor_nodes"] > 0
-assert routes["grid"]["undirected_edges"] > 0
+assert routes["source_sha256"] == layout["source"]["sha256"]
+assert routes["method"]["maximum_step_gu"] == 18
+assert routes["method"]["segment_collision_sampling_gu"] == 4
 assert set(routes["routes"]) == {
     "info_player_start_to_A", "info_player_start_to_B",
     "info_player_deathmatch_to_A", "info_player_deathmatch_to_B",
 }
-assert routes["waypoint_validation"]["waypoints_are_ground_following"] is True
 assert routes["waypoint_validation"]["waypoints_are_ground_following"] is True
 route_builder = ROOT / "tools/build_dust2_grounded_routes.py"
 ast.parse(route_builder.read_text(encoding="utf-8"))
@@ -121,11 +118,10 @@ for route in routes["routes"].values():
     audit = route["ground_support_audit"]
     assert audit["unsupported_samples"] == 0
     assert audit["ground_supported_within_16_gu"] == audit["sample_count"]
-for route in routes["routes"].values():
     assert route["reachable_spawn_count"] == 20
     assert route["distance_range_m"][0] <= route["median_distance_m"] <= route["distance_range_m"][1]
     assert len(route["median_route_waypoints_goldsrc_gu"]) >= 2
-    assert route["ground_support_audit"]["sample_spacing_gu"] == 4
+    assert audit["sample_spacing_gu"] == 4
     for point in route["median_route_waypoints_goldsrc_gu"]:
         assert len(point) == 3 and all(math.isfinite(float(v)) for v in point)
 
