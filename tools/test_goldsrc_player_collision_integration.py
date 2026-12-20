@@ -46,6 +46,18 @@ required_controller = (
 for marker in required_controller:
     assert marker in controller, f"Missing controller collision integration: {marker}"
 
+# Combat must consume the authoritative player movement state. The GoldSrc
+# clipnode path disables CharacterController, so its velocity/grounded values
+# cannot be used to select spread and recoil profiles.
+weapon_controller = (ROOT / "Assets/_Project/Scripts/Combat/CSMWeaponController.cs").read_text(encoding="utf-8")
+for marker in (
+    "movement.IsGroundedForGameplay",
+    "movement.VelocityGoldSrcUnitsPerSecond",
+    "movement.IsCrouchedForGameplay",
+    "cc.velocity*GoldSrcMovementConstants.UnitsPerMeter",
+):
+    assert marker in weapon_controller, f"Weapon controller movement-state integration missing: {marker}"
+
 required_scene_builder = (
     "AttachStaticRaycastColliders",
     'record.classname == "func_breakable"',

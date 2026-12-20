@@ -57,12 +57,15 @@ namespace CounterStrikeMemories.Combat {
    if(Time.time<nextFireTime||state.magazine<=0)return;
    float elapsed=state.lastShotTime<0f?-1f:Time.time-state.lastShotTime;
    state.accuracy=w.RecoverAccuracy(state.accuracy,elapsed);
-   CharacterController cc=GetComponent<CharacterController>();
-   bool airborne=cc!=null&&!cc.isGrounded;
-   Vector3 velocity=cc!=null?cc.velocity:Vector3.zero;velocity.y=0f;
-   bool moving=GoldSrcMovementConstants.ToGoldSrcUnits(velocity.magnitude)>w.MovingThresholdGoldSrcUnits;
+   CSMPlayerController movement=GetComponent<CSMPlayerController>();
+   CharacterController cc=movement==null?GetComponent<CharacterController>():null;
+   bool airborne=movement!=null?!movement.IsGroundedForGameplay:(cc!=null&&!cc.isGrounded);
+   Vector3 velocity=movement!=null?movement.VelocityGoldSrcUnitsPerSecond:
+      (cc!=null?cc.velocity*GoldSrcMovementConstants.UnitsPerMeter:Vector3.zero);
+   velocity.y=0f;
+   bool moving=velocity.magnitude>w.MovingThresholdGoldSrcUnits;
    bool movingForRecoil=velocity.sqrMagnitude>0.0001f;
-   bool crouched=Input.GetKey(KeyCode.LeftControl);
+   bool crouched=movement!=null?movement.IsCrouchedForGameplay:Input.GetKey(KeyCode.LeftControl);
    float spread=w.GetSpread(airborne,moving,crouched,state.accuracy);
    Vector2 jitter=Random.insideUnitCircle*spread;
    Vector3 direction=(playerCamera.transform.forward+playerCamera.transform.right*jitter.x+playerCamera.transform.up*jitter.y).normalized;

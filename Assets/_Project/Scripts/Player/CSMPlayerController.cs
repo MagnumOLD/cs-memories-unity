@@ -73,6 +73,17 @@ namespace CounterStrikeMemories.Player
             ? transform.TransformPoint(character.center)
             : transform.position;
 
+        // The GoldSrc clipnode path disables CharacterController; expose the
+        // authoritative movement state to combat and other gameplay consumers.
+        public Vector3 VelocityGoldSrcUnitsPerSecond => goldSrcCollisionWorld != null
+            ? planarVelocity + Vector3.up * verticalVelocity
+            : character != null
+                ? character.velocity * GoldSrcMovementConstants.UnitsPerMeter
+                : planarVelocity + Vector3.up * verticalVelocity;
+
+        public bool IsGroundedForGameplay => IsGrounded;
+        public bool IsCrouchedForGameplay => crouching;
+
         private void Awake()
         {
             character = GetComponent<CharacterController>();
