@@ -16,6 +16,12 @@ namespace CounterStrikeMemories.Editor
         [MenuItem("Counter-Strike Memories/Build de_dust2 Structural Scene")]
         public static void BuildScene()
         {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null)
+            {
+                Debug.LogError("Refusing to overwrite the existing de_dust2 scene. Preserve it and review it before any replacement.");
+                return;
+            }
+
             AssetDatabase.Refresh();
             GameObject worldAsset = AssetDatabase.LoadAssetAtPath<GameObject>(WorldModelPath);
             if (worldAsset == null)
@@ -39,7 +45,8 @@ namespace CounterStrikeMemories.Editor
             }
 
             EnsureFolder("Assets/_Project/Scenes");
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            SceneManager.SetActiveScene(scene);
             GameObject mapRoot = new GameObject(MapRootName);
             SceneManager.MoveGameObjectToScene(mapRoot, scene);
 
