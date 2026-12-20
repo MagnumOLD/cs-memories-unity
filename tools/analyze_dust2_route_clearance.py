@@ -104,6 +104,53 @@ def vertical_headroom(standing_hull, point, max_rise=512, step=2):
     return None
 
 
+def cumulative_route_distances(samples):
+    distances = [0.0]
+    for previous, current in zip(samples, samples[1:]):
+        distances.append(distances[-1] + math.dist(previous, current))
+    return distances
+
+
+def build_chokepoint_windows(measurements, width_threshold_gu, max_gap_gu=12):
+    if width_threshold_gu is None:
+        return [], []
+    narrow = [item for item in measurements
+              if item["standing_clear"] and item["ground_support_gap_gu"] is not None
+              and item["ground_support_gap_gu"] <= 18
+              and item["equivalent_corridor_width_gu"] <= width_threshold_gu]
+    groups = []
+    current = []
+    for item in narrow:
+        if current and (item["sample_index"] != current[-1]["sample_index"] + 1
+                        or item["distance_along_route_gu"] - current[-1]["distance_along_route_gu"] > max_gap_gu):
+            groups.append(current)
+            current = []
+        current.append(item)
+    if current:
+        groups.append(current)
+    windows, isolated = [], []
+    for group in groups:
+        if len(group) == 1:
+            isolated.append(group[0])
+            continue
+        widths = [item["equivalent_corridor_width_gu"] for item in group]
+        headrooms = [item["vertical_headroom_gu"] for item in group if item["vertical_headroom_gu"] is not None]
+        narrowest = min(group, key=lambda item: item["equivalent_corridor_width_gu"])
+        windows.append({
+            "first_sample_index": group[0]["sample_index"],
+            "last_sample_index": group[-1]["sample_index"],
+            "first_distance_along_route_gu": group[0]["distance_along_route_gu"],
+            "last_distance_along_route_gu": group[-1]["distance_along_route_gu"],
+            "window_length_gu": round(group[-1]["distance_along_route_gu"] - group[0]["distance_along_route_gu"], 2),
+            "sample_count": len(group),
+            "minimum_equivalent_corridor_width_gu": min(widths),
+            "median_equivalent_corridor_width_gu": sorted(widths)[len(widths)//2],
+            "minimum_vertical_headroom_gu": min(headrooms) if headrooms else None,
+            "narrowest_sample": narrowest,
+        })
+    return windows, isolated
+
+
 def analyze_route(route, standing_hull, crouched_hull):
     waypoints = route["median_route_waypoints_goldsrc_gu"]
     if len(waypoints) < 2:
@@ -127,7 +174,7 @@ def analyze_route(route, standing_hull, crouched_hull):
         left = contiguous_center_clearance(standing_hull, point, perpendicular, 1) if standing_clear else 0
         right = contiguous_center_clearance(standing_hull, point, perpendicular, -1) if standing_clear else 0
         measurements.append({
-            "point_goldsrc_gu": [round(value, 2) for value in point],
+            "sample_index": index,\n            "distance_along_route_gu": round(sample_distances[index], 2),\n            "point_goldsrc_gu": [round(value, 2) for value in point],
             "standing_clear": standing_clear,
             "crouched_clear": crouched_clear,
             "left_center_clearance_gu": left,
@@ -145,7 +192,7 @@ def analyze_route(route, standing_hull, crouched_hull):
     def percentile(fraction):
         return widths[round((len(widths) - 1) * fraction)] if widths else None
 
-    narrowest = sorted(standing_samples, key=lambda item: item["equivalent_corridor_width_gu"])
+    narrowest = sorted(standing_samples, key=lambda item: item["equivalent_corridor_width_gu"])\n    width_p10 = percentile(0.10)\n    choke_windows, isolated_narrow_samples = build_chokepoint_windows(measurements, width_p10)
     headroom_samples = [item for item in standing_samples if item["vertical_headroom_gu"] is not None]
     headrooms = sorted(item["vertical_headroom_gu"] for item in headroom_samples)
     lowest_headroom = min(headroom_samples, key=lambda item: item["vertical_headroom_gu"]) if headroom_samples else None
@@ -170,7 +217,7 @@ def analyze_route(route, standing_hull, crouched_hull):
             "p90": headrooms[round((len(headrooms) - 1) * 0.90)] if headrooms else None,
             "unbounded_within_probe_samples": sum(item["vertical_headroom_gu"] is None for item in standing_samples),
         },
-        "narrowest_sample": narrowest[0] if narrowest else None,
+        "chokepoint_analysis": {"width_percentile": 10, "width_threshold_gu": width_p10,\n            "window_merge_max_gap_gu": 12, "windows": choke_windows,\n            "isolated_narrow_samples": isolated_narrow_samples},\n        "measurements": measurements,\n        "narrowest_sample": narrowest[0] if narrowest else None,
         "lowest_headroom_sample": lowest_headroom,
     }
 
@@ -207,7 +254,7 @@ def main():
         },
         "limitations": [
             "Equivalent width is 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center; it is a sampled estimate, not a direct polygon-to-polygon measurement.",
-            "Headroom is estimated by moving the standing hull upward in 4 GU increments from the route sample; the result is the last safe offset plus 72 GU hull height, not a direct ceiling-surface measurement.",
+            "Headroom is estimated by moving the standing hull upward in 2 GU increments from the route sample; the result is the last safe offset plus 72 GU hull height, not a direct ceiling-surface measurement.",
             "Width and headroom summaries use only samples with standing-hull ground support within 18 GU; the provisional centerline itself is not a continuous grounded trajectory.",
             "Dynamic func_breakable models, jumps, ladders, floor-following corrections, and player movement are not simulated.",
             "Route centerlines are provisional median graph paths, not verified player trajectories.",
