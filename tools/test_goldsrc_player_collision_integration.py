@@ -67,7 +67,7 @@ required_collision = (
     "SegmentIntersectsExpandedBounds",
     "ExpandedBoundsContains",
     "ExpandForPlayerHull",
-    "Bounds.IntersectRay",
+    "IntersectRay(new Ray(start, delta / distance)",
     "ExpectedSourceSha256",
     "CSMDHUL1",
 )
