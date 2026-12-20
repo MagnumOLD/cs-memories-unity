@@ -219,11 +219,17 @@ def parse_bsp(path: Path, expected_sha256: str | None = None):
         key = str(leaf[0])
         leaf_contents_counts[key] = leaf_contents_counts.get(key, 0) + 1
 
-    ladder_brush_entities = [
-        entity for entity in brush_model_entities
-        if entity.get("classname") and entity.get("properties") and
-        next((int(prop["value"]) for prop in entity["properties"] if prop["key"] == "skin"), -1) == -16
-    ]
+    def has_ladder_skin(entity):
+        for prop in entity.get("properties", []):
+            if prop.get("key") != "skin":
+                continue
+            try:
+                return int(prop.get("value", "")) == -16
+            except (TypeError, ValueError):
+                return False
+        return False
+
+    ladder_brush_entities = [entity for entity in brush_model_entities if has_ladder_skin(entity)]
 
     bounds = None
     if vertices:
