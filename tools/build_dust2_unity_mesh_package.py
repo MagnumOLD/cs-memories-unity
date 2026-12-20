@@ -43,7 +43,7 @@ def build(analysis_path,atlas_path,output_path,expected=EXPECTED):
     vs.append({"x":x*.0254,"y":z*.0254,"z":y*.0254})
     uv.append({"x":(x*ti[0]+y*ti[1]+z*ti[2]+ti[3])/w,"y":(x*ti[4]+y*ti[5]+z*ti[6]+ti[7])/ht})
     u,v=light["uv2"][ci] if light else (-1.,-1.); uv2.append({"x":u,"y":v})
-   out.append({"face":fi,"material":safe(tex.get("name")),"surface_flags":surface_flags,"vertices":vs,"uv0":uv,"uv2":uv2,"lightmapped":light is not None})
+   out.append({"face":fi,"material":safe(tex.get("name")),"source_texture_name":str(tex.get("name") or ""),"surface_flags":surface_flags,"vertices":vs,"uv0":uv,"uv2":uv2,"lightmapped":light is not None})
   lit=sum(1 for f in out if f["lightmapped"]); special=sum(1 for f in out if f["surface_flags"] & TEX_SPECIAL); total_lit+=lit; total_faces+=len(out); total_special+=special
   models.append({"model_index":mi,"first_face":start,"face_count":count,"lightmapped_face_count":lit,"special_face_count":special,"faces":out})
  if expected and (next_face!=EXPECTED_FACES or total_faces!=EXPECTED_FACES or total_lit!=EXPECTED_LIT_FACES): raise ValueError("Generated BSP model ranges do not cover the pinned source face/lightmap totals")
