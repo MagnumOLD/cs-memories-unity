@@ -127,11 +127,12 @@ Method:
 
 Graph: **34,458 floor nodes, 124,730 undirected edges, 152 connected components**; largest component 23,545 nodes. All 20 CT and 20 T spawns connect to both sites. The A trigger contains 44 destination nodes in the main component; B contains 373. The largest spawn snap distance is 27.44 GU.
 
-| Route | Shortest of 20 | Median | Longest of 20 | Median path waypoints |
-|---|---:|---:|---:|---:|
-| CT → A | 39.73 m | 47.09 m | 56.35 m | 9 |
-| CT → B | 43.11 m | 54.28 m | 59.05 m | 7 |
-| T → A | 123.94 m | 132.28 m | 140.82 m | 16 |
+| Route | Shortest of 20 | Median graph path | Longest of 20 | Waypoints | Simplified polyline | Difference |
+|---|---:|---:|---:|---:|---:|---:|
+| CT → A | 39.73 m | 47.09 m | 56.35 m | 9 | 45.23 m | −3.95% |
+| CT → B | 43.11 m | 54.28 m | 59.05 m | 7 | 53.20 m | −1.99% |
+| T → A | 123.94 m | 132.28 m | 140.82 m | 16 | 128.11 m | −3.15% |
+| T → B | 124.50 m | 132.84 m | 141.38 m | 19 | 127.29 m | −4.18% |
 | T → B | 124.50 m | 132.84 m | 141.38 m | 19 |
 
 Ground-support audit at 4 GU intervals, with a 1 GU downward probe:
