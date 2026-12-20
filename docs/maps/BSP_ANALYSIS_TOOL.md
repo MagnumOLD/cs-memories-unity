@@ -1,15 +1,14 @@
-# GoldSrc BSP v30 analysis and geometry export
+# GoldSrc BSP v30 analysis and model export
 
 `tools/analyze_goldsrc_bsp.py` reads a GoldSrc BSP v30 file without modifying it.
-It writes a JSON report containing raw GoldSrc vertex coordinates, face
-polygons, texture references and dimensions, texinfo vectors, model face
-ranges, and entity data.
+It records raw vertex coordinates, face polygons, texture references and
+dimensions, texinfo vectors, model face ranges, map entities, spawn entities,
+bomb targets, and entities that reference inline brush models (`model "*N"`).
 
-`tools/export_goldsrc_bsp_obj.py` converts the world model (model 0) from that
-JSON report into Wavefront OBJ/MTL. It converts GoldSrc coordinates to Unity
-metres using 1 GU = 0.0254 m and maps GoldSrc Z-up to Unity Y-up. It reverses
-polygon winding to account for the handedness change and calculates texture
-UVs from BSP texinfo vectors.
+`tools/export_goldsrc_bsp_obj.py` exports every BSP model to separate OBJ/MTL
+files at Unity scale (1 GU = 0.0254 m), with GoldSrc Z-up converted to Unity
+Y-up and polygon winding corrected for the handedness change. The accompanying
+`entity_manifest.json` preserves brush-model entity references and transforms.
 
 ## Usage
 
@@ -18,19 +17,24 @@ python tools/analyze_goldsrc_bsp.py /path/to/de_dust2.bsp
 python tools/export_goldsrc_bsp_obj.py /path/to/de_dust2.analysis.json
 ```
 
-The generated OBJ can be imported as a model asset in Unity. MTL entries are
-neutral placeholders only; they are not extracted original textures and must
-be replaced by project-owned materials and textures.
+The exporter writes a folder named after the analysis file. MTL files contain
+neutral placeholders only. They do not contain original texture pixels; replace
+them with independently created project-owned materials and textures.
+
+## Transform limitation
+
+The exporter does not apply entity pivots, entity origins, or angles to brush
+submodels. It preserves those values in the manifest instead. Correct moving
+and rotating brush placement must be implemented after verifying GoldSrc's
+inline-model pivot/origin semantics. Do not interpret exported brush OBJ files
+as final placed scene objects.
 
 ## Boundaries
 
-- The source BSP remains unchanged and must stay local-only.
-- The exporter currently emits world model 0. Brush submodels such as doors and
-  objective volumes are reported in model/entity data but are not yet assembled
-  into independent scene objects.
+- Keep the original BSP and extracted proprietary assets local-only.
+- OBJ output is structural geometry, not a finished playable map.
 - Collision hulls, visibility, navigation, lighting, and special surface
-  behavior require separate processing; the OBJ is structural render geometry,
-  not a finished playable map.
-- Runtime gameplay testing remains owner-controlled.
-- Tests use a synthetic BSP fixture and do not claim to validate the original
-  de_dust2 file.
+  behavior are separate work.
+- Tests use synthetic BSP fixtures; they do not claim to validate the original
+  de_dust2 file or runtime gameplay.
+- Unity Play Mode and live CS 1.6 comparisons remain owner-controlled.

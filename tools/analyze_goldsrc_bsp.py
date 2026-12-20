@@ -144,6 +144,7 @@ def parse_bsp(path: Path):
 
     spawns = []
     objectives = []
+    brush_model_entities = []
     for entity_index, entity in enumerate(entities):
         classname = entity.get("classname", "")
         if classname in ("info_player_start", "info_player_deathmatch"):
@@ -152,6 +153,20 @@ def parse_bsp(path: Path):
                 "classname": classname,
                 "origin": vector(entity.get("origin")),
                 "angles": entity.get("angles"),
+                "targetname": entity.get("targetname"),
+            })
+        model_match = re.fullmatch(r"\\*(\\d+)", entity.get("model", ""))
+        if model_match:
+            model_index = int(model_match.group(1))
+            if model_index >= len(output_models):
+                raise ValueError(f"Entity {entity_index} references missing brush model *{model_index}")
+            brush_model_entities.append({
+                "entity_index": entity_index,
+                "classname": classname,
+                "model_index": model_index,
+                "origin": vector(entity.get("origin")),
+                "angles": entity.get("angles"),
+                "angle": entity.get("angle"),
                 "targetname": entity.get("targetname"),
             })
         if classname in ("func_bomb_target", "info_bomb_target"):
@@ -188,6 +203,7 @@ def parse_bsp(path: Path):
         "entities": entities,
         "spawn_entities": spawns,
         "bomb_target_entities": objectives,
+        "brush_model_entities": brush_model_entities,
         "coordinate_note": "Coordinates are raw GoldSrc BSP coordinates. No axis transform or unit conversion has been applied.",
     }
 

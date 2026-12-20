@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Synthetic GoldSrc BSP v30 parser and OBJ exporter tests."""
+"""Synthetic GoldSrc BSP v30 parser and model exporter tests."""
 import importlib.util
+import json
 import struct
 import tempfile
 import unittest
@@ -8,16 +9,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
-SPEC = importlib.util.spec_from_file_location("analyze_goldsrc_bsp", TOOLS / "analyze_goldsrc_bsp.py")
-MODULE = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(MODULE)
-EXPORT_SPEC = importlib.util.spec_from_file_location("export_goldsrc_bsp_obj", TOOLS / "export_goldsrc_bsp_obj.py")
-EXPORTER = importlib.util.module_from_spec(EXPORT_SPEC)
-EXPORT_SPEC.loader.exec_module(EXPORTER)
+def load(name, filename):
+    spec = importlib.util.spec_from_file_location(name, TOOLS / filename)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+MODULE = load("analyze_goldsrc_bsp", "analyze_goldsrc_bsp.py")
+EXPORTER = load("export_goldsrc_bsp_obj", "export_goldsrc_bsp_obj.py")
 
 def make_bsp():
     lumps = [b""] * 15
-    lumps[0] = b'{ "classname" "worldspawn" }\n{ "classname" "info_player_start" "origin" "1 2 3" }\0'
+    lumps[0] = (b'{ "classname" "worldspawn" }\n'
+                b'{ "classname" "info_player_start" "origin" "1 2 3" }\n'
+                b'{ "classname" "func_bomb_target" "model" "*1" "origin" "4 5 6" }\0')
     lumps[2] = struct.pack("<ii", 1, 8) + b"TEST\0" + b"\0" * 11 + struct.pack("<ii4i", 64, 64, 0, 0, 0, 0)
     lumps[3] = struct.pack("<9f", 0,0,0, 1,0,0, 0,1,0)
     lumps[6] = struct.pack("<8fii", 1,0,0,0, 0,1,0,0, 0,0)
@@ -25,7 +30,7 @@ def make_bsp():
     lumps[12] = struct.pack("<6H", 0,1, 1,2, 2,0)
     lumps[13] = struct.pack("<3i", 0,1,2)
     model = (0,0,0, 1,1,0, 0,0,0, 0,0,0,0, 0,0,1)
-    lumps[14] = struct.pack("<9f7i", *model)
+    lumps[14] = struct.pack("<9f7i", *model, *model)
     offset = 4 + 15 * 8
     entries = []
     body = bytearray()
@@ -39,32 +44,41 @@ def make_bsp():
     return header + body
 
 class BspParserTests(unittest.TestCase):
-    def test_extracts_face_geometry_spawn_and_exports_obj(self):
+    def test_extracts_entities_models_and_exports_all_geometry(self):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "fixture.bsp"
             path.write_bytes(make_bsp())
             result = MODULE.parse_bsp(path)
-            obj = Path(td) / "fixture.obj"
-            exported = EXPORTER.export_world_obj(result, obj)
-            obj_text = obj.read_text(encoding="utf-8")
-            mtl_exists = obj.with_suffix(".mtl").exists()
+            output_dir = Path(td) / "models"
+            exported = EXPORTER.export_all_models(result, output_dir)
+            manifest = json.loads((output_dir / "entity_manifest.json").read_text())
+            model_obj = (output_dir / "model_01.obj").read_text()
         self.assertEqual(result["summary"]["vertex_count"], 3)
         self.assertEqual(result["summary"]["face_count"], 1)
-        self.assertEqual(result["summary"]["model_count"], 1)
+        self.assertEqual(result["summary"]["model_count"], 2)
         self.assertEqual(result["faces"][0]["vertex_indices"], [0,1,2])
         self.assertEqual(result["faces"][0]["texture"], "TEST")
         self.assertEqual(result["spawn_entities"][0]["origin"], [1.0,2.0,3.0])
-        self.assertEqual(result["vertex_bounds_goldsrc"]["maxs"], [1.0,1.0,0.0])
-        self.assertEqual(exported["world_face_count"], 1)
-        self.assertIn("v 0.0000000 0.0000000 0.0000000", obj_text)
-        self.assertIn("vt ", obj_text)
-        self.assertTrue(mtl_exists)
+        self.assertEqual(result["brush_model_entities"][0]["model_index"], 1)
+        self.assertEqual(result["brush_model_entities"][0]["origin"], [4.0,5.0,6.0])
+        self.assertEqual(exported["model_count"], 2)
+        self.assertIn("f ", model_obj)
+        self.assertEqual(manifest["brush_model_entities"][0]["model_index"], 1)
+        self.assertTrue((output_dir / "model_00.mtl").exists())
 
     def test_rejects_non_v30_file(self):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "bad.bsp"
             path.write_bytes(struct.pack("<i", 29) + bytes(120))
             with self.assertRaisesRegex(ValueError, "version"):
+                MODULE.parse_bsp(path)
+
+    def test_rejects_entity_with_invalid_inline_model_reference(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "fixture.bsp"
+            data = make_bsp().replace(b'"*1"', b'"*9"')
+            path.write_bytes(data)
+            with self.assertRaisesRegex(ValueError, "missing brush model"):
                 MODULE.parse_bsp(path)
 
 if __name__ == "__main__":
