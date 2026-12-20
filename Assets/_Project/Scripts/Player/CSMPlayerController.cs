@@ -292,8 +292,9 @@ namespace CounterStrikeMemories.Player
                 Vector3 launchVelocity = normal * 270f;
                 lastCollisionFlags = character.Move(
                     launchVelocity * GoldSrcMovementConstants.MetersPerUnit * deltaTime);
-                planarVelocity = Vector3.zero;
-                verticalVelocity = 0f;
+                Vector3 resolvedLaunchVelocity = character.velocity * GoldSrcMovementConstants.UnitsPerMeter;
+                planarVelocity = new Vector3(resolvedLaunchVelocity.x, 0f, resolvedLaunchVelocity.z);
+                verticalVelocity = resolvedLaunchVelocity.y;
                 activeLadder = null;
                 return;
             }
