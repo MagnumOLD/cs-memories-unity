@@ -34,11 +34,26 @@ Do not infer any of the following from the overall bounds:
 
 No guessed or generic blockout may be described as a faithful de_dust2 recreation.
 
-## Required reference input
+## Original BSP reference already supplied
 
-Before authoring the actual map geometry, obtain a lawful local reference copy of the original CS 1.6 `de_dust2.bsp` and capture the original map in-game from useful overview and route viewpoints.
+The project owner previously supplied the original working `de_dust2.bsp` reference. The earlier inspection recorded:
 
-- The original BSP and extracted proprietary assets stay outside this public repository.
+| Property | Previously recorded value |
+|---|---:|
+| File size | 2,057,288 bytes |
+| SHA-256 | `15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286` |
+| BSP version | 30 (GoldSrc) |
+| Texture entries | 44 |
+| Vertices | 6,555 |
+| Faces | 5,383 |
+| Models | 43 |
+| T/CT spawn entities | 20 |
+| Bomb target entities | 2 |
+
+Two copies supplied at the time were reported byte-identical. These are historical inspection results, not a fresh run of the current parser. The binary reference is not currently mounted in the active development workspace, so the exact coordinate bounds, full entity records, brush model geometry, and collision hull data still need to be re-extracted and checked against the recorded SHA-256 before they are treated as verified current measurements. Do not ask the owner to upload the same file again unless recovery options have been exhausted and the missing binary is genuinely blocking.
+
+The read-only extraction and Unity OBJ export workflow is documented in [BSP_ANALYSIS_TOOL.md](BSP_ANALYSIS_TOOL.md). The original BSP and extracted proprietary assets stay outside this public repository.
+
 - Use the local reference to measure BSP bounds, brush geometry, entity origins, spawn angles, bombsite and buy-zone volumes, and gameplay-critical spatial relationships.
 - Record measurements and derived coordinates in this document or a focused companion data file, clearly marking each value as directly extracted, independently cross-checked, or provisional.
 - Create new project geometry, materials, textures, and decorative assets for distribution. Do not commit the original BSP, WADs, extracted textures, or other proprietary files.
