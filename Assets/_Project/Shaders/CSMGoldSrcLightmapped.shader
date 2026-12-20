@@ -1,5 +1,5 @@
 Shader "CounterStrikeMemories/GoldSrc/Source Lightmapped" {
- Properties { _MainTex ("Diffuse",2D)="white"{} _Color ("Color",Color)=(1,1,1,1) _SourceLightmap ("Decoded GoldSrc Lightmap",2D)="white"{} _AlphaClip ("Alpha Clip",Float)=0 _Cutoff ("Alpha Cutoff",Range(0,1))=0.5 _GoldSrcSurfaceFlags ("GoldSrc surface flags",Float)=0 _GoldSrcSurfaceSpecial ("GoldSrc special surface",Float)=0 }
+ Properties { _MainTex ("Diffuse",2D)="white"{} _Color ("Color",Color)=(1,1,1,1) _SourceLightmap ("Decoded GoldSrc Lightmap",2D)="white"{} _AlphaClip ("Alpha Clip",Float)=0 _Cutoff ("Alpha Cutoff",Range(0,1))=0.5 _GoldSrcSurfaceFlags ("GoldSrc surface flags",Float)=0 _GoldSrcSurfaceSpecial ("GoldSrc special surface",Float)=0 _GoldSrcTextureType ("GoldSrc texture type",Float)=0 }
  SubShader {
   Tags { "Queue"="Geometry" "RenderType"="Opaque" } LOD 100
   Pass {

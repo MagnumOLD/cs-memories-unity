@@ -1,5 +1,5 @@
 Shader "CounterStrikeMemories/GoldSrc/Source Lightmapped Transparent" {
- Properties { _MainTex ("Diffuse",2D)="white"{} _Color ("Color",Color)=(1,1,1,1) _SourceLightmap ("Decoded GoldSrc Lightmap",2D)="white"{} _GoldSrcSurfaceFlags ("GoldSrc surface flags",Float)=0 _GoldSrcSurfaceSpecial ("GoldSrc special surface",Float)=0 }
+ Properties { _MainTex ("Diffuse",2D)="white"{} _Color ("Color",Color)=(1,1,1,1) _SourceLightmap ("Decoded GoldSrc Lightmap",2D)="white"{} _GoldSrcSurfaceFlags ("GoldSrc surface flags",Float)=0 _GoldSrcSurfaceSpecial ("GoldSrc special surface",Float)=0 _GoldSrcTextureType ("GoldSrc texture type",Float)=0 }
  SubShader {
   Tags { "Queue"="Transparent" "RenderType"="Transparent" } LOD 100
   Pass {
