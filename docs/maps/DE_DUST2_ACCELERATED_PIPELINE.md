@@ -98,11 +98,12 @@ The preview and production-scene validators now require source-hash-bound world-
 
 ## GoldSrc lightmap rendering reference
 
-The exported RGB atlas intentionally preserves raw BSP samples. Do not treat those bytes as a finished Unity lightmap. The Xash3D renderer reference builds a surface lightmap by applying its texture-gamma lookup to each RGB sample, multiplying by the active lightstyle value, accumulating the results, then converting to 8-bit output with a right shift and clamp. Its static lightmap pass is blended multiplicatively with the diffuse texture; the overbright path changes the blend operation and applies an additional factor. Dynamic lights are rebuilt separately at runtime.
+The exported RGB atlas intentionally preserves raw BSP samples. Do not treat those bytes as a finished Unity lightmap. The Xash3D renderer reference builds a surface lightmap by applying its texture-gamma lookup to each RGB sample, multiplying by the active lightstyle value, accumulating the results, then converting to 8-bit output with a right shift and clamp. Its gamma table is generated as `floor(255 * (sample / 255)^(texGamma / gamma))`, with engine-side parameter bounds; the accumulated output is `min(sum(gammaMappedSample * lightstyleValue) >> 7, 255)` per channel. Its static lightmap pass is blended multiplicatively with the diffuse texture; the overbright path changes the blend operation and applies an additional factor. Dynamic lights are rebuilt separately at runtime.
 
 Relevant renderer source:
 - `R_BuildLightMap`: https://github.com/FWGS/xash3d/blob/master/engine/client/gl_rsurf.c#L3280-L3357
 - `R_BlendLightmaps`: https://github.com/FWGS/xash3d/blob/master/engine/client/gl_rsurf.c#L3618-L3718
+- Gamma table and `TextureToTexGamma`: https://github.com/FWGS/xash3d/blob/master/engine/client/gamma.c
 - Gamma rebuild entry point: https://github.com/FWGS/xash3d/blob/master/engine/client/gl_rmain.c
 
 This is a renderer-source reference from Xash3D, not proof that every detail matches the original retail CS 1.6 renderer. Dust2's BSP audit has only light style 0, so animated lightstyle channels are absent, but gamma conversion, style scaling, overbright behavior, material blending, and dynamic lighting still matter. Keep the original raw samples intact; implement and validate the Unity renderer path separately rather than baking an assumed gamma transform into the atlas exporter.
