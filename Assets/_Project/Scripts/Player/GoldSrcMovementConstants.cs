@@ -36,6 +36,8 @@ namespace CounterStrikeMemories.Player
         public const float StopSpeed = 100f;
         public const float AirWishSpeedCap = 30f;
         public const float DuckTransitionSeconds = 0.4f;
+        public const float LadderMaxClimbSpeed = 200f;
+        public const float LadderJumpOffVelocity = 270f;
 
         // Counter-Strike 1.6 jump stamina and bunny-hop limiter.
         public const float JumpStaminaTimerMilliseconds = 1315.789429f;

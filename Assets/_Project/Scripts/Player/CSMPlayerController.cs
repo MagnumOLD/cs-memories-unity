@@ -100,7 +100,7 @@ namespace CounterStrikeMemories.Player
             jumpWasHeld = jumpHeld;
 
             UpdateCrouch(deltaTime);
-            SimulateMovement(deltaTime, jumpPressed);
+            SimulateMovement(deltaTime, jumpPressed, jumpHeld);
         }
 
         private void LockCursor(bool value)
@@ -193,7 +193,7 @@ namespace CounterStrikeMemories.Player
             return true;
         }
 
-        private void SimulateMovement(float deltaTime, bool jumpPressed)
+        private void SimulateMovement(float deltaTime, bool jumpPressed, bool jumpHeld)
         {
             if (deltaTime <= 0f)
                 return;
@@ -203,16 +203,28 @@ namespace CounterStrikeMemories.Player
             int stepCount = Mathf.CeilToInt(deltaTime / MaxMovementStepSeconds);
             float stepDeltaTime = deltaTime / stepCount;
             for (int step = 0; step < stepCount; step++)
-                SimulateMovementStep(stepDeltaTime, jumpPressed && step == 0);
+                SimulateMovementStep(stepDeltaTime, jumpPressed && step == 0, jumpHeld);
         }
 
-        private void SimulateMovementStep(float deltaTime, bool jumpPressed)
+        private void SimulateMovementStep(float deltaTime, bool jumpPressed, bool jumpHeld)
         {
             // CS 1.6 stores jump stamina in fuser2 and reduces it by command time in milliseconds.
             // Unity frame substeps approximate that command-time countdown.
             staminaTimerMilliseconds = Mathf.Max(0f, staminaTimerMilliseconds - deltaTime * 1000f);
 
             bool grounded = character.isGrounded || (lastCollisionFlags & CollisionFlags.Below) != 0;
+            Vector2 input = new Vector2(
+                Input.GetAxisRaw("Horizontal"),
+                Input.GetAxisRaw("Vertical"));
+
+            // GoldSrc resolves ladder movement before normal walking/jumping physics.
+            // IN_JUMP is checked as a held button by PM_LadderMove, unlike PM_Jump's edge.
+            if (activeLadder != null)
+            {
+                SimulateLadderMovement(input, deltaTime, jumpHeld, grounded);
+                return;
+            }
+
             if (jumpPressed && grounded)
             {
                 // GoldSrc's bunny-hop limiter runs before the new jump impulse is assigned.
@@ -225,16 +237,6 @@ namespace CounterStrikeMemories.Player
                 verticalVelocity = jumpVelocity * GetStaminaVelocityScale();
                 staminaTimerMilliseconds = GoldSrcMovementConstants.JumpStaminaTimerMilliseconds;
                 grounded = false;
-            }
-
-            Vector2 input = new Vector2(
-                Input.GetAxisRaw("Horizontal"),
-                Input.GetAxisRaw("Vertical"));
-
-            if (activeLadder != null)
-            {
-                SimulateLadderMovement(input, deltaTime, jumpPressed);
-                return;
             }
 
             input = Vector2.ClampMagnitude(input, 1f);
@@ -283,13 +285,14 @@ namespace CounterStrikeMemories.Player
                 verticalVelocity -= gravity * deltaTime * 0.5f;
         }
 
-        private void SimulateLadderMovement(Vector2 input, float deltaTime, bool jumpPressed)
+        private void SimulateLadderMovement(Vector2 input, float deltaTime, bool jumpHeld, bool onFloor)
         {
+            // The test volume's forward axis represents GoldSrc's outward ladder-plane normal.
             Vector3 normal = activeLadder.transform.forward.normalized;
 
-            if (jumpPressed)
+            if (jumpHeld)
             {
-                Vector3 launchVelocity = normal * 270f;
+                Vector3 launchVelocity = normal * GoldSrcMovementConstants.LadderJumpOffVelocity;
                 lastCollisionFlags = character.Move(
                     launchVelocity * GoldSrcMovementConstants.MetersPerUnit * deltaTime);
                 Vector3 resolvedLaunchVelocity = character.velocity * GoldSrcMovementConstants.UnitsPerMeter;
@@ -299,7 +302,7 @@ namespace CounterStrikeMemories.Player
                 return;
             }
 
-            float climbSpeed = Mathf.Min(200f, maximumSpeed);
+            float climbSpeed = Mathf.Min(GoldSrcMovementConstants.LadderMaxClimbSpeed, maximumSpeed);
             if (crouching)
                 climbSpeed *= crouchMoveScale;
 
@@ -314,6 +317,8 @@ namespace CounterStrikeMemories.Player
 
             if (input.sqrMagnitude < 0.0001f)
                 ladderVelocity = Vector3.zero;
+            else if (onFloor && intoLadder > 0f)
+                ladderVelocity += normal * GoldSrcMovementConstants.LadderMaxClimbSpeed;
 
             lastCollisionFlags = character.Move(
                 ladderVelocity * GoldSrcMovementConstants.MetersPerUnit * deltaTime);

@@ -80,6 +80,8 @@ namespace CounterStrikeMemories.Editor
                 Rigidbody ladderBody = ladderObject.GetComponent<Rigidbody>();
                 if (ladderBody == null || !ladderBody.isKinematic || ladderBody.useGravity)
                     errors.Add("Ladder test volume must use a kinematic Rigidbody without gravity.");
+                if (Vector3.Dot(ladderObject.transform.forward, Vector3.forward) < 0.99f)
+                    errors.Add("Ladder test volume forward axis must point outward toward the approach side.");
             }
 
             if (openedHere)

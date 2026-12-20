@@ -65,6 +65,9 @@ The 250 GU/s value is the normal CS 1.6 movement cap for a knife or pistol, not 
 
 - Ladder contact is represented by a `CSMLadderVolume` trigger volume. This is the Unity-side equivalent of GoldSrc detecting a brush entity with `CONTENTS_LADDER`; it is not an automatic conversion of BSP ladder contents.
 - While inside the volume, movement is projected relative to the ladder face. Climb speed is capped at 200 GU/s and by the current player max speed; crouching applies the GoldSrc 0.333 movement multiplier.
+- The ladder volume's forward axis is the outward ladder-plane normal. The test scene points it toward the approach side, matching GoldSrc's `trace.plane.normal`.
+- `IN_JUMP` is handled as a held button while on a ladder, and ladder movement is resolved before normal walking/jump physics, matching `PM_LadderMove` ordering.
+- While grounded and moving away from the ladder, the controller adds the 200 GU/s outward impulse used by GoldSrc's `onFloor && normal > 0` branch.
 - Jumping from a ladder launches the player away from the ladder face at 270 GU/s, following `PM_LadderMove`'s jump-off impulse.
 - The movement prototype scene builder includes a ladder volume and visible test geometry. Runtime behavior and contact edge cases still require Unity Play Mode verification.
 
