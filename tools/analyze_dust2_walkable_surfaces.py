@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse, hashlib, json, math, struct
 from pathlib import Path
+from dust2_footprint_support import standing_hull_footprint_support
 
 EXPECTED_SHA256 = "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286"
 
@@ -153,8 +154,11 @@ def analyze(path: Path):
     surfedges=[v[0] for v in struct.iter_unpack("<i",lump(raw,13))]
     faces=list(struct.iter_unpack("<Hhihh4Bi",lump(raw,7)))
     models=list(struct.iter_unpack("<9f7i",lump(raw,14)))
+    render_nodes=list(struct.iter_unpack("<i2h3h3h2H",lump(raw,5)))
+    leaves=list(struct.iter_unpack("<ii3h3h2H4B",lump(raw,10)))
     clipnodes=list(struct.iter_unpack("<i2h",lump(raw,9)))
     standing_hull_root=models[0][10]
+    point_hull_root=models[0][9]
     texture_data=lump(raw,2); texture_count=struct.unpack_from("<i",texture_data)[0]
     texture_names=[]
     for i in range(texture_count):
@@ -177,18 +181,22 @@ def analyze(path: Path):
         normal,area,center=metrics
         support_gap=standing_hull_support_gap(center,planes,clipnodes,standing_hull_root)
         if normal[2]<0.55 or area<16: continue
+        footprint=standing_hull_footprint_support(center,planes,render_nodes,leaves,point_hull_root) if support_gap is not None else {"supported":False,"supported_point_count":0,"sample_point_count":9,"max_abs_vertical_deviation_gu":None,"minimum_support_normal_z":None}
         miptex=texinfo[texinfo_index][8]
         texture=texture_names[miptex] if 0<=miptex<len(texture_names) else None
         record={"face_index":face_index,"texture":texture,"area_sq_gu":round(area,2),
           "normal":[round(v,5) for v in normal],"center_goldsrc_gu":[round(v,2) for v in center],
           "standing_hull_center_supported":support_gap is not None,"standing_hull_support_gap_gu":support_gap,
+          "standing_hull_footprint_supported":footprint["supported"],"footprint_supported_point_count":footprint["supported_point_count"],
+          "footprint_sample_point_count":footprint["sample_point_count"],"footprint_max_abs_vertical_deviation_gu":footprint["max_abs_vertical_deviation_gu"],
+          "footprint_minimum_support_normal_z":footprint["minimum_support_normal_z"],
           "bounds_goldsrc_gu":{"min":[round(min(p[i] for p in polygon),2) for i in range(3)],
             "max":[round(max(p[i] for p in polygon),2) for i in range(3)]},
           "vertices_goldsrc_gu":[[round(v,2) for v in p] for p in polygon]}
         surfaces.append(record)
         if texture!="sky" and 0.70<=normal[2]<0.985 and area>=128: ramps.append(record)
     treads=[s for s in surfaces if s["normal"][2]>=0.985 and s["texture"]!="sky"]
-    stair_treads=[s for s in treads if s["standing_hull_center_supported"]]
+    stair_treads=[s for s in treads if s["standing_hull_footprint_supported"]]
     links=[]
     for i,a in enumerate(stair_treads):
         ca=a["center_goldsrc_gu"]; ba=a["bounds_goldsrc_gu"]
@@ -212,18 +220,23 @@ def analyze(path: Path):
     stairs.sort(key=lambda g:(-g["tread_count"],g["bounds_goldsrc_gu"]["min"]))
     ramp_clusters=cluster_ramp_faces(ramps)
     flat_clusters=cluster_flat_surfaces(stair_treads)
-    return {"schema_version":1,"map":"de_dust2","source_sha256":digest,
+    return {"schema_version":2,"map":"de_dust2","source_sha256":digest,
       "method":{"source":"GoldSrc BSP v30 world-model render-face polygons; read-only",
         "world_model_face_range":[first,end-1],"upward_normal_z_min":0.55,"minimum_surface_area_sq_gu":16,
+        "standing_player_footprint":"32x32 GU; nine point-hull floor-support probes at center, edge midpoints and corners (15 GU radius)",
+        "footprint_support_tolerance_gu":18,"minimum_upward_support_normal_z":0.55,"point_hull_root":point_hull_root,
         "ramp_candidates":"world faces with normal.z 0.70–0.985, area >=128 GU², excluding sky",
         "stair_candidates":"adjacent horizontal world faces with 4–24 GU center elevation difference, <=3 GU projected gap, <=96 GU center spacing; groups of >=3 faces and >=12 GU total rise",
         "units":"GoldSrc units; 1 GU = 0.0254 metres"},
       "summary":{"world_model_upward_surface_faces":len(surfaces),
         "standing_hull_supported_surface_centers":sum(s["standing_hull_center_supported"] for s in surfaces),
+        "standing_hull_full_footprint_supported_surfaces":sum(s["standing_hull_footprint_supported"] for s in surfaces),
         "horizontal_tread_candidates":len(treads),
-        "standing_hull_supported_tread_centers":len(stair_treads),
+        "standing_hull_supported_tread_centers":sum(s["standing_hull_center_supported"] for s in treads),
+        "standing_hull_full_footprint_supported_treads":len(stair_treads),
         "inclined_ramp_face_candidates":len(ramps),
         "standing_hull_supported_ramp_centers":sum(s["standing_hull_center_supported"] for s in ramps),
+        "standing_hull_full_footprint_supported_ramps":sum(s["standing_hull_footprint_supported"] for s in ramps),
         "supported_ramp_surface_clusters":len(ramp_clusters),
         "faces_in_supported_ramp_clusters":sum(g["face_count"] for g in ramp_clusters),
         "supported_flat_surface_clusters":len(flat_clusters),
@@ -232,6 +245,7 @@ def analyze(path: Path):
         "standing_hull_supported_stair_tread_centers":sum(g["standing_hull_supported_tread_centers"] for g in stairs)},
       "limitations":["Render polygons are not the player collision clip hull; visible upward faces may not be walkable.",
         "Inline brush-model faces are excluded until entity origins/angles are applied.",
+        "Full-footprint support is sampled at nine points, not continuously over the entire 32x32 GU support polygon; it is a stronger candidate filter, not a proof of complete traversability.",
         "Stair clusters are geometric candidates; broad landings and adjacent ledges can create false positives.",
         "Ramp candidates are inclined upward render faces, not proof of traversability or a GoldSrc walkable-slope classification.",
         "Detailed source-derived geometry output must remain local-only."],
