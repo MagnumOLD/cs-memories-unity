@@ -30,6 +30,13 @@ assert len(clusters)==1 and clusters[0]["face_count"]==2
 assert 'clipnodes=list(struct.iter_unpack("<i2h",lump(raw,9)))' in TOOL.read_text(encoding="utf-8")
 assert "standing_hull_root=models[0][10]" in TOOL.read_text(encoding="utf-8")
 
+flat_faces=[]
+for index,x in enumerate((0.0,24.0,48.0,400.0)):
+    flat_faces.append({"face_index":index,"center_goldsrc_gu":[x,0.0,32.0],
+      "bounds_goldsrc_gu":{"min":[x-12.0,0.0,32.0],"max":[x+12.0,16.0,32.0]}})
+flat_clusters=module.cluster_flat_surfaces(flat_faces)
+assert len(flat_clusters)==1 and flat_clusters[0]["face_count"]==3
+
 groups=module.connected_components(5,[(0,1),(1,2),(3,4)])
 assert sorted(sorted(group) for group in groups)==[[0,1,2],[3,4]]
 with tempfile.TemporaryDirectory() as temp_dir:

@@ -110,6 +110,39 @@ def cluster_ramp_faces(ramps):
     return clusters
 
 
+def cluster_flat_surfaces(surfaces):
+    links = []
+    for index, first in enumerate(surfaces):
+        c1 = first["center_goldsrc_gu"]
+        b1 = first["bounds_goldsrc_gu"]
+        box1 = (b1["min"][0], b1["min"][1], b1["max"][0], b1["max"][1])
+        for other_index in range(index + 1, len(surfaces)):
+            second = surfaces[other_index]
+            c2 = second["center_goldsrc_gu"]
+            if abs(c1[2] - c2[2]) > 1:
+                continue
+            b2 = second["bounds_goldsrc_gu"]
+            box2 = (b2["min"][0], b2["min"][1], b2["max"][0], b2["max"][1])
+            if bbox_gap(box1, box2) <= 4 and math.hypot(c1[0] - c2[0], c1[1] - c2[1]) <= 128:
+                links.append((index, other_index))
+    clusters = []
+    for group in connected_components(len(surfaces), links):
+        if len(group) < 3:
+            continue
+        members = [surfaces[index] for index in group]
+        clusters.append({
+            "face_indices": sorted(item["face_index"] for item in members),
+            "face_count": len(members),
+            "elevation_gu": round(sum(item["center_goldsrc_gu"][2] for item in members) / len(members), 2),
+            "bounds_goldsrc_gu": {
+                "min": [round(min(item["bounds_goldsrc_gu"]["min"][axis] for item in members), 2) for axis in range(3)],
+                "max": [round(max(item["bounds_goldsrc_gu"]["max"][axis] for item in members), 2) for axis in range(3)],
+            },
+        })
+    clusters.sort(key=lambda item: (-item["face_count"], item["bounds_goldsrc_gu"]["min"]))
+    return clusters
+
+
 def analyze(path: Path):
     raw=path.read_bytes(); digest=hashlib.sha256(raw).hexdigest()
     if digest != EXPECTED_SHA256: raise ValueError(f"BSP SHA-256 mismatch: {digest}")
@@ -178,6 +211,7 @@ def analyze(path: Path):
           "tread_centers_goldsrc_gu":[m["center_goldsrc_gu"] for m in sorted(members,key=lambda x:x["center_goldsrc_gu"][2])]})
     stairs.sort(key=lambda g:(-g["tread_count"],g["bounds_goldsrc_gu"]["min"]))
     ramp_clusters=cluster_ramp_faces(ramps)
+    flat_clusters=cluster_flat_surfaces(stair_treads)
     return {"schema_version":1,"map":"de_dust2","source_sha256":digest,
       "method":{"source":"GoldSrc BSP v30 world-model render-face polygons; read-only",
         "world_model_face_range":[first,end-1],"upward_normal_z_min":0.55,"minimum_surface_area_sq_gu":16,
@@ -192,6 +226,8 @@ def analyze(path: Path):
         "standing_hull_supported_ramp_centers":sum(s["standing_hull_center_supported"] for s in ramps),
         "supported_ramp_surface_clusters":len(ramp_clusters),
         "faces_in_supported_ramp_clusters":sum(g["face_count"] for g in ramp_clusters),
+        "supported_flat_surface_clusters":len(flat_clusters),
+        "faces_in_supported_flat_surface_clusters":sum(g["face_count"] for g in flat_clusters),
         "stair_candidate_groups":len(stairs),"stair_candidate_faces":sum(g["tread_count"] for g in stairs),
         "standing_hull_supported_stair_tread_centers":sum(g["standing_hull_supported_tread_centers"] for g in stairs)},
       "limitations":["Render polygons are not the player collision clip hull; visible upward faces may not be walkable.",
@@ -199,7 +235,7 @@ def analyze(path: Path):
         "Stair clusters are geometric candidates; broad landings and adjacent ledges can create false positives.",
         "Ramp candidates are inclined upward render faces, not proof of traversability or a GoldSrc walkable-slope classification.",
         "Detailed source-derived geometry output must remain local-only."],
-      "stair_candidates":stairs,"ramp_candidates":ramps,"ramp_surface_clusters":ramp_clusters,"upward_surfaces":surfaces}
+      "stair_candidates":stairs,"ramp_candidates":ramps,"ramp_surface_clusters":ramp_clusters,"flat_surface_clusters":flat_clusters,"upward_surfaces":surfaces}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

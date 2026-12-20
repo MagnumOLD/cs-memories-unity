@@ -12,6 +12,8 @@ The approved, unchanged GoldSrc BSP v30 was scanned directly. Its SHA-256 was ve
 | Centers clear and supported by standing hull within 18 GU | 619 |
 | Horizontal tread candidates | 799 |
 | Tread centers clear and supported by standing hull | 506 |
+| Connected flat-floor surface patches | 49 |
+| Faces in those flat-floor patches | 277 |
 | Inclined ramp-face candidates | 158 |
 | Ramp centers clear and supported by standing hull | 108 |
 | Coplanar supported ramp surface clusters | 22 |
