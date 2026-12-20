@@ -539,11 +539,12 @@ namespace CounterStrikeMemories.Player
             if (!goldSrcCollisionWorld.TryTracePlayerCenter(center, end, crouching, out CSMGoldSrcBspCollisionWorld.TraceResult trace))
                 return false;
 
-            if (trace.Fraction >= 1f || trace.StartSolid || trace.AllSolid ||
+            if (trace.Fraction >= 1f ||
                 trace.PlaneNormal.y < GoldSrcMovementConstants.MinimumWalkableGroundNormal)
                 return false;
 
-            MovePlayerCenterTo(trace.EndPosition);
+            if (!trace.StartSolid && !trace.AllSolid)
+                MovePlayerCenterTo(trace.EndPosition);
             return true;
         }
 
