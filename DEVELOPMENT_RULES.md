@@ -35,7 +35,13 @@ These rules define how the project is planned, implemented, tested, and maintain
 - Verify technical compatibility, maintenance status, licensing, redistribution rights, and platform constraints before adoption.
 - Do not add dependencies merely because they appear to save time.
 
-## 6. Preserve the identity and feel of Counter-Strike 1.6
+## 6. Prefer Unity and proven tools before custom implementation
+- Before building a system or tool ourselves, inspect the relevant built-in Unity features, official Unity packages, and compatible maintained solutions already in the project.
+- Prefer and reuse an existing solution when it satisfies the actual requirements for behavior, quality, performance, platform compatibility, maintainability, and licensing. Configure and integrate it instead of creating a duplicate.
+- Write new custom code only when the available tools are missing, unsuitable, or cannot preserve the required Counter-Strike 1.6 behavior and fidelity. Keep custom code limited to the specific gap; do not replace a suitable Unity system wholesale.
+- Check the repository for existing implementations before adding another package, subsystem, script, analyzer, generator, or validator. Extend the existing solution when it already owns that responsibility.
+
+## 7. Preserve the identity and feel of Counter-Strike 1.6
 The objective is to modernize the technical foundation without turning the game into a different shooter. Preserve and validate, as closely as practical:
 - movement, input response, mouse feel, and overall control;
 - weapon behavior, firing, recoil, spread, reload, and hit registration;
