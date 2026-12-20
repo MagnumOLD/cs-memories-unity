@@ -151,6 +151,34 @@ Required boundaries:
 - Infrastructure does not own match progression.
 - Unity components act as engine adapters where useful; avoid introducing adapters or interfaces without a concrete need.
 
+
+
+## 3. Unity 6.7 implementation mapping
+
+The five responsibility areas above are the approved logical architecture. Their implementation must account for Unity's engine model without turning the architecture into five separate projects or forcing every class into a separate assembly.
+
+| Responsibility area | Appropriate Unity implementation | Authority and boundary |
+|---|---|---|
+| Gameplay Core | Focused C# gameplay logic, with MonoBehaviours used where scene lifecycle or engine queries are required; existing movement/collision/weapon systems remain the starting point | Owns authoritative movement, weapon simulation, hit resolution, damage, and core gameplay state. Must not depend on HUD or visual effects. |
+| Game Systems | Focused match/objective/economy components and data definitions; scene-bound MonoBehaviours may coordinate lifecycle | Owns match, round, team, economy, purchase, and objective rules. Must not depend on UI hierarchy or presentation implementation. |
+| World & Content | Unity scenes, prefabs, meshes, colliders, materials, textures, lights, environment assets, animation rigs, audio assets, and map data | Owns authored world/content and its import/assembly. Map objects expose stable data/contracts; they do not own global match rules. |
+| Presentation | Canvas/UI, camera, Animator, VFX, audio playback, and presentation controllers | Reads authoritative state and reacts to events. No duplicate game-rule calculations or authoritative player/match state. |
+| Infrastructure | Settings/configuration, loading, persistence, diagnostics, local session services, and later networking adapter | Provides technical services. Does not become a god object or own gameplay rules. Networking stays deferred. |
+
+### 3.1. Unity-specific implementation principles
+
+- **MonoBehaviour:** use for Unity lifecycle, scene references, and engine-facing adapters. Keep substantial gameplay calculations in focused methods/classes rather than accumulating unrelated responsibilities in Update or a central component.
+- **ScriptableObject and JSON:** use existing data mechanisms for definitions and configuration that vary by weapon, map, or mode. Runtime mutable state must have one clear owner; do not treat shared definition assets as per-player runtime state.
+- **Scenes and prefabs:** use them to compose world objects and presentation. Important runtime state and game rules must not exist only as incidental hierarchy structure or inspector wiring.
+- **Unity physics and GoldSrc behavior:** use the collision/physics implementation that matches the required CS 1.6 behavior. Do not replace source-informed GoldSrc movement/collision with generic Unity physics merely for convenience. Unity physics may serve appropriate world interactions and presentation where it does not conflict with authoritative gameplay traces.
+- **Rendering, animation, and audio:** keep URP/rendering, materials, animation playback, effects, and audio presentation outside authoritative combat/match calculations.
+- **Lifecycle and references:** respect Awake/OnEnable/Start and teardown ordering, serialized references, scene loading, and object lifetime. Avoid repeated scene-wide searches in frame loops and guard against stale or missing references at real lifecycle boundaries.
+- **Performance:** avoid per-frame allocations, redundant physics queries, repeated resource lookups, and unnecessary component discovery in hot paths. Profile before introducing optimization frameworks.
+- **Scope discipline:** do not adopt ECS/DOTS, Addressables, dependency-injection frameworks, extra assemblies, or generalized service layers unless a concrete requirement and measurable benefit justify them.
+- **Future multiplayer:** keep clear ownership and callable gameplay operations, but do not add networking SDKs, RPCs, replication, or speculative abstractions before the final multiplayer stage.
+
+The five areas define responsibility and dependency direction; they do not prescribe a rigid call sequence or require a wholesale code reorganization. Align existing implementation incrementally, based on demonstrated coupling or correctness issues.
+
 ## 4. Shared gameplay contracts and state ownership
 
 Systems must exchange clearly defined data and operations. Each important value must have one authoritative owner.

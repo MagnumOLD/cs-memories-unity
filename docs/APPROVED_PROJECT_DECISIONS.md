@@ -77,3 +77,19 @@ This is a mandatory fidelity requirement, not an optional art preference.
 - Do not over-engineer tasks or make solutions more complicated than the project's actual needs. Prefer the simplest reliable implementation that meets the approved requirements.
 - Avoid speculative architecture, unnecessary abstractions, extra dependencies, redundant validation layers, excessive documentation, and infrastructure that does not directly accelerate the current work.
 - Keep scope focused and move forward. Raise a complexity or scope trade-off only when it materially affects correctness, maintainability, or the owner's approved direction.
+
+## Approved Unity architecture — five responsibility areas
+
+The project uses five coordinated logical responsibility areas. This is the approved architecture for implementation in Unity 6.7 LTS. These are not five separate Unity projects or mandatory assemblies; they are boundaries for ownership, dependencies, and change isolation.
+
+1. **Gameplay Core** — authoritative fundamental gameplay behavior: CS 1.6 movement and physics, collision queries, weapon simulation, shooting and hit resolution, damage/armor calculations, ballistics, and core player/weapon state. Unity components may provide lifecycle and engine integration, but must not make presentation the authority for gameplay.
+2. **Game Systems** — match and round flow, teams, economy, purchasing, inventory coordination, bomb/hostage objectives, win conditions, scoring, and later bot behavior. These systems own game rules and authoritative match state; they must not depend on UI layout or visual objects.
+3. **World & Content** — maps and their geometry, collision data, entities, gameplay volumes, materials, textures, lighting, environment, player/weapon models, rigs, animations, audio assets, and navigation data. Unity scenes, prefabs, meshes, materials, and imported assets are organized here as authored world/content, not as owners of match rules.
+4. **Presentation** — HUD, menus, camera presentation, animation presentation, visual effects, audio playback, and player-facing feedback. It reads authoritative state and reacts to events; it does not calculate gameplay outcomes or own duplicate authoritative state.
+5. **Infrastructure** — settings/configuration, resource and asset loading, persistence where required, local session lifecycle, diagnostics/logging, and future technical networking integration. It provides services without becoming a central game manager or owning gameplay rules. Networking remains deferred to the final multiplayer stage.
+
+### Unity implementation rule
+
+Use Unity features according to their actual strengths: MonoBehaviours for scene-bound lifecycle and engine adapters; ScriptableObjects and existing JSON data for suitable definitions/configuration; scenes and prefabs for world composition and presentation; Unity rendering/audio/animation systems for presentation; and focused runtime services for technical infrastructure. Keep authoritative gameplay state and CS 1.6 rules independent of visual presentation wherever practical. Do not introduce ECS/DOTS, Addressables, extra assemblies, service frameworks, or abstraction layers by default—adopt them only when a demonstrated project requirement justifies them.
+
+The five areas are a responsibility map, not a rigid one-class-per-area rule or a mandatory frame-by-frame call chain. Existing code should be aligned incrementally, preserving working behavior and avoiding wholesale rewrites. The architecture must respect Unity lifecycle, serialization, scene/prefab ownership, physics/rendering boundaries, and performance characteristics without surrendering the original CS 1.6 gameplay behavior.
