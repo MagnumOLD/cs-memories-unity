@@ -43,6 +43,7 @@ namespace CounterStrikeMemories.Player
         private float verticalVelocity; // GoldSrc units per second.
         private float staminaTimerMilliseconds;
         private float pitch;
+        private bool movementLocked;
         private float recoilPitchOffset;
         private float recoilYawOffset;
         private float defaultMaximumSpeed;
@@ -110,8 +111,7 @@ namespace CounterStrikeMemories.Player
             bool jumpPressed = jumpHeld && !jumpWasHeld;
             jumpWasHeld = jumpHeld;
 
-            UpdateCrouch(deltaTime);
-            SimulateMovement(deltaTime, jumpPressed, jumpHeld);
+            if (!movementLocked){UpdateCrouch(deltaTime);SimulateMovement(deltaTime,jumpPressed,jumpHeld);}
         }
 
         private void LockCursor(bool value)
@@ -135,6 +135,8 @@ namespace CounterStrikeMemories.Player
             pitch = Mathf.Clamp(pitch - mouseY, minimumPitch, maximumPitch);
             playerCamera.transform.localRotation = Quaternion.Euler(Mathf.Clamp(pitch - recoilPitchOffset, minimumPitch, maximumPitch), 0f, 0f);
         }
+
+        public void SetMovementLocked(bool value){movementLocked=value;if(value){planarVelocity=Vector3.zero;verticalVelocity=0f;}}
 
         public void ApplyWeaponRecoil(float pitchImpulse, float yawImpulse, float maximumPitch, float maximumYaw, int yawDirection)
         {

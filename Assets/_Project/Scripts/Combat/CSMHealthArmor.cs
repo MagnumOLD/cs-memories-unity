@@ -1,6 +1,8 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
+using System;
+using CounterStrikeMemories.Match;
 using CounterStrikeMemories.Player;
 namespace CounterStrikeMemories.Combat {
  [DisallowMultipleComponent] public sealed class CSMHealthArmor : MonoBehaviour {
@@ -11,12 +13,13 @@ namespace CounterStrikeMemories.Combat {
   [SerializeField] UnityEvent onDeath, onRespawn;
   float health, armor; Vector3 spawnPosition; Quaternion spawnRotation; bool dead;
   CharacterController character; CSMPlayerController movement; CSMWeaponController weapons;
+  public event Action<CSMHealthArmor,CSMMatchPlayer> Died;
   public float Health=>health; public float Armor=>armor; public bool IsAlive=>!dead; public bool HasHelmet=>hasHelmet;
   void Awake() {
    health=maximumHealth; armor=maximumArmor; spawnPosition=transform.position; spawnRotation=transform.rotation;
    character=GetComponent<CharacterController>(); movement=GetComponent<CSMPlayerController>(); weapons=GetComponent<CSMWeaponController>();
   }
-  public void ApplyDamage(float incomingDamage, CSMHitbox hitbox) {
+  public void ApplyDamage(float incomingDamage, CSMHitbox hitbox, CSMMatchPlayer attacker=null) {
    if(dead||incomingDamage<=0f)return;
    float damage=incomingDamage*(hitbox!=null?hitbox.DamageMultiplier:1f);
    bool headshot=hitbox!=null&&hitbox.IsHead;
@@ -26,14 +29,14 @@ namespace CounterStrikeMemories.Combat {
     if(armorDamage>armor){armorDamage=armor;healthDamage=damage-armorDamage*2f;}
     armor=Mathf.Max(0f,armor-armorDamage); damage=healthDamage;
    }
-   health=Mathf.Max(0f,health-damage); if(health<=0f)Die();
+   health=Mathf.Max(0f,health-damage); if(health<=0f)Die(attacker);
   }
-  void Die() {
+  void Die(CSMMatchPlayer attacker) {
    if(dead)return; dead=true;
    if(character!=null)character.enabled=false;
    if(movement!=null)movement.enabled=false;
    if(weapons!=null)weapons.enabled=false;
-   onDeath?.Invoke(); if(autoRespawn)StartCoroutine(RespawnRoutine());
+   onDeath?.Invoke(); Died?.Invoke(this,attacker); if(autoRespawn)StartCoroutine(RespawnRoutine());
   }
   IEnumerator RespawnRoutine() {
    yield return new WaitForSeconds(respawnDelay);
@@ -46,5 +49,6 @@ namespace CounterStrikeMemories.Combat {
   }
   public void Respawn(){if(dead){StopAllCoroutines();StartCoroutine(RespawnRoutine());}}
   public void SetArmor(float value,bool helmet){armor=Mathf.Clamp(value,0f,maximumArmor);hasHelmet=helmet;}
+  public void ResetForRound(){StopAllCoroutines();dead=false;health=maximumHealth;if(character!=null)character.enabled=true;if(movement!=null)movement.enabled=true;if(weapons!=null)weapons.enabled=true;onRespawn?.Invoke();}
  }
 }

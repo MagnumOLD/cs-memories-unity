@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using CounterStrikeMemories.Player;
+using CounterStrikeMemories.Match;
 namespace CounterStrikeMemories.Combat {
  [DisallowMultipleComponent] public sealed class CSMWeaponController : MonoBehaviour {
   [System.Serializable] sealed class WeaponState {
@@ -15,7 +16,7 @@ namespace CounterStrikeMemories.Combat {
   [SerializeField,Min(0.5f)] float interactionDistance=2.5f;
   readonly List<WeaponState> inventory=new List<WeaponState>(2);
   readonly RaycastHit[] hitBuffer=new RaycastHit[32];
-  WeaponState activeWeapon; float nextFireTime; Coroutine reloadRoutine; bool initialized;
+  WeaponState activeWeapon; float nextFireTime; Coroutine reloadRoutine; bool initialized,combatAllowed=true;
   public string ActiveWeaponId=>activeWeapon!=null?activeWeapon.definition.WeaponId:string.Empty;
   public int MagazineAmmo=>activeWeapon!=null?activeWeapon.magazine:0;
   public int ReserveAmmo=>activeWeapon!=null?activeWeapon.reserve:0;
@@ -27,7 +28,7 @@ namespace CounterStrikeMemories.Combat {
   }
   void Start(){initialized=true;ApplyMovementSpeed();}
   void Update(){
-   if(playerCamera==null)return;
+   if(playerCamera==null||!combatAllowed)return;
    if(Input.GetKeyDown(KeyCode.Alpha1))SelectSlot(CSMWeaponSlot.Primary);
    if(Input.GetKeyDown(KeyCode.Alpha2))SelectSlot(CSMWeaponSlot.Secondary);
    if(Input.GetKeyDown(KeyCode.R))BeginReload();
@@ -36,6 +37,10 @@ namespace CounterStrikeMemories.Combat {
    if(activeWeapon==null||reloadRoutine!=null)return;
    if(activeWeapon.definition.Automatic?Input.GetMouseButton(0):Input.GetMouseButtonDown(0))TryFire();
   }
+  public void SetCombatAllowed(bool value){combatAllowed=value;if(!value)CancelReload();}
+  public bool GiveWeapon(CSMWeaponDefinition definition){if(definition==null)return false;WeaponState old=FindSlot(definition.Slot);if(old!=null)inventory.Remove(old);var state=new WeaponState(definition,definition.MagazineCapacity,definition.StartingReserveAmmo);inventory.Add(state);SelectSlot(definition.Slot);return true;}
+  public bool AddReserveAmmo(int amount){if(activeWeapon==null||amount<=0)return false;int before=activeWeapon.reserve;activeWeapon.reserve=Mathf.Min(activeWeapon.definition.MaximumReserveAmmo,before+amount);return activeWeapon.reserve>before;}
+  public void ResetForRound(){CancelReload();nextFireTime=Time.time;combatAllowed=false;}
   void AddStarting(CSMWeaponDefinition d){if(d!=null&&FindSlot(d.Slot)==null)inventory.Add(new WeaponState(d,d.MagazineCapacity,d.StartingReserveAmmo));}
   WeaponState FindSlot(CSMWeaponSlot slot){return inventory.Find(w=>w.definition.Slot==slot);}
   void SelectSlot(CSMWeaponSlot slot){
@@ -78,7 +83,8 @@ namespace CounterStrikeMemories.Combat {
    if(target!=null){
     float distanceGoldSrc=GoldSrcMovementConstants.ToGoldSrcUnits(hit.distance);
     float falloff=Mathf.Pow(weapon.RangeModifier,distanceGoldSrc/500f);
-    target.ApplyDamage(weapon.Damage*falloff,box);
+    CSMMatchPlayer attacker=GetComponent<CSMMatchPlayer>();CSMMatchPlayer victim=target.GetComponent<CSMMatchPlayer>();
+    if(attacker==null||victim==null||attacker.Team!=victim.Team||attacker.Team==CSMTeam.None)target.ApplyDamage(weapon.Damage*falloff,box,attacker);
    }
    CSMBulletImpactSurface surface=hit.collider.GetComponent<CSMBulletImpactSurface>();
    if(surface==null)surface=hit.collider.GetComponentInParent<CSMBulletImpactSurface>();

@@ -1,0 +1,2 @@
+using UnityEngine;
+namespace CounterStrikeMemories.Match { public sealed class CSMSpawnPoint:MonoBehaviour { [SerializeField] CSMTeam team=CSMTeam.Terrorists; public CSMTeam Team=>team; public Vector3 Position=>transform.position; public Quaternion Rotation=>transform.rotation; } }
