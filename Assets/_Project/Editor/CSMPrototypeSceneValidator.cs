@@ -69,6 +69,19 @@ namespace CounterStrikeMemories.Editor
                     errors.Add("Required movement test geometry is missing: " + objectName);
             }
 
+            GameObject ladderObject = FindInScene(scene, "GoldSrc Ladder Test");
+            if (ladderObject != null)
+            {
+                if (ladderObject.GetComponent<CSMLadderVolume>() == null)
+                    errors.Add("Ladder test volume has no CSMLadderVolume component.");
+                BoxCollider ladderCollider = ladderObject.GetComponent<BoxCollider>();
+                if (ladderCollider == null || !ladderCollider.isTrigger)
+                    errors.Add("Ladder test volume must use a trigger BoxCollider.");
+                Rigidbody ladderBody = ladderObject.GetComponent<Rigidbody>();
+                if (ladderBody == null || !ladderBody.isKinematic || ladderBody.useGravity)
+                    errors.Add("Ladder test volume must use a kinematic Rigidbody without gravity.");
+            }
+
             if (openedHere)
                 EditorSceneManager.CloseScene(scene, true);
 

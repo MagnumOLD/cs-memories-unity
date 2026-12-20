@@ -81,7 +81,10 @@ baseline = require("docs/PLAYER_CONTROLLER_BASELINE.md", "controller baseline do
 for token in ("250 GU/s", "0.333", "0.52", "268.3282 GU/s", "World scale", "Verification still required"):
     if baseline and token not in baseline:
         errors.append(f"Controller baseline documentation is missing: {token}")
-require("Assets/_Project/Editor/CSMPrototypeSceneValidator.cs", "prototype scene validator")
+scene_validator = require("Assets/_Project/Editor/CSMPrototypeSceneValidator.cs", "prototype scene validator")
+for token in ("CSMLadderVolume", "ladderCollider.isTrigger", "ladderBody.isKinematic"):
+    if scene_validator and token not in scene_validator:
+        errors.append(f"Prototype scene validator is missing ladder validation: {token}")
 ladder_volume = require("Assets/_Project/Scripts/Player/CSMLadderVolume.cs", "ladder trigger volume")
 for token in ("class CSMLadderVolume", "GetComponent<BoxCollider>()", "volume.isTrigger = true"):
     if ladder_volume and token not in ladder_volume:
