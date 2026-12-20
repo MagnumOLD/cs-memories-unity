@@ -68,6 +68,11 @@ Any intentional departure from the original feel must be discussed and approved.
 - Do not wait for an entire stage or unrelated task to finish before starting work that has no dependency on it.
 
 ## 10. Avoid wasted effort
+- Before creating a script, analyzer, generator, validator, or other development tool, search the existing repository for tools and functions that already cover the same input, responsibility, or output.
+- Inspect the existing implementation, tests, documentation, and workflow references before deciding that a new tool is needed.
+- If the responsibility already exists, extend and test the existing tool instead of creating a parallel or renamed duplicate. Reuse shared helpers rather than copying the same logic into another script.
+- Create a separate tool only when it has a genuinely distinct responsibility or the existing tool cannot reasonably support the requirement; document that reason and keep the boundary clear.
+- Do not repeat completed analysis or regenerate equivalent artifacts without new evidence, changed source data, or a concrete technical reason.
 - Do not reopen settled decisions without new evidence or a concrete technical reason.
 - Do not create mockups, demos, or prototypes that do not advance an agreed goal.
 - Avoid needless complexity, duplicated systems, and premature optimization.
