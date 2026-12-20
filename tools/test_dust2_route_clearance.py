@@ -21,3 +21,39 @@ assert windows[0]["window_length_gu"]==16 and windows[0]["minimum_vertical_headr
 assert isolated[0]["sample_index"]==5
 assert module.build_chokepoint_windows(measurements,None)==([],[])
 print("Dust2 route chokepoint analysis unit checks passed.")
+
+
+class BoundedCorridorHull:
+    """Small deterministic hull fixture: a flat floor, ceiling, and 32-GU corridor."""
+    def is_clear(self, point):
+        x, y, z = point
+        return abs(y) <= 16 and 0 < z < 120
+
+
+route = {
+    "median_route_waypoints_goldsrc_gu": [[0, 0, 18], [32, 0, 18]],
+}
+standing = BoundedCorridorHull()
+crouched = BoundedCorridorHull()
+summary = module.analyze_route(route, standing, crouched)
+assert summary["sample_count"] == 5
+assert summary["ground_supported_samples"] == 5
+assert "measurements" not in summary
+thresholds = summary["chokepoint_analysis"]["absolute_width_thresholds"]
+assert [item["width_threshold_gu"] for item in thresholds] == [64, 96]
+assert [item["multiple_of_player_hull_width"] for item in thresholds] == [2, 3]
+for threshold in thresholds:
+    assert threshold["supported_sample_count"] == 5
+    assert len(threshold["windows"]) == 1
+    window = threshold["windows"][0]
+    assert window["first_sample_index"] == 0
+    assert window["last_sample_index"] == 4
+    assert window["sample_count"] == 5
+    assert window["minimum_equivalent_corridor_width_gu"] == 64
+    assert window["window_length_gu"] == 32
+    assert threshold["isolated_narrow_samples"] == []
+
+detailed = module.analyze_route(route, standing, crouched, include_measurements=True)
+assert len(detailed["measurements"]) == 5
+assert all(item["equivalent_corridor_width_gu"] == 64 for item in detailed["measurements"])
+print("Dust2 route clearance summaries, absolute choke thresholds, and optional measurements passed.")
