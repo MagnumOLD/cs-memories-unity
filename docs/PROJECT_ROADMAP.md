@@ -106,6 +106,7 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 - [x] Add tested local extraction of embedded BSP/WAD3 miptextures to TGA, including masked transparency, source hashes, and a texture provenance manifest; Unity material integration remains pending.
 - [x] Run the approved de_dust2 BSP through the local conversion pipeline: all 43 BSP models, 5,383 faces, 6,555 vertices, exact world bounds, and all 44 referenced textures resolved (15 embedded + 29 WAD; zero missing); generated assets remain local-only.
 - [x] Extend the guarded local preview builder to instantiate all 42 inline brush submodels, verify zero BSP pivots/no entity origin-angle transforms before using identity placement, and hide the 4 bombsite/buy-zone trigger renderers; Unity Editor execution remains pending.
+- [x] Add a local import-package validator for source-hash agreement, model/face/vertex totals, identity transforms, TGA dimensions/alpha, MTL texture paths, and generated-file SHA-256 manifest; synthetic regression tests run in CI.
 - [ ] Adapt imported Dust2 content to Unity materials, lighting, collision, navigation, sky, and runtime gameplay systems; retain the existing BSP analyzers and source-measured references as fidelity checks.
 
 - [x] Convert measured spawn entity origins into Unity CharacterController feet-root positions using the source-derived +1 GU spawn lift and 36 GU hull half-height; preserve raw BSP origins in the reference data.
