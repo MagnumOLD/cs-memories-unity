@@ -20,7 +20,7 @@ for token in ("RegisterPlayer","StartMatch","StartNextRound","SwitchSides","CanB
 assert "SetRoundManaged" in read("Assets/_Project/Scripts/Combat/CSMHealthArmor.cs")
 for token in ("HasBomb","TryBuyWeapon","TryBuyArmor","TryBuyDefuseKit","RecordKill","RecordDeath","LossBonus"):
     assert token in player, f"Player match state missing {token}"
-for token in ("TryPlant","TryDefuse","BombTimer","DefuseRoutine","ResetObjective","site.Contains(player.transform.position)"):
+for token in ("TryPlant","TryDefuse","BombTimer","DefuseRoutine","ResetObjective","site.Contains(player.CollisionCenter)","player.CollisionCenter"):
     assert token in bomb, f"Bomb objective missing {token}"
 for token in ("TryRescue","escorter","MovePosition","ResetHostage"):
     assert token in hostage, f"Hostage escort missing {token}"
