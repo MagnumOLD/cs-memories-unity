@@ -103,6 +103,8 @@ healthArmor = require("Assets/_Project/Scripts/Combat/CSMHealthArmor.cs", "healt
 hitbox = require("Assets/_Project/Scripts/Combat/CSMHitbox.cs", "combat hitbox");
 weaponPickup = require("Assets/_Project/Scripts/Combat/CSMWeaponPickup.cs", "weapon pickup");
 viewModel = require("Assets/_Project/Scripts/Combat/CSMWeaponViewModel.cs", "first-person weapon presentation");
+mdlInspector = require("tools/inspect_goldsrc_mdl.py", "GoldSrc MDL v10 inspector");
+mdlInspectorTests = require("tools/test_goldsrc_mdl_inspector.py", "GoldSrc MDL inspector tests");
 impactSurface = require("Assets/_Project/Scripts/Combat/CSMBulletImpactSurface.cs", "bullet impact surface");
 for source, tokens, label in (
     (combatDefinition, ("CreateAssetMenu", "SecondsPerShot", "RangeMeters", "RangeModifier", "MaximumPlayerSpeed", "GetSpread", "ShotCountGrowth", "TimedRecovery", "MagazineCapacity", "MaximumReserveAmmo"), "weapon definition"),
@@ -112,13 +114,20 @@ for source, tokens, label in (
     (weaponPickup, ("Configure", "MagazineAmmo", "ReserveAmmo"), "weapon pickup"),
     (combatDefinition, ("viewModelPrefab", "ViewModelLocalPosition", "FireAudio", "ReloadAudio", "DrawAudio"), "weapon presentation definition"),
     (combatController, ("WeaponChanged?.Invoke", "WeaponFired?.Invoke", "ReloadStarted?.Invoke", "ReloadFinished?.Invoke", "ReloadCancelled?.Invoke", "ActiveWeaponDefinition"), "weapon presentation notifications"),
-    (viewModel, ("WeaponChanged +=", "WeaponFired +=", "ReloadStarted +=", "Instantiate(definition.ViewModelPrefab, playerCamera.transform, false)", "SetTrigger", "PlayOneShot", "OnDisable"), "first-person weapon presentation"),
+    (viewModel, ("WeaponChanged +=", "WeaponFired +=", "ReloadStarted +=", "ReloadFinished +=", "ReloadCancelled +=", "Instantiate(definition.ViewModelPrefab, playerCamera.transform, false)", "SetTrigger", "PlayOneShot", "OnDisable"), "first-person weapon presentation"),
     (impactSurface, ("SpawnImpact", "impactPrefab"), "impact surface"),
 ):
     for token in tokens:
         if source and token not in source:
             errors.append(f"{label} is missing expected implementation marker: {token}")
 require("docs/COMBAT_FOUNDATION.md", "combat foundation documentation")
+for source, tokens, label in (
+    (mdlInspector, ("def inspect_bytes", "GoldSrc Studio Model", "version != VERSION", "triangle command list", "skin family table", "sha256"), "GoldSrc MDL inspector"),
+    (mdlInspectorTests, ("test_reads_header_geometry_sequences_and_skin", "test_rejects_bad_magic_and_version", "test_rejects_invalid_internal_offsets", "test_rejects_triangle_command_count_mismatch"), "GoldSrc MDL inspector tests"),
+):
+    for token in tokens:
+        if source and token not in source:
+            errors.append(f"{label} is missing expected implementation marker: {token}")
 
 weaponPresetBuilder = require("Assets/_Project/Editor/CSMWeaponReferencePresetBuilder.cs", "CS 1.6 weapon reference preset builder");
 for token in ("AK47", "M4A1", "Deagle", "Glock18", "Create CS 1.6 Weapon Reference Presets", "CSMRecoilProfile", "accuracyRecoveryWindow"):
