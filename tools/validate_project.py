@@ -102,6 +102,7 @@ combatController = require("Assets/_Project/Scripts/Combat/CSMWeaponController.c
 healthArmor = require("Assets/_Project/Scripts/Combat/CSMHealthArmor.cs", "health and armor");
 hitbox = require("Assets/_Project/Scripts/Combat/CSMHitbox.cs", "combat hitbox");
 weaponPickup = require("Assets/_Project/Scripts/Combat/CSMWeaponPickup.cs", "weapon pickup");
+viewModel = require("Assets/_Project/Scripts/Combat/CSMWeaponViewModel.cs", "first-person weapon presentation");
 impactSurface = require("Assets/_Project/Scripts/Combat/CSMBulletImpactSurface.cs", "bullet impact surface");
 for source, tokens, label in (
     (combatDefinition, ("CreateAssetMenu", "SecondsPerShot", "RangeMeters", "RangeModifier", "MaximumPlayerSpeed", "GetSpread", "ShotCountGrowth", "TimedRecovery", "MagazineCapacity", "MaximumReserveAmmo"), "weapon definition"),
@@ -109,6 +110,9 @@ for source, tokens, label in (
     (healthArmor, ("ApplyDamage", "armorDamage", "healthDamage", "Die", "RespawnRoutine", "hasHelmet"), "health and armor"),
     (hitbox, ("CSMHitRegion", "Head", "DamageMultiplier"), "hitbox"),
     (weaponPickup, ("Configure", "MagazineAmmo", "ReserveAmmo"), "weapon pickup"),
+    (combatDefinition, ("viewModelPrefab", "ViewModelLocalPosition", "FireAudio", "ReloadAudio", "DrawAudio"), "weapon presentation definition"),
+    (combatController, ("WeaponChanged?.Invoke", "WeaponFired?.Invoke", "ReloadStarted?.Invoke", "ReloadFinished?.Invoke", "ReloadCancelled?.Invoke", "ActiveWeaponDefinition"), "weapon presentation notifications"),
+    (viewModel, ("WeaponChanged +=", "WeaponFired +=", "ReloadStarted +=", "Instantiate(definition.ViewModelPrefab, playerCamera.transform, false)", "SetTrigger", "PlayOneShot", "OnDisable"), "first-person weapon presentation"),
     (impactSurface, ("SpawnImpact", "impactPrefab"), "impact surface"),
 ):
     for token in tokens:
