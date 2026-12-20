@@ -50,7 +50,7 @@ class RenderBSP:
             depth += 1
         return self.leaves[-1 - node][0]
 
-    def ground_support_gap(self, point, max_drop=64, step=4):
+    def ground_support_gap(self, point, max_drop=64, step=1):
         for drop in range(step, max_drop + 1, step):
             candidate = (point[0], point[1], point[2] - drop)
             node = self.standing_hull_root
@@ -168,7 +168,7 @@ def main():
             center_visible = bsp.trace_clear(eye, targets[0])
             visible_count = sum(bsp.trace_clear(eye, target) for target in targets)
             support_gap = bsp.ground_support_gap(position)
-            grounded = support_gap is not None and support_gap <= 8
+            grounded = support_gap is not None and support_gap <= 18
             checks.append({
                 "position": [round(value, 2) for value in position],
                 "visible": visible_count > 0,
@@ -206,8 +206,8 @@ def main():
             "trace": "Recursive segment traversal through original render BSP nodes/leaves; solid leaf contents block the ray.",
             "route_sample_spacing_gu": 32,
             "route_eye_offset_gu": 17,
-            "ground_support_tolerance_gu": 8,
-            "ground_support_probe_step_gu": 4,
+            "ground_support_tolerance_gu": 18,
+            "ground_support_probe_step_gu": 1,
             "site_target_eye_height": "bombsite floor +53 GU",
             "target_points_per_site": 5,
             "world_only": True,

@@ -111,64 +111,63 @@ A static route estimate was generated from the approved BSP collision hull 1:
 
 The route reference file `Assets/_Project/Data/Maps/de_dust2_RouteReference.json` stores representative median spawn-to-site centerlines as GoldSrc coordinates and shortest/longest distance bounds. These are coarse static graph estimates, not measured player paths, round timings, original bot navigation, or proof of exact route equivalence. The graph does not model jump arcs, ladder traversal, dynamic doors, player acceleration, weapon use, or bot decisions. The values are useful for locating and checking broad map corridors during independent geometry authoring; exact clearances, stairs, ramps, sightlines, and runtime traversal remain to be verified.
 
-## Route waypoint ground-support audit
+## Collision-hull grounded route graph
 
-The original route-distance ranges come from the connected collision-grid graph. The exported median waypoint lines, however, were simplified by checking only that a standing player hull does not hit solid geometry. That did **not** prove the line stays on the floor.
+The route graph is rebuilt from the approved BSP using the standing-player clip hull (hull 1), not from guessed blockout geometry.
 
-A follow-up ground-support audit samples each line every 16 GU and probes downward in 4 GU increments. A sample is considered supported only when the standing hull encounters the floor within 8 GU:
+Method:
+- 16 GU horizontal grid, offset 8 GU; 8 GU vertical sampling.
+- Candidate nodes are floor transitions where the standing hull changes from solid to clear.
+- Eight-connected horizontal neighbors; maximum vertical step 18 GU.
+- Every candidate edge is checked for collision and floor support at 4 GU intervals; support may be at most 16 GU below the player-hull origin.
+- The ten `func_breakable` inline models are treated as solid obstacles.
+- Multi-source Dijkstra starts from every grounded node inside the source-measured A or B bombsite trigger volume, restricted to the largest connected component.
+- Median graph paths are simplified only when every replacement segment remains collision-clear and ground-supported at 4 GU intervals. The exported waypoints retain stairs and ramps rather than cutting across open air.
 
-| Route | Samples | Ground-supported | Coverage |
-|---|---:|---:|---:|
-| CT → A | 111 | 66 | 59.46% |
-| CT → B | 133 | 36 | 27.07% |
-| T → A | 319 | 232 | 72.73% |
-| T → B | 321 | 223 | 69.47% |
+Graph: **34,458 floor nodes, 124,730 undirected edges, 152 connected components**; largest component 23,545 nodes. All 20 CT and 20 T spawns connect to both sites. The A trigger contains 44 destination nodes in the main component; B contains 373. The largest spawn snap distance is 27.44 GU.
 
-This is a significant correction: the current median waypoint polylines are **not continuous grounded walking routes**. Some simplified segments pass through open air. The source graph distance estimates remain graph-derived, but the exported lines must not be used as final movement paths or as complete route geometry. The warning and per-route audit are embedded in `de_dust2_RouteReference.json`.
-
-## Sampled collision clearance at grounded route points
-
-The following measurements are restricted to the ground-supported samples above; unsupported/airborne samples are excluded. They are local diagnostics only, not final corridor dimensions for a complete route.
-
-GoldSrc hull roles are not interchangeable: **hull 1 is the standing player**, **hull 2 is the large-monster hull**, and **hull 3 is the crouching player**. This pass compares hulls 1 and 3; hull 2 is deliberately excluded. See the [GoldSrc hull reference](https://gamer-lab.com/eng/lesson_goldsrc/Metod_borbi_s_oshibkoy_utechki) and [Valve shared movement source](https://github.com/ValveSoftware/halflife/blob/master/ricochet/pm_shared/pm_shared.c).
-
-| Route | Ground-supported samples | Minimum equivalent width | Minimum estimated headroom |
-|---|---:|---:|---:|
-| CT → A | 66 / 111 | 72 GU (1.8288 m) | 184 GU (4.6736 m) |
-| CT → B | 36 / 133 | 80 GU (2.0320 m) | 148 GU (3.7592 m) |
-| T → A | 232 / 319 | 72 GU (1.8288 m) | 116 GU (2.9464 m) |
-| T → B | 223 / 321 | 80 GU (2.0320 m) | 148 GU (3.7592 m) |
-
-Equivalent width is 32 GU standing-player hull width plus the contiguous left/right travel available to the player-hull center. Headroom is estimated by translating the standing hull upward and adding its 72 GU height. Neither is a direct render-polygon measurement. Lateral probes are capped at 256 GU per side, so broad open areas can hit the cap.
-
-The narrowest supported samples occur near:
-- Routes to A: (1304, 2744, 152)
-- Routes to B: approximately (-1301, 2178, 40)
-
-These values are retained as diagnostic references only. Rebuild continuous grounded centerlines before accepting corridor widths, ceiling clearances, or stair/ramp geometry as final map measurements.
-
-## Static route sightline probes
-
-A separate ray test traces through the original render-BSP node/leaf tree from sampled route eye positions to five target points inside the corresponding bombsite. Route samples are spaced at 32 GU; eye position is route point +17 GU. Bombsite targets are at floor +53 GU.
-
-Only **ground-supported** route samples are counted as valid sightline probes below. Visible rays from unsupported/airborne points are reported separately and excluded from the visibility windows.
-
-| Route | Ground-supported samples | Ground-supported site visibility | Unsupported visible probes | Ground-supported center visibility |
+| Route | Shortest of 20 | Median | Longest of 20 | Median path waypoints |
 |---|---:|---:|---:|---:|
-| CT → A | 35 / 57 | 14 | 0 | 12 |
-| CT → B | 20 / 69 | 10 | 4 | 10 |
-| T → A | 120 / 163 | 10 | 20 | 10 |
-| T → B | 116 / 167 | 10 | 4 | 10 |
+| CT → A | 39.73 m | 47.09 m | 56.35 m | 9 |
+| CT → B | 43.11 m | 54.28 m | 59.05 m | 7 |
+| T → A | 123.94 m | 132.28 m | 140.82 m | 16 |
+| T → B | 124.50 m | 132.84 m | 141.38 m | 19 |
 
-Ground-supported visibility windows:
-- CT → A: samples 43–56; first point approximately (1343, 2511, 92).
-- CT → B: samples 55–62 and 67–68; first point (-1352, 2152, 40).
-- T → A: samples 153–162; first supported point (1336, 2632, 120).
-- T → B: samples 153–160 and 165–166; first point (-1352, 2152, 40).
+Ground-support audit at 4 GU intervals, with a 1 GU downward probe:
+- CT → A: 450/450 samples supported within 16 GU; 415 within 8 GU.
+- CT → B: 528/528 samples supported within 16 GU; 360 within 8 GU.
+- T → A: 1,268/1,268 samples supported within 16 GU; 1,127 within 8 GU.
+- T → B: 1,259/1,259 samples supported within 16 GU; 1,091 within 8 GU.
 
-These are static geometric probes, not rendered screenshots or full gameplay visibility. Transparent surfaces, dynamic brush entities, players, weapons, smoke, and other dynamic occluders are not modeled. Five target points can miss narrow visible slivers. Because the route centerlines are not continuously grounded, these windows do not yet define the final player approach sightlines.
+Distances are 3D graph estimates from each snapped spawn node to the nearest grounded point inside the bombsite trigger. They are not measured live traversal times. Jump arcs, ladders, dynamic doors, and player acceleration are not simulated. Route destinations are points inside the bombsite trigger, not the bombsite center. The route generator is `tools/build_dust2_grounded_routes.py`; it verifies the approved BSP SHA-256 and keeps the original BSP local-only. The generator requires NumPy and Numba (`python -m pip install numpy numba`) for the full BSP grid scan.
 
-The machine-readable summaries are `de_dust2_CorridorClearanceReference.json` and `de_dust2_SightlineReference.json`. Their tools reject a BSP whose SHA-256 differs from the approved source. Neither the original BSP nor proprietary textures are included in the repository.
+## Sampled collision clearance along grounded routes
+
+Clearance probes use ground-supported samples of the rebuilt paths. Standing hull 1 and crouched-player hull 3 are checked at 16 GU intervals. Width is the 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center. Headroom is estimated by translating the standing hull upward in 4 GU increments and adding its 72 GU height. The support probe searches downward at 1 GU precision and accepts up to 18 GU.
+
+| Route | Ground-supported clearance samples | Minimum equivalent width | Minimum estimated headroom |
+|---|---:|---:|---:|
+| CT → A | 118 / 118 | 72 GU (1.8288 m) | 136 GU (3.4544 m) |
+| CT → B | 135 / 135 | 80 GU (2.0320 m) | 148 GU (3.7592 m) |
+| T → A | 325 / 325 | 72 GU (1.8288 m) | 116 GU (2.9464 m) |
+| T → B | 322 / 322 | 80 GU (2.0320 m) | 148 GU (3.7592 m) |
+
+These are sampled collision-hull clearances, not direct render-polygon measurements. Lateral probes are capped at 256 GU per side, so broad open areas can hit the cap. The narrowest samples are bottleneck candidates for later geometry inspection, not proof that no tighter unsampled section exists. Dynamic breakable models and live player movement are not simulated in this clearance pass.
+
+## Static route sightline windows
+
+A geometric ray test traverses the original render-BSP node/leaf tree from route eye positions to five target points inside the corresponding bombsite. Route samples are spaced at 32 GU; eye position is route point +17 GU. Bombsite targets are at floor +53 GU. All listed route samples pass the standing-hull ground-support check (18 GU tolerance).
+
+| Route | Grounded route samples | Samples with any site sightline | Samples seeing site center | Sightline windows |
+|---|---:|---:|---:|---|
+| CT → A | 62 | 17 | 15 | 45–61 |
+| CT → B | 70 | 14 | 14 | 56–69 |
+| T → A | 167 | 19 | 15 | 133–134; 150–166 |
+| T → B | 167 | 14 | 14 | 153–166 |
+
+The T → A route has a short two-sample window that sees an offset site target but not the center, followed by the main site-approach window. These are static geometric probes, not rendered screenshots or full gameplay visibility. Transparent surfaces, dynamic brush entities, players, weapons, smoke, and other dynamic occluders are not modeled. Five target points can miss narrow visible slivers.
+
+The machine-readable summaries are `de_dust2_RouteReference.json`, `de_dust2_CorridorClearanceReference.json`, and `de_dust2_SightlineReference.json`. Their tools reject a BSP whose SHA-256 differs from the approved source. Neither the original BSP nor proprietary textures are included in the repository.
 
 ## Local reference extraction
 

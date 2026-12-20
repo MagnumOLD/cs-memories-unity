@@ -84,7 +84,7 @@ def contiguous_center_clearance(hull, point, perpendicular, sign, max_distance=2
     return clearance
 
 
-def ground_support_gap(standing_hull, point, max_drop=64, step=4):
+def ground_support_gap(standing_hull, point, max_drop=64, step=1):
     for drop in range(step, max_drop + 1, step):
         candidate = (point[0], point[1], point[2] - drop)
         if not standing_hull.is_clear(candidate):
@@ -136,7 +136,7 @@ def analyze_route(route, standing_hull, crouched_hull):
         })
     ground_supported = [item for item in measurements
                         if item["standing_clear"] and item["ground_support_gap_gu"] is not None
-                        and item["ground_support_gap_gu"] <= 8]
+                        and item["ground_support_gap_gu"] <= 18]
     standing_samples = ground_supported
     widths = sorted(item["equivalent_corridor_width_gu"] for item in standing_samples)
 
@@ -194,9 +194,9 @@ def main():
             "maximum_lateral_probe_gu": 256,
             "vertical_probe_step_gu": 4,
             "maximum_vertical_probe_gu": 512,
-            "ground_support_probe_step_gu": 4,
+            "ground_support_probe_step_gu": 1,
             "maximum_ground_support_probe_gu": 64,
-            "ground_support_tolerance_gu": 8,
+            "ground_support_tolerance_gu": 18,
             "standing_hull_height_gu": 72,
             "standing_player_hull": 1,
             "crouched_player_hull": 3,

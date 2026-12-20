@@ -111,7 +111,15 @@ assert set(routes["routes"]) == {
     "info_player_start_to_A", "info_player_start_to_B",
     "info_player_deathmatch_to_A", "info_player_deathmatch_to_B",
 }
-assert routes["waypoint_validation"]["waypoints_are_ground_following"] is False
+assert routes["waypoint_validation"]["waypoints_are_ground_following"] is True
+route_builder = ROOT / "tools/build_dust2_grounded_routes.py"
+ast.parse(route_builder.read_text(encoding="utf-8"))
+assert routes["graph_summary"]["all_spawns_reachable_to_both_sites"] is True
+assert routes["graph_summary"]["node_count"] == 34458
+for route in routes["routes"].values():
+    audit = route["ground_support_audit"]
+    assert audit["unsupported_samples"] == 0
+    assert audit["ground_supported_within_16_gu"] == audit["sample_count"]
 for route in routes["routes"].values():
     assert route["reachable_spawn_count"] == 20
     assert route["distance_range_m"][0] <= route["median_distance_m"] <= route["distance_range_m"][1]
@@ -128,14 +136,15 @@ assert clearance["source_sha256"] == layout["source"]["sha256"]
 assert clearance["method"]["standing_player_hull"] == 1
 assert clearance["method"]["crouched_player_hull"] == 3
 assert clearance["method"]["route_sampling_spacing_gu"] == 16
+assert clearance["method"]["ground_support_tolerance_gu"] == 18
 assert clearance["method"]["lateral_sampling_step_gu"] == 4
 assert set(clearance["routes"]) == set(routes["routes"])
 for route_key, result in clearance["routes"].items():
     assert result["sample_count"] > 0
     assert result["standing_clear_samples"] == result["sample_count"]
     assert result["crouched_clear_samples"] == result["sample_count"]
-    assert 0 < result["ground_supported_samples"] < result["sample_count"]
-    assert result["unsupported_or_airborne_samples"] == result["sample_count"] - result["ground_supported_samples"]
+    assert result["ground_supported_samples"] == result["sample_count"]
+    assert result["unsupported_or_airborne_samples"] == 0
     assert result["ground_support_coverage"] == round(result["ground_supported_samples"] / result["sample_count"], 4)
     widths = result["equivalent_corridor_width_gu"]
     assert widths["min"] <= widths["p10"] <= widths["median"] <= widths["p90"]
@@ -171,6 +180,7 @@ sightline_tool = ROOT / "tools/analyze_dust2_route_sightlines.py"
 ast.parse(sightline_tool.read_text(encoding="utf-8"))
 assert sightlines["source_sha256"] == layout["source"]["sha256"]
 assert sightlines["method"]["route_sample_spacing_gu"] == 32
+assert sightlines["method"]["ground_support_tolerance_gu"] == 18
 assert sightlines["method"]["route_eye_offset_gu"] == 17
 assert sightlines["method"]["target_points_per_site"] == 5
 assert set(sightlines["summary"]) == set(routes["routes"])
