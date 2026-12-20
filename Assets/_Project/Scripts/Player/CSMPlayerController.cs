@@ -194,7 +194,6 @@ namespace CounterStrikeMemories.Player
             staminaTimerMilliseconds = Mathf.Max(0f, staminaTimerMilliseconds - deltaTime * 1000f);
 
             bool grounded = character.isGrounded || (lastCollisionFlags & CollisionFlags.Below) != 0;
-            bool jumpedThisFrame = false;
             if (jumpPressed && grounded)
             {
                 // GoldSrc's bunny-hop limiter runs before the new jump impulse is assigned.
@@ -207,7 +206,6 @@ namespace CounterStrikeMemories.Player
                 verticalVelocity = jumpVelocity * GetStaminaVelocityScale();
                 staminaTimerMilliseconds = GoldSrcMovementConstants.JumpStaminaTimerMilliseconds;
                 grounded = false;
-                jumpedThisFrame = true;
             }
 
             Vector2 input = new Vector2(
@@ -237,8 +235,9 @@ namespace CounterStrikeMemories.Player
             }
             else
             {
-                if (!jumpedThisFrame)
-                    verticalVelocity -= gravity * deltaTime * 0.5f;
+                // GoldSrc applies the first half-frame gravity correction before displacement,
+                // including the first movement command immediately after a jump.
+                verticalVelocity -= gravity * deltaTime * 0.5f;
                 AccelerateAir(wishDirection, wishSpeed, deltaTime);
             }
 
