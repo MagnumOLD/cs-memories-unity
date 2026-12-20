@@ -23,6 +23,11 @@ them with independently created project-owned materials and textures.
 
 ## Transform limitation
 
+The analysis report includes GoldSrc collision plane/clipnode records and the
+per-model roots for hulls 1, 2, and 3. This preserves the source collision tree
+for subsequent hull extraction; it does not yet convert the trees into Unity
+colliders or claim that render geometry is a correct player collision hull.
+
 The exporter does not apply entity pivots, entity origins, or angles to brush
 submodels. It preserves those values in the manifest instead. Correct moving
 and rotating brush placement must be implemented after verifying GoldSrc's

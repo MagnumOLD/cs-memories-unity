@@ -86,7 +86,9 @@ def parse_bsp(path: Path):
     vertices = [list(v) for v in unpack_records(lumps["vertices"], "3f", "vertices")]
     edges = [list(e) for e in unpack_records(lumps["edges"], "2H", "edges")]
     surfedges = [v[0] for v in unpack_records(lumps["surfedges"], "i", "surfedges")]
+    planes = unpack_records(lumps["planes"], "3ffi", "planes")
     texinfo = unpack_records(lumps["texinfo"], "8fii", "texinfo")
+    clipnodes = unpack_records(lumps["clipnodes"], "i2h", "clipnodes")
     faces = unpack_records(lumps["faces"], "Hhihh4Bi", "faces")
     models = unpack_records(lumps["models"], "9f7i", "models")
     textures = parse_textures(lumps["textures"])
@@ -126,11 +128,13 @@ def parse_bsp(path: Path):
     output_models = []
     for i, model in enumerate(models):
         mins, maxs, origin = model[0:3], model[3:6], model[6:9]
+        headnodes = list(model[9:13])
         first_face, face_count = model[14], model[15]
         if first_face < 0 or face_count < 0 or first_face + face_count > len(faces):
             raise ValueError(f"Model {i} has invalid face range")
         output_models.append({
             "index": i, "mins": mins, "maxs": maxs, "origin": origin,
+            "headnodes": headnodes,
             "first_face": first_face, "face_count": face_count,
             "face_indices": list(range(first_face, first_face + face_count)),
         })
@@ -198,6 +202,12 @@ def parse_bsp(path: Path):
         "vertices_goldsrc": vertices,
         "faces": output_faces,
         "models": output_models,
+        "planes": [list(row) for row in planes],
+        "clipnodes": [list(row) for row in clipnodes],
+        "collision_hull_roots": [
+            {"model_index": model["index"], "hull": hull, "root_clipnode": model["headnodes"][hull]}
+            for model in output_models for hull in (1, 2, 3)
+        ],
         "textures": textures,
         "texinfo": [list(row) for row in texinfo],
         "entities": entities,
