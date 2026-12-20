@@ -118,9 +118,9 @@ namespace CounterStrikeMemories.Combat {
   IEnumerator ReloadRoutine(WeaponState state){
    yield return new WaitForSeconds(state.definition.ReloadSeconds);
    if(state==activeWeapon){int amount=Mathf.Min(state.definition.MagazineCapacity-state.magazine,state.reserve);state.magazine+=amount;state.reserve-=amount;state.accuracy=state.definition.InitialAccuracy;state.shotsFired=0;state.lastShotTime=-1f;}
-   reloadRoutine=null;
+   reloadRoutine=null;ReloadFinished?.Invoke(state.definition);
   }
-  void CancelReload(){if(reloadRoutine!=null){StopCoroutine(reloadRoutine);reloadRoutine=null;}}
+  void CancelReload(){if(reloadRoutine!=null){CSMWeaponDefinition definition=activeWeapon!=null?activeWeapon.definition:null;StopCoroutine(reloadRoutine);reloadRoutine=null;if(definition!=null)ReloadCancelled?.Invoke(definition);}}
   void TryPickup(){
    if(!Physics.Raycast(playerCamera.transform.position,playerCamera.transform.forward,out RaycastHit hit,interactionDistance,hitMask,QueryTriggerInteraction.Collide))return;
    CSMWeaponPickup pickup=hit.collider.GetComponent<CSMWeaponPickup>();if(pickup==null)pickup=hit.collider.GetComponentInParent<CSMWeaponPickup>();
