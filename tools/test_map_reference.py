@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 doc = (ROOT / "docs/maps/DE_DUST2_REFERENCE.md").read_text(encoding="utf-8")
 scale_source = (ROOT / "Assets/_Project/Scripts/Player/GoldSrcMovementConstants.cs").read_text(encoding="utf-8")
 layout = json.loads((ROOT / "Assets/_Project/Data/Maps/de_dust2_ReferenceLayout.json").read_text(encoding="utf-8"))
+routes = json.loads((ROOT / "Assets/_Project/Data/Maps/de_dust2_RouteReference.json").read_text(encoding="utf-8"))
 
 units = re.search(r"public const float UnitsPerMeter\s*=\s*([0-9.]+)f;", scale_source)
 if not units:
@@ -100,5 +101,22 @@ for volume in layout["bomb_sites"] + layout["buy_zones"]:
     for actual, expected_value in zip(volume["unity_bounds_m"]["max"], expected_max):
         assert math.isclose(actual, expected_value, rel_tol=0, abs_tol=1e-6)
 
-print("de_dust2 verified BSP bounds, layout coordinates and GoldSrc-to-Unity conversions passed.")
+assert routes["source"]["sha256"] == layout["source"]["sha256"]
+assert routes["grid"]["horizontal_step_gu"] == 16
+assert routes["grid"]["vertical_step_gu"] == 8
+assert routes["grid"]["candidate_floor_nodes"] > 0
+assert routes["grid"]["undirected_edges"] > 0
+assert set(routes["routes"]) == {
+    "info_player_start_to_A", "info_player_start_to_B",
+    "info_player_deathmatch_to_A", "info_player_deathmatch_to_B",
+}
+for route in routes["routes"].values():
+    assert route["reachable_spawn_count"] == 20
+    assert route["distance_range_m"][0] <= route["median_distance_m"] <= route["distance_range_m"][1]
+    assert len(route["median_route_waypoints_goldsrc_gu"]) >= 2
+    assert "<=4 GU intervals" in route["path_validation"]
+    for point in route["median_route_waypoints_goldsrc_gu"]:
+        assert len(point) == 3 and all(math.isfinite(float(v)) for v in point)
+
+print("de_dust2 verified BSP bounds, layout coordinates, route-reference integrity and GoldSrc-to-Unity conversions passed.")
 print("This checks recorded data and arithmetic only; it does not compile Unity or test gameplay.")

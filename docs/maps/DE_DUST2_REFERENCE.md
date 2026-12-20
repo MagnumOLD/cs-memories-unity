@@ -93,6 +93,24 @@ GoldSrc coordinates are Z-up. The established conversion for reference inspectio
 
 Full entity tables, all face/UV data, all 42 inline brush-model records, and full collision records remain in the local analysis package. The project-owned `Assets/_Project/Data/Maps/de_dust2_ReferenceLayout.json` contains only the 40 spawn positions/angles and the two bombsite/two buy-zone bounds needed for match integration; it is numeric reference data, not extracted geometry.
 
+## Provisional collision-hull route analysis
+
+A static route estimate was generated from the approved BSP collision hull 1:
+
+- 16 GU horizontal sampling, 8 GU vertical sampling, and an 18 GU maximum step between adjacent samples.
+- 34,566 candidate floor nodes and 125,579 undirected graph edges.
+- All 20 CT and 20 T spawn points snap to the largest connected navigable component in this sampled graph.
+- Representative routes are simplified only when every straight segment remains clear in hull 1, with samples no farther than 4 GU apart; solid `func_breakable` inline models are also treated as obstacles.
+
+| Team | Destination | Shortest | Median | Longest |
+|---|---|---:|---:|---:|
+| CT | A | 37.6 m | 44.9 m | 54.2 m |
+| CT | B | 43.1 m | 54.3 m | 59.1 m |
+| T | A | 122.0 m | 130.4 m | 138.9 m |
+| T | B | 124.2 m | 132.5 m | 141.0 m |
+
+The route reference file `Assets/_Project/Data/Maps/de_dust2_RouteReference.json` stores representative median spawn-to-site centerlines as GoldSrc coordinates and shortest/longest distance bounds. These are coarse static graph estimates, not measured player paths, round timings, original bot navigation, or proof of exact route equivalence. The graph does not model jump arcs, ladder traversal, dynamic doors, player acceleration, weapon use, or bot decisions. The values are useful for locating and checking broad map corridors during independent geometry authoring; exact clearances, stairs, ramps, sightlines, and runtime traversal remain to be verified.
+
 ## Local reference extraction
 
 The approved source was revalidated with:

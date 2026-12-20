@@ -99,7 +99,8 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 - [x] Extract and verify world-model bounds, render-vertex bounds, all 40 spawn origins, both bombsite and buy-zone brush bounds, and the original collision-hull structure from the approved BSP.
 - [x] Record the project's standing/crouched player dimensions, collision radius, step height, and view offsets in the de_dust2 reference baseline; runtime calibration remains owner-controlled.
 - [x] Inventory the original texture slots, WAD provenance, face-use counts, sky name, and lighting entity metadata; keep original pixels and archives local-only.
-- [ ] Measure and cross-check route lengths, sightlines, choke points, stairs, ramps, and map clearances against the player collision dimensions. Record provisional versus verified values.
+- [x] Generate provisional CT/T spawn-to-A/B route centerlines and distance ranges from the original BSP collision hull; label the result as coarse static navigation, not gameplay timing.
+- [ ] Measure and cross-check exact route lengths, sightlines, choke points, stairs, ramps, and map clearances against the player collision dimensions. Record provisional versus verified values.
 - [ ] Build an independently authored de_dust2 Unity scene with matching geometry, collision, navigation, lighting, sky, and environment.
 - [x] Add source-measured gameplay layout data and a guarded Editor builder for 40 spawns, two bombsite triggers, two team-restricted buy zones, C4 objective creation, and CSMMatchManager wiring; no original map geometry is imported.
 - [ ] Execute the gameplay-layout builder in the saved production scene and validate all generated entities and manager references.
