@@ -6,6 +6,7 @@ EXPECTED="15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286"
 EXPECTED_MODELS=43
 EXPECTED_FACES=5383
 EXPECTED_LIT_FACES=4002
+TEX_SPECIAL=1
 def safe(s): return re.sub(r"[^A-Za-z0-9_{}+!-]+","_",s or "missing_texture").strip("_") or "missing_texture"
 def build(analysis_path,atlas_path,output_path,expected=EXPECTED):
  a=json.loads(Path(analysis_path).read_text()); l=json.loads(Path(atlas_path).read_text()); h=a.get("source",{}).get("sha256")
@@ -18,7 +19,7 @@ def build(analysis_path,atlas_path,output_path,expected=EXPECTED):
  light_ids=[int(x["face"]) for x in light_records]
  if len(light_ids)!=len(set(light_ids)) or any(i<0 or i>=len(a["faces"]) for i in light_ids): raise ValueError("Lightmap atlas contains duplicate or out-of-range face records")
  if expected and len(light_records)!=EXPECTED_LIT_FACES: raise ValueError("Pinned Dust2 lightmap face records are incomplete")
- af={int(x["face"]):x for x in light_records}; models=[]; total_lit=0; total_faces=0; next_face=0
+ af={int(x["face"]):x for x in light_records}; models=[]; total_lit=0; total_faces=0; total_special=0; next_face=0
  for model in a["models"]:
   mi=int(model["index"]); start=int(model["first_face"]); count=int(model["face_count"])
   if start!=next_face or count<0: raise ValueError(f"Model {mi} face range overlaps or leaves a gap")
@@ -29,6 +30,9 @@ def build(analysis_path,atlas_path,output_path,expected=EXPECTED):
   out=[]
   for f in source_faces:
    fi=int(f["index"]); ti=a["texinfo"][int(f["texinfo_index"])]; tex=a["textures"][int(f["texture_index"])]
+   if len(ti)<10: raise ValueError(f"Face {fi} has incomplete texinfo flags")
+   surface_flags=int(ti[9])
+   if surface_flags<0: raise ValueError(f"Face {fi} has invalid negative surface flags")
    w=max(1,int(tex.get("width") or 1)); ht=max(1,int(tex.get("height") or 1)); light=af.get(fi); ids=f["vertex_indices"]
    if light:
     if len(light["uv2"])!=len(ids): raise ValueError(f"Face {fi} lightmap corner count does not match geometry")
@@ -39,12 +43,12 @@ def build(analysis_path,atlas_path,output_path,expected=EXPECTED):
     vs.append({"x":x*.0254,"y":z*.0254,"z":y*.0254})
     uv.append({"x":(x*ti[0]+y*ti[1]+z*ti[2]+ti[3])/w,"y":(x*ti[4]+y*ti[5]+z*ti[6]+ti[7])/ht})
     u,v=light["uv2"][ci] if light else (-1.,-1.); uv2.append({"x":u,"y":v})
-   out.append({"face":fi,"material":safe(tex.get("name")),"vertices":vs,"uv0":uv,"uv2":uv2,"lightmapped":light is not None})
-  lit=sum(1 for f in out if f["lightmapped"]); total_lit+=lit; total_faces+=len(out)
-  models.append({"model_index":mi,"first_face":start,"face_count":count,"lightmapped_face_count":lit,"faces":out})
+   out.append({"face":fi,"material":safe(tex.get("name")),"surface_flags":surface_flags,"vertices":vs,"uv0":uv,"uv2":uv2,"lightmapped":light is not None})
+  lit=sum(1 for f in out if f["lightmapped"]); special=sum(1 for f in out if f["surface_flags"] & TEX_SPECIAL); total_lit+=lit; total_faces+=len(out); total_special+=special
+  models.append({"model_index":mi,"first_face":start,"face_count":count,"lightmapped_face_count":lit,"special_face_count":special,"faces":out})
  if expected and (next_face!=EXPECTED_FACES or total_faces!=EXPECTED_FACES or total_lit!=EXPECTED_LIT_FACES): raise ValueError("Generated BSP model ranges do not cover the pinned source face/lightmap totals")
- p={"schema_version":2,"map":"de_dust2","source_sha256":h,"atlas_width":int(l["atlas"]["width"]),"atlas_height":int(l["atlas"]["height"]),
-    "model_count":len(models),"total_face_count":total_faces,"total_lightmapped_face_count":total_lit,"models":models}
+ p={"schema_version":3,"map":"de_dust2","source_sha256":h,"atlas_width":int(l["atlas"]["width"]),"atlas_height":int(l["atlas"]["height"]),
+    "model_count":len(models),"total_face_count":total_faces,"total_lightmapped_face_count":total_lit,"total_special_face_count":total_special,"models":models}
  Path(output_path).parent.mkdir(parents=True,exist_ok=True); Path(output_path).write_text(json.dumps(p,separators=(",",":")))
  return {"output":str(output_path),"model_count":len(models),"face_count":total_faces,"lightmapped_face_count":total_lit,"source_sha256":h}
 def main():
