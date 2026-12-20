@@ -122,8 +122,8 @@ for source, tokens, label in (
             errors.append(f"{label} is missing expected implementation marker: {token}")
 require("docs/COMBAT_FOUNDATION.md", "combat foundation documentation")
 for source, tokens, label in (
-    (mdlInspector, ("def inspect_bytes", "GoldSrc Studio Model", "version != VERSION", "triangle command list", "skin family table", "sha256"), "GoldSrc MDL inspector"),
-    (mdlInspectorTests, ("test_reads_header_geometry_sequences_and_skin", "test_rejects_bad_magic_and_version", "test_rejects_invalid_internal_offsets", "test_rejects_triangle_command_count_mismatch"), "GoldSrc MDL inspector tests"),
+    (mdlInspector, ("def inspect_bytes", "GoldSrc Studio Model", "version != VERSION", "triangle command list", "skin family table", "inspect_archive", "inspect_audio_bytes", "add_identity_check", "archive_sha256", "sha256"), "GoldSrc MDL inspector"),
+    (mdlInspectorTests, ("test_reads_header_geometry_sequences_and_skin", "test_audits_zip_models_and_pcm_wav_without_extracting", "test_rejects_bad_magic_and_version", "test_rejects_invalid_internal_offsets", "test_rejects_triangle_command_count_mismatch", "identity_check"), "GoldSrc MDL inspector tests"),
 ):
     for token in tokens:
         if source and token not in source:
