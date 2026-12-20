@@ -73,7 +73,7 @@ def standing_hull_support_gap(surface_center, planes, clipnodes, root, max_drop=
     return None
 
 
-def standing_hull_footprint_support(surface_center, normal, planes, clipnodes, root, radius=15):
+def standing_hull_nine_position_support(surface_center, normal, planes, clipnodes, root, radius=15):
     """Check nine candidate player-center positions using standing collision hull 1."""
     offsets = ((0, 0), (radius, 0), (-radius, 0), (0, radius), (0, -radius),
                (radius, radius), (radius, -radius), (-radius, radius), (-radius, -radius))
@@ -94,7 +94,7 @@ def standing_hull_footprint_support(surface_center, normal, planes, clipnodes, r
 
 
 def cluster_ramp_faces(ramps):
-    supported = [item for item in ramps if item["standing_hull_footprint_supported"]]
+    supported = [item for item in ramps if item["standing_hull_nine_position_supported"]]
     links = []
     for index, first in enumerate(supported):
         n1, c1 = first["normal"], first["center_goldsrc_gu"]
@@ -197,15 +197,15 @@ def analyze(path: Path):
         normal,area,center=metrics
         support_gap=standing_hull_support_gap(center,planes,clipnodes,standing_hull_root)
         if normal[2]<0.55 or area<16: continue
-        footprint=standing_hull_footprint_support(center,normal,planes,clipnodes,standing_hull_root) if support_gap is not None else {"supported":False,"supported_point_count":0,"sample_point_count":9,"max_support_gap_gu":None,"support_gaps_gu":[None]*9}
+        footprint=standing_hull_nine_position_support(center,normal,planes,clipnodes,standing_hull_root) if support_gap is not None else {"supported":False,"supported_point_count":0,"sample_point_count":9,"max_support_gap_gu":None,"support_gaps_gu":[None]*9}
         miptex=texinfo[texinfo_index][8]
         texture=texture_names[miptex] if 0<=miptex<len(texture_names) else None
         record={"face_index":face_index,"texture":texture,"area_sq_gu":round(area,2),
           "normal":[round(v,5) for v in normal],"center_goldsrc_gu":[round(v,2) for v in center],
           "standing_hull_center_supported":support_gap is not None,"standing_hull_support_gap_gu":support_gap,
-          "standing_hull_footprint_supported":footprint["supported"],"footprint_supported_point_count":footprint["supported_point_count"],
-          "footprint_sample_point_count":footprint["sample_point_count"],"footprint_max_support_gap_gu":footprint["max_support_gap_gu"],
-          "footprint_support_gaps_gu":footprint["support_gaps_gu"],
+          "standing_hull_nine_position_supported":footprint["supported"],"nine_position_supported_count":footprint["supported_point_count"],
+          "nine_position_sample_count":footprint["sample_point_count"],"nine_position_max_support_gap_gu":footprint["max_support_gap_gu"],
+          "nine_position_support_gaps_gu":footprint["support_gaps_gu"],
           "bounds_goldsrc_gu":{"min":[round(min(p[i] for p in polygon),2) for i in range(3)],
             "max":[round(max(p[i] for p in polygon),2) for i in range(3)]},
           "vertices_goldsrc_gu":[[round(v,2) for v in p] for p in polygon]}
@@ -236,23 +236,23 @@ def analyze(path: Path):
     stairs.sort(key=lambda g:(-g["tread_count"],g["bounds_goldsrc_gu"]["min"]))
     ramp_clusters=cluster_ramp_faces(ramps)
     flat_clusters=cluster_flat_surfaces(stair_treads)
-    return {"schema_version":2,"map":"de_dust2","source_sha256":digest,
+    return {"schema_version":3,"map":"de_dust2","source_sha256":digest,
       "method":{"source":"GoldSrc BSP v30 world-model render-face polygons; read-only",
         "world_model_face_range":[first,end-1],"upward_normal_z_min":0.55,"minimum_surface_area_sq_gu":16,
-        "standing_player_footprint":"nine standing-hull center positions at center, axis offsets and diagonal offsets (15 GU); each sample follows the source face plane height",
-        "footprint_support_tolerance_gu":18,"minimum_upward_support_normal_z":0.55,
-        "ramp_candidates":"world faces with normal.z 0.70–0.985, area >=128 GU², excluding sky; ramp clusters require full-footprint support",
+        "nine_position_support":"nine standing-hull center positions at center, axis offsets and diagonal offsets (15 GU); each sample follows the source face plane height",
+        "support_search_depth_gu":18,"minimum_upward_support_normal_z":0.55,
+        "ramp_candidates":"world faces with normal.z 0.70–0.985, area >=128 GU², excluding sky; ramp clusters require all nine standing-hull positions to be supported",
         "stair_candidates":"adjacent horizontal world faces with standing-hull center support, 4–24 GU center elevation difference, <=3 GU projected gap, <=96 GU center spacing; groups of >=3 faces and >=12 GU total rise. Geometric candidates only; no step movement is simulated",
         "units":"GoldSrc units; 1 GU = 0.0254 metres"},
       "summary":{"world_model_upward_surface_faces":len(surfaces),
         "standing_hull_supported_surface_centers":sum(s["standing_hull_center_supported"] for s in surfaces),
-        "standing_hull_full_footprint_supported_surfaces":sum(s["standing_hull_footprint_supported"] for s in surfaces),
+        "standing_hull_nine_position_supported_surfaces":sum(s["standing_hull_nine_position_supported"] for s in surfaces),
         "horizontal_tread_candidates":len(treads),
         "standing_hull_supported_tread_centers":sum(s["standing_hull_center_supported"] for s in treads),
-        "standing_hull_full_footprint_supported_treads":sum(s["standing_hull_footprint_supported"] for s in treads),
+        "standing_hull_nine_position_supported_treads":sum(s["standing_hull_nine_position_supported"] for s in treads),
         "inclined_ramp_face_candidates":len(ramps),
         "standing_hull_supported_ramp_centers":sum(s["standing_hull_center_supported"] for s in ramps),
-        "standing_hull_full_footprint_supported_ramps":sum(s["standing_hull_footprint_supported"] for s in ramps),
+        "standing_hull_nine_position_supported_ramps":sum(s["standing_hull_nine_position_supported"] for s in ramps),
         "supported_ramp_surface_clusters":len(ramp_clusters),
         "faces_in_supported_ramp_clusters":sum(g["face_count"] for g in ramp_clusters),
         "supported_flat_surface_clusters":len(flat_clusters),

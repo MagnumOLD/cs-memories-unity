@@ -7,7 +7,7 @@ from analyze_dust2_walkable_surfaces import EXPECTED_SHA256, lump, polygon_metri
 
 OFFSETS=((0,0),(15,0),(-15,0),(0,15),(0,-15),(15,15),(15,-15),(-15,15),(-15,-15))
 
-def footprint_support(center,planes,clipnodes,root):
+def nine_position_support(center,planes,clipnodes,root):
     gaps=[standing_hull_support_gap((center[0]+dx,center[1]+dy,center[2]),planes,clipnodes,root)
           for dx,dy in OFFSETS]
     count=sum(gap is not None for gap in gaps)
@@ -67,32 +67,32 @@ def analyze(path:Path):
             normal,area,center=metrics
             if normal[2]<0.55 or area<16: continue
             gap=standing_hull_support_gap(center,planes,clips,root)
-            footprint=footprint_support(center,planes,clips,root)
+            footprint=nine_position_support(center,planes,clips,root)
             tex=texinfo[ti][8]; texture=textures[tex] if 0<=tex<len(textures) else None
             records.append({
               "entity_index":entity_index,"model_index":mi,"face_index":fi,"texture":texture,
               "normal":[round(v,5) for v in normal],"area_sq_gu":round(area,2),
               "center_goldsrc_gu":[round(v,2) for v in center],
               "standing_hull_center_supported":gap is not None,"standing_hull_center_support_gap_gu":gap,
-              "standing_hull_footprint_supported":footprint["supported"],
-              "footprint_supported_position_count":footprint["supported_position_count"],
-              "footprint_sample_position_count":9,"footprint_support_gaps_gu":footprint["support_gaps_gu"],
+              "standing_hull_nine_position_supported":footprint["supported"],
+              "nine_position_supported_position_count":footprint["supported_position_count"],
+              "nine_position_sample_count":9,"nine_position_support_gaps_gu":footprint["support_gaps_gu"],
               "bounds_goldsrc_gu":{"min":[round(min(p[a] for p in polygon),2) for a in range(3)],
                                    "max":[round(max(p[a] for p in polygon),2) for a in range(3)]},
               "vertices_goldsrc_gu":[[round(v,2) for v in p] for p in polygon]})
     records.sort(key=lambda x:(x["model_index"],x["face_index"]))
-    return {"schema_version":2,"map":"de_dust2","source_sha256":digest,
+    return {"schema_version":3,"map":"de_dust2","source_sha256":digest,
       "scope":"upward-facing surfaces on the ten inline func_breakable models; static source collision only",
       "transform_audit":{"inline_brush_entity_count":len(brush),"func_breakable_entity_count":len(breakables),
         "all_inline_model_origin_vectors_zero":zero_origins,"all_inline_entity_origin_angle_keys_absent":no_entity_transforms,
         "applied_entity_transform":"identity, verified from approved BSP source"},
       "method":{"surface_filter":"upward normal Z >= 0.55; area >= 16 GU^2",
         "center_support":"standing GoldSrc hull 1; center starts 36 GU above the face and must hit solid within 18 GU downward",
-        "footprint_support":"nine standing-hull center positions at center, axis offsets and diagonal offsets of 15 GU",
+        "nine_position_support":"nine standing-hull center positions at center, axis offsets and diagonal offsets of 15 GU",
         "support_sampling_step_gu":1,"units":"GoldSrc units; 1 GU = 0.0254 metres"},
       "summary":{"upward_surface_faces":len(records),
         "standing_hull_center_supported_faces":sum(x["standing_hull_center_supported"] for x in records),
-        "standing_hull_full_footprint_supported_faces":sum(x["standing_hull_footprint_supported"] for x in records)},
+        "standing_hull_full_nine_position_supported_faces":sum(x["standing_hull_nine_position_supported"] for x in records)},
       "limitations":["Nine positions are discrete samples, not a continuous sweep over all possible player-center positions.",
         "Only func_breakable brushes are included; dynamic break state and trigger behavior are not simulated.",
         "This source-hull analysis is not a Unity runtime or live CS 1.6 traversal test."],"faces":records}

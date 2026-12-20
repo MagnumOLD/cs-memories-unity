@@ -25,7 +25,7 @@ slope_normal=(-0.25,0.0,0.9682458366)
 slope_distance=slope_normal[2]*36.0
 slope_planes=[(*slope_normal,slope_distance,2)]
 slope_nodes=[(0,-1,-2)]
-slope=module.standing_hull_footprint_support((0.0,0.0,0.0),slope_normal,slope_planes,slope_nodes,0)
+slope=module.standing_hull_nine_position_support((0.0,0.0,0.0),slope_normal,slope_planes,slope_nodes,0)
 assert slope["supported"] and slope["supported_point_count"]==9
 assert slope["support_gaps_gu"]==[1]*9
 
@@ -42,11 +42,11 @@ wall_leaves=[(-1,0,(0,0,0),(0,0,0),0,0,0,0,0,0,0,0),(-2,0,(0,0,0),(0,0,0),0,0,0,
 assert point_has_upward_support(-1,0,0,wall_planes,wall_nodes,wall_leaves,0) is None
 
 ramp_a={"face_index":1,"normal":[0.0,0.8,0.6],"center_goldsrc_gu":[0.0,0.0,0.0],
-         "bounds_goldsrc_gu":{"min":[0.0,0.0,0.0],"max":[16.0,16.0,8.0]},"standing_hull_center_supported":True,"standing_hull_footprint_supported":True}
+         "bounds_goldsrc_gu":{"min":[0.0,0.0,0.0],"max":[16.0,16.0,8.0]},"standing_hull_center_supported":True,"standing_hull_nine_position_supported":True}
 ramp_b={"face_index":2,"normal":[0.0,0.8,0.6],"center_goldsrc_gu":[24.0,0.0,0.0],
-         "bounds_goldsrc_gu":{"min":[16.0,0.0,0.0],"max":[32.0,16.0,8.0]},"standing_hull_center_supported":True,"standing_hull_footprint_supported":True}
+         "bounds_goldsrc_gu":{"min":[16.0,0.0,0.0],"max":[32.0,16.0,8.0]},"standing_hull_center_supported":True,"standing_hull_nine_position_supported":True}
 ramp_c={"face_index":3,"normal":[0.0,0.8,0.6],"center_goldsrc_gu":[400.0,0.0,0.0],
-         "bounds_goldsrc_gu":{"min":[392.0,0.0,0.0],"max":[408.0,16.0,8.0]},"standing_hull_center_supported":True,"standing_hull_footprint_supported":False}
+         "bounds_goldsrc_gu":{"min":[392.0,0.0,0.0],"max":[408.0,16.0,8.0]},"standing_hull_center_supported":True,"standing_hull_nine_position_supported":False}
 clusters=module.cluster_ramp_faces([ramp_a,ramp_b,ramp_c])
 assert len(clusters)==1 and clusters[0]["face_count"]==2
 assert 'clipnodes=list(struct.iter_unpack("<i2h",lump(raw,9)))' in TOOL.read_text(encoding="utf-8")

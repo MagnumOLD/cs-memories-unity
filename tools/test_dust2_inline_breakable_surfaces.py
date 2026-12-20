@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for source-hull footprint checks on Dust2 breakable brushes."""
+"""Unit tests for source-hull nine-position checks on Dust2 breakable brushes."""
 import importlib.util, sys, tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]; TOOLS=ROOT/"tools"
@@ -13,11 +13,11 @@ def bounded_platform_hull(extent):
     return planes,nodes
 
 planes,nodes=bounded_platform_hull(32.)
-full=module.footprint_support((0.,0.,0.),planes,nodes,0)
+full=module.nine_position_support((0.,0.,0.),planes,nodes,0)
 assert full["supported"] and full["supported_position_count"]==9
 assert full["support_gaps_gu"]==[1]*9
 planes,nodes=bounded_platform_hull(10.)
-partial=module.footprint_support((0.,0.,0.),planes,nodes,0)
+partial=module.nine_position_support((0.,0.,0.),planes,nodes,0)
 assert not partial["supported"] and partial["supported_position_count"]==1
 assert partial["support_gaps_gu"]==[1]+[None]*8
 with tempfile.TemporaryDirectory() as directory:
