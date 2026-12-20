@@ -123,6 +123,22 @@ python tools/validate_dust2_import_package.py \
   --entity-manifest /path/to/ReferenceLocal/Models/entity_manifest.json \
   --models-dir /path/to/ReferenceLocal/Models \
   --textures-dir /path/to/ReferenceLocal/Textures \
+  --collision-data /path/to/ReferenceLocal/collision_hulls.bytes \
+  --collision-manifest /path/to/ReferenceLocal/collision_hulls_manifest.json \
   --expected-sha256 15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286 \
   --output /path/to/ReferenceLocal/import_manifest.json
+```
+
+
+## GoldSrc player collision hulls
+
+`tools/export_goldsrc_collision_hulls.py` writes a source-SHA-bound `CSMDHUL1` binary containing the BSP planes, clipnodes, and solid model roots. For de_dust2, solid collision models are worldspawn plus the 10 `func_breakable` submodels; `func_illusionary`, `func_bomb_target`, and `func_buyzone` are excluded from solid collision. Standing traces use BSP hull 1 and crouched traces use hull 3. The runtime `CSMGoldSrcBspCollisionWorld` component exposes player-center point contents and swept-hull traces, plus per-breakable collision enable/disable. It is attached to the local reference preview by the editor builder but is not yet wired into `CSMPlayerController`.
+
+The Python reference tracer is covered by synthetic tests. The approved local Dust2 source was also checked at all 40 player spawns: 40/40 clear and 40/40 floor-supported with standing hull 1; 40/40 clear and 40/40 floor-supported with crouched hull 3 after lowering the hull center by 18 GoldSrc units. This is static source-level validation, not a Unity Play Mode movement test. The C# component has not yet been executed in Unity.
+
+Run the local spawn validation after producing `de_dust2.analysis.json`:
+
+```bash
+python tools/validate_dust2_collision_spawns.py /path/to/de_dust2.analysis.json \
+  --output /path/to/ReferenceLocal/collision_trace_validation.json
 ```

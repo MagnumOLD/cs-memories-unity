@@ -18,7 +18,8 @@ def sha256(path):
     return digest.hexdigest()
 
 def validate_package(analysis_path, texture_manifest_path, entity_manifest_path,
-                     models_dir, textures_dir, expected_sha256=None, output_path=None):
+                     models_dir, textures_dir, collision_data_path, collision_manifest_path,
+                     expected_sha256=None, output_path=None):
     analysis=read_json(analysis_path)
     texture_manifest=read_json(texture_manifest_path)
     entity_manifest=read_json(entity_manifest_path)
@@ -92,7 +93,35 @@ def validate_package(analysis_path, texture_manifest_path, entity_manifest_path,
         if record.get("masked") and raw[16]!=32:
             raise ValueError(f"Masked texture does not have an alpha channel: {texture_path.name}")
         files.append(texture_path)
-    files.extend((texture_manifest_path,entity_manifest_path))
+    collision_data_path=Path(collision_data_path)
+    collision_manifest_path=Path(collision_manifest_path)
+    collision_manifest=read_json(collision_manifest_path)
+    raw_collision=collision_data_path.read_bytes()
+    if len(raw_collision)<56:
+        raise ValueError("Collision binary is shorter than its header")
+    magic,version,binary_hash,plane_count,clipnode_count,collision_model_count=struct.unpack_from("<8sI32sIII",raw_collision,0)
+    if magic!=b"CSMDHUL1" or version!=1 or binary_hash.hex()!=source_hash:
+        raise ValueError("Collision binary magic/version/source hash is invalid")
+    expected_binary_size=56+plane_count*16+clipnode_count*12+collision_model_count*20
+    if len(raw_collision)!=expected_binary_size:
+        raise ValueError("Collision binary length does not match its declared record counts")
+    manifest_models=collision_manifest.get("collision_models") or []
+    if (collision_manifest.get("source_bsp",{}).get("sha256")!=source_hash or
+        collision_manifest.get("plane_count")!=plane_count or
+        collision_manifest.get("clipnode_count")!=clipnode_count or
+        len(manifest_models)!=collision_model_count):
+        raise ValueError("Collision manifest metadata differs from the binary")
+    model_records_offset=56+plane_count*16+clipnode_count*12
+    for i,record in enumerate(manifest_models):
+        values=struct.unpack_from("<5i",raw_collision,model_records_offset+i*20)
+        expected_values=(record.get("model_index"),record.get("standing_root"),record.get("crouched_root"),
+                         record.get("entity_index"),record.get("flags"))
+        if values!=expected_values:
+            raise ValueError("Collision binary model roots differ from collision_hulls_manifest.json")
+        source_model=analysis["models"][record["model_index"]]
+        if values[1]!=source_model["headnodes"][1] or values[2]!=source_model["headnodes"][3]:
+            raise ValueError("Collision binary player hull roots differ from the source BSP analysis")
+    files.extend((texture_manifest_path,entity_manifest_path,collision_data_path,collision_manifest_path))
     file_records=[]
     for path in sorted(set(p.resolve() for p in files),key=lambda p:p.as_posix().lower()):
         file_records.append({"path":path.name,"bytes":path.stat().st_size,"sha256":sha256(path)})
@@ -110,6 +139,9 @@ def validate_package(analysis_path, texture_manifest_path, entity_manifest_path,
             "spawn_entities":len(entity_manifest.get("spawn_entities") or []),
             "bomb_target_entities":len(entity_manifest.get("bomb_target_entities") or [])
         },
+        "collision_hulls":{"plane_count":plane_count,"clipnode_count":clipnode_count,
+                           "collision_model_count":collision_model_count,
+                           "standing_hull":1,"crouched_hull":3},
         "coordinate_conversion":"Unity(x,y,z) = GoldSrc(x,z,y) * 0.0254",
         "brush_transform_policy":"Identity placement is accepted only after zero model pivots and absent entity origin/angle keys are verified.",
         "files":file_records,
@@ -127,11 +159,14 @@ def main():
     parser.add_argument("--entity-manifest",type=Path,required=True)
     parser.add_argument("--models-dir",type=Path,required=True)
     parser.add_argument("--textures-dir",type=Path,required=True)
+    parser.add_argument("--collision-data",type=Path,required=True)
+    parser.add_argument("--collision-manifest",type=Path,required=True)
     parser.add_argument("--expected-sha256")
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
     report=validate_package(args.analysis,args.texture_manifest,args.entity_manifest,
-        args.models_dir,args.textures_dir,args.expected_sha256,args.output)
+        args.models_dir,args.textures_dir,args.collision_data,args.collision_manifest,
+        args.expected_sha256,args.output)
     print(json.dumps(report["verified_counts"],indent=2))
 
 if __name__=="__main__": main()

@@ -35,7 +35,9 @@ def export_collision_data(analysis_path, output_path, manifest_path, expected_sh
             root=int(model["headnodes"][hull])
             if root<0 or root>=len(clipnodes):
                 raise ValueError(f"Model {i} has an invalid player hull {hull} root: {root}")
-    collision_models=[{"model_index":0,"entity_index":-1,"classname":"worldspawn","flags":1}]
+    collision_models=[{"model_index":0,"entity_index":-1,"classname":"worldspawn","flags":1,
+                       "standing_root":int(models[0]["headnodes"][1]),
+                       "crouched_root":int(models[0]["headnodes"][3])}]
     for entity in analysis.get("brush_model_entities") or []:
         if entity.get("classname") not in SOLID_CLASSNAMES:
             continue
@@ -48,7 +50,9 @@ def export_collision_data(analysis_path, output_path, manifest_path, expected_sh
         if not isinstance(model_index,int) or model_index<=0 or model_index>=len(models):
             raise ValueError(f"Solid entity has invalid BSP model index: {model_index}")
         collision_models.append({"model_index":model_index,"entity_index":entity.get("entity_index"),
-                                 "classname":entity["classname"],"flags":2})
+                                 "classname":entity["classname"],"flags":2,
+                                 "standing_root":int(models[model_index]["headnodes"][1]),
+                                 "crouched_root":int(models[model_index]["headnodes"][3])})
     output_path=Path(output_path); output_path.parent.mkdir(parents=True,exist_ok=True)
     with output_path.open("wb") as stream:
         stream.write(struct.pack("<8sI32sIII",MAGIC,VERSION,bytes.fromhex(digest),
