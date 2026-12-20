@@ -30,7 +30,7 @@ class ImportPackageTests(unittest.TestCase):
             result=MODULE.validate_package(a,t,e,m,tx,"a"*64,out)
             self.assertEqual(result["verified_counts"]["faces"],1)
             self.assertTrue(out.is_file())
-            self.assertEqual(len(result["files"]),4)
+            self.assertEqual(len(result["files"]),6)
     def test_rejects_missing_mtl_texture(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); a,t,e,m,tx=self.make_package(root,False)
