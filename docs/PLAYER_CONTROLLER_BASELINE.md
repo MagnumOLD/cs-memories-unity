@@ -104,7 +104,7 @@ Manual command: Counter-Strike Memories > Build Movement Prototype Scene.
 
 - Open with Unity Editor 6000.6.12f1 and confirm the project imports and all scripts compile.
 - Confirm the generated scene and materials are created without errors.
-- Test acceleration, stopping distance, air strafing, edge friction, pre-impulse full-vector bunny-hop limiter, vertical-only jump stamina ordering, jump apex, crouch transition and overhead clearance.
+- Test acceleration, stopping distance, air strafing, edge friction, pre-impulse full-vector bunny-hop limiter, grounded fuser2 horizontal penalty and vertical jump-impulse scaling, jump apex, crouch transition and overhead clearance.
 - Test step height, stairs, 30/45-degree slopes, wall sliding and frame-rate variation.
 - Confirm camera FOV and mouse sensitivity against the reference client at the target display aspect ratio. The code now exposes the GoldSrc sensitivity, yaw, and pitch multipliers explicitly, but the effective hardware-to-game response is not yet calibrated in Play Mode.
 - Compare movement and mouse response against a clean CS 1.6 reference with known weapon, server and client settings.
