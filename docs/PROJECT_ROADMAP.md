@@ -103,6 +103,7 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 - [x] Generate a source-hash-bound, read-only world-model surface inventory for upward faces, stair-tread clusters, and ramp candidates; sample candidate centers against the standing collision hull and keep detailed source-derived geometry local-only. Full player-footprint verification remains pending.
 - [ ] Measure and cross-check exact route lengths, sightlines, choke points, stairs, ramps, and map clearances against the player collision dimensions. Record provisional versus verified values.
 - [ ] Build and validate a local-only GoldSrc BSP-to-Unity import pipeline for de_dust2, preserving world geometry, UVs, texture assignments, brush submodels, entity transforms, and source scale; keep proprietary imported content out of the public repository.
+- [x] Add tested local extraction of embedded BSP/WAD3 miptextures to TGA, including masked transparency, source hashes, and a texture provenance manifest; Unity material integration remains pending.
 - [ ] Adapt imported Dust2 content to Unity materials, lighting, collision, navigation, sky, and runtime gameplay systems; retain the existing BSP analyzers and source-measured references as fidelity checks.
 
 - [x] Convert measured spawn entity origins into Unity CharacterController feet-root positions using the source-derived +1 GU spawn lift and 36 GU hull half-height; preserve raw BSP origins in the reference data.

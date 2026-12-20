@@ -69,3 +69,19 @@ The analyzer inventories upward-facing world-model render polygons, horizontal t
 
 
 The walkable-surface analyzer also samples each candidate polygon center against the standing-player clip hull, placing the player-hull origin 36 GU above the render surface and requiring solid support within 18 GU below. This is a center-point cross-check only; full player-footprint clearance and inline brush-model transforms remain separate work.
+
+
+## Local BSP/WAD3 texture extraction
+
+`tools/extract_goldsrc_textures.py` extracts embedded GoldSrc BSP v30 miptextures and uncompressed WAD3 type-0x43 miptextures into local TGA files. It preserves masked-texture transparency (palette index 255), records source hashes and texture provenance in `texture_manifest.json`, and gives embedded BSP textures precedence over WAD entries with the same name. Compressed or unsupported WAD entries are skipped; malformed supported entries are rejected. Source BSP/WAD files are never modified.
+
+Example (local-only output):
+
+```bash
+python tools/extract_goldsrc_textures.py de_dust2.bsp \
+  --expected-sha256 15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286 \
+  --wad halflife.wad --wad decals.wad --wad cs_dust.wad \
+  --output ReferenceLocal/Textures
+```
+
+Generated textures and manifests are local reference/import inputs, not distributable project assets. Verify rights before redistribution. This tool does not yet complete the Unity BSP scene importer, brush-entity transforms, collision-hull conversion, or final material setup.
