@@ -13,6 +13,9 @@ def make_miptex(name):
     for i in range(256): palette.extend((i,(i+1)&255,(i+2)&255))
     return header+mip0+bytes(16)+bytes(4)+bytes([0])+struct.pack("<H",256)+palette
 
+def make_external_header(name):
+    return name.encode("ascii").ljust(16,b"\0")+struct.pack("<II4I",8,8,0,0,0,0)
+
 def make_wad(name,texture):
     d=12+len(texture)
     return b"WAD3"+struct.pack("<ii",1,d)+texture+struct.pack("<iiiBB2x",12,len(texture),len(texture),0x43,0)+name.encode("ascii").ljust(16,b"\0")
@@ -27,9 +30,8 @@ def make_bsp(texture):
 
 class TextureTests(unittest.TestCase):
     def test_texture_filenames_preserve_goldsrc_markers(self):
-        self.assertEqual(MODULE.safe_name("{MASK}"), "{MASK}")
-        self.assertEqual(MODULE.safe_name("+0WATER"), "+0WATER")
-
+        self.assertEqual(MODULE.safe_name("{MASK}"),"{MASK}")
+        self.assertEqual(MODULE.safe_name("+0WATER"),"+0WATER")
     def test_embedded_texture_tga(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); bsp=root/"x.bsp"; bsp.write_bytes(make_bsp(make_miptex("STONE")))
@@ -37,11 +39,9 @@ class TextureTests(unittest.TestCase):
             self.assertEqual(result["texture_count"],1); self.assertEqual(tga[2],2)
             self.assertEqual(struct.unpack_from("<HH",tga,12),(8,8)); self.assertEqual(tga[16],24)
             self.assertEqual(len(tga),18+8*8*3)
-    def test_bsp_external_wad_slot_is_resolved_without_exporting_unused_wad_textures(self):
+    def test_bsp_external_wad_slot_and_unused_wad_filter(self):
         with tempfile.TemporaryDirectory() as td:
-            root=Path(td)
-            external_header=b"EXTERNAL".ljust(16,b"\\0")+struct.pack("<II4I",8,8,0,0,0,0)
-            bsp=root/"x.bsp"; bsp.write_bytes(make_bsp(external_header))
+            root=Path(td); bsp=root/"x.bsp"; bsp.write_bytes(make_bsp(make_external_header("EXTERNAL")))
             wad=root/"x.wad"; wad.write_bytes(make_wad("EXTERNAL",make_miptex("EXTERNAL")))
             unused=root/"unused.wad"; unused.write_bytes(make_wad("UNUSED",make_miptex("UNUSED")))
             result=MODULE.extract(bsp,[wad,unused],root/"out",None)
@@ -50,10 +50,9 @@ class TextureTests(unittest.TestCase):
             self.assertEqual(result["missing_external_texture_names"],[])
             self.assertEqual(result["texture_count"],1)
             self.assertFalse((root/"out"/"UNUSED.tga").exists())
-
     def test_wad_masked_alpha(self):
         with tempfile.TemporaryDirectory() as td:
-            root=Path(td); bsp=root/"x.bsp"; bsp.write_bytes(make_bsp(b""))
+            root=Path(td); bsp=root/"x.bsp"; bsp.write_bytes(make_bsp(make_external_header("{MASK}")))
             wad=root/"x.wad"; wad.write_bytes(make_wad("{MASK}",make_miptex("{MASK}")))
             result=MODULE.extract(bsp,[wad],root/"out",None); tga=(root/"out"/"{MASK}.tga").read_bytes()
             self.assertEqual(result["texture_count"],1); self.assertEqual(tga[16],32); self.assertEqual(tga[17],0x28)

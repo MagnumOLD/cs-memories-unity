@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Extract GoldSrc BSP v30 embedded/WAD3 miptextures to local TGA files."""
+"""Extract only BSP-referenced GoldSrc v30/WAD3 textures to local TGA files."""
 from __future__ import annotations
 import argparse, hashlib, json, re, struct
 from pathlib import Path
-
 HEADER = 4 + 15 * 8
 
 def safe_name(name):
@@ -56,13 +55,18 @@ def read_bsp_textures(path, expected):
     if offset<HEADER or length<4 or offset+length>len(raw): raise ValueError("Invalid BSP texture lump")
     lump=raw[offset:offset+length]; count,=struct.unpack_from("<i",lump,0)
     if count<0 or count>65536 or 4+count*4>len(lump): raise ValueError("Invalid BSP miptexture count")
-    result=[]
+    embedded=[]; external_names=set()
     for i in range(count):
         rel,=struct.unpack_from("<i",lump,4+i*4)
         if rel==-1: continue
-        if rel<0: raise ValueError(f"Negative BSP miptexture offset at {i}")
-        result.append(decode_miptex(lump,rel,len(lump),f"BSP texture {i}"))
-    return digest,result
+        if rel<0 or rel+40>len(lump): raise ValueError(f"Invalid BSP miptexture offset at {i}")
+        mip_offsets=struct.unpack_from("<4I",lump,rel+24)
+        if mip_offsets[0]==0:
+            name=lump[rel:rel+16].split(b"\0",1)[0].decode("latin-1",errors="replace")
+            if name: external_names.add(name.lower())
+            continue
+        embedded.append(decode_miptex(lump,rel,len(lump),f"BSP texture {i}"))
+    return digest,embedded,external_names
 
 def read_wad3(path):
     raw=path.read_bytes()
@@ -84,19 +88,20 @@ def read_wad3(path):
     return hashlib.sha256(raw).hexdigest(),textures
 
 def extract(bsp_path,wads,output,expected):
-    bsp_hash,embedded=read_bsp_textures(bsp_path,expected)
+    bsp_hash,embedded,external_names=read_bsp_textures(bsp_path,expected)
     resolved={}; sources={}; wad_info=[]
     for texture in embedded:
-        key=texture["name"].lower(); resolved.setdefault(key,texture); sources.setdefault(key,"BSP")
+        key=texture["name"].lower()
+        resolved.setdefault(key,texture); sources.setdefault(key,"BSP")
     for path in wads:
         digest,textures=read_wad3(path)
-        wad_info.append({"file":path.name,"sha256":digest,"texture_count":len(textures)})
         matched=0
         for texture in textures:
             key=texture["name"].lower()
             if key not in external_names: continue
             matched+=1; resolved.setdefault(key,texture); sources.setdefault(key,path.name)
-        wad_info[-1]["matched_external_count"]=matched
+        wad_info.append({"file":path.name,"sha256":digest,"texture_count":len(textures),"matched_external_count":matched})
+    missing=sorted(k for k in external_names if k not in resolved)
     output.mkdir(parents=True,exist_ok=True); records=[]
     for key in sorted(resolved):
         texture=resolved[key]; filename=safe_name(texture["name"])+".tga"
@@ -105,8 +110,10 @@ def extract(bsp_path,wads,output,expected):
                         "height":texture["height"],"masked":texture["masked"],"source":sources[key]})
     manifest={"format":"GoldSrc BSP v30 / WAD3 miptex to TGA",
               "source_bsp":{"file":bsp_path.name,"sha256":bsp_hash},"wads":wad_info,
-              "texture_count":len(records),"textures":records,
-              "note":"Local reference extraction only. Verify rights before redistribution."}
+              "embedded_texture_count":len(embedded),"external_texture_slot_count":len(external_names),
+              "matched_external_texture_count":len(external_names)-len(missing),
+              "missing_external_texture_names":missing,"texture_count":len(records),"textures":records,
+              "note":"Only BSP-referenced textures are exported. Local reference extraction only; verify rights before redistribution."}
     (output/"texture_manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
     return manifest
 
