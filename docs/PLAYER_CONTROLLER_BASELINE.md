@@ -13,6 +13,12 @@ The initial arbitrary movement values have been replaced with a source-informed 
 - Conversion: 39.3700787 GU = 1 m.
 - Keep player dimensions, camera height, movement speeds and future map measurements in this same scale. Do not mix metres and GoldSrc units in gameplay code.
 
+## Transform origin and map spawn conversion
+
+The Unity player transform is the bottom of the CharacterController capsule; the capsule center is 36 GU above that root while standing. GoldSrc's player origin is the hull center. ReGameDLL places a spawned player at the map spawn entity origin +1 GU, then applies the standing hull whose lower bound is -36 GU. Therefore, a Unity feet-root must be placed 35 GU below the measured GoldSrc spawn entity origin. The Dust2 gameplay-layout builder applies this offset while the reference JSON retains the unmodified source coordinates. The controller exposes its current collision center for gameplay checks that correspond to GoldSrc player-origin checks. Grounded crouching keeps the feet fixed and lowers the capsule center to 18 GU above the root.
+
+Do not assign a GoldSrc spawn entity origin directly to the Unity feet-root; that would place the player approximately 35 GU too high.
+
 The inch convention is documented by the Half-Life world gravity comment and the published GoldSrc movement reference analysis. See the references below.
 
 ## Reference values used

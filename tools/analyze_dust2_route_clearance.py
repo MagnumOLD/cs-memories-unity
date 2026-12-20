@@ -84,6 +84,16 @@ def contiguous_center_clearance(hull, point, perpendicular, sign, max_distance=2
     return clearance
 
 
+def vertical_headroom(standing_hull, point, max_rise=512, step=4):
+    last_clear_rise = 0
+    for rise in range(step, max_rise + 1, step):
+        candidate = (point[0], point[1], point[2] + rise)
+        if not standing_hull.is_clear(candidate):
+            return last_clear_rise + 72
+        last_clear_rise = rise
+    return None
+
+
 def analyze_route(route, standing_hull, crouched_hull):
     waypoints = route["median_route_waypoints_goldsrc_gu"]
     if len(waypoints) < 2:
@@ -113,6 +123,7 @@ def analyze_route(route, standing_hull, crouched_hull):
             "left_center_clearance_gu": left,
             "right_center_clearance_gu": right,
             "equivalent_corridor_width_gu": left + right + 32,
+            "vertical_headroom_gu": vertical_headroom(standing_hull, point) if standing_clear else None,
         })
     standing_samples = [item for item in measurements if item["standing_clear"]]
     widths = sorted(item["equivalent_corridor_width_gu"] for item in standing_samples)
@@ -121,6 +132,9 @@ def analyze_route(route, standing_hull, crouched_hull):
         return widths[round((len(widths) - 1) * fraction)] if widths else None
 
     narrowest = sorted(standing_samples, key=lambda item: item["equivalent_corridor_width_gu"])
+    headroom_samples = [item for item in standing_samples if item["vertical_headroom_gu"] is not None]
+    headrooms = sorted(item["vertical_headroom_gu"] for item in headroom_samples)
+    lowest_headroom = min(headroom_samples, key=lambda item: item["vertical_headroom_gu"]) if headroom_samples else None
     return {
         "sample_count": len(measurements),
         "standing_clear_samples": sum(item["standing_clear"] for item in measurements),
@@ -131,7 +145,15 @@ def analyze_route(route, standing_hull, crouched_hull):
             "median": percentile(0.50),
             "p90": percentile(0.90),
         },
+        "vertical_headroom_gu": {
+            "min": min(headrooms) if headrooms else None,
+            "p10": headrooms[round((len(headrooms) - 1) * 0.10)] if headrooms else None,
+            "median": headrooms[round((len(headrooms) - 1) * 0.50)] if headrooms else None,
+            "p90": headrooms[round((len(headrooms) - 1) * 0.90)] if headrooms else None,
+            "unbounded_within_probe_samples": sum(item["vertical_headroom_gu"] is None for item in standing_samples),
+        },
         "narrowest_sample": narrowest[0] if narrowest else None,
+        "lowest_headroom_sample": lowest_headroom,
     }
 
 
@@ -154,6 +176,9 @@ def main():
             "route_sampling_spacing_gu": 16,
             "lateral_sampling_step_gu": 4,
             "maximum_lateral_probe_gu": 256,
+            "vertical_probe_step_gu": 4,
+            "maximum_vertical_probe_gu": 512,
+            "standing_hull_height_gu": 72,
             "standing_player_hull": 1,
             "crouched_player_hull": 3,
             "world_hull_1_root": standing_root,
@@ -161,6 +186,7 @@ def main():
         },
         "limitations": [
             "Equivalent width is 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center; it is a sampled estimate, not a direct polygon-to-polygon measurement.",
+            "Headroom is estimated by moving the standing hull upward in 4 GU increments from the route sample; the result is the last safe offset plus 72 GU hull height, not a direct ceiling-surface measurement.",
             "Dynamic func_breakable models, jumps, ladders, floor-following corrections, and player movement are not simulated.",
             "Route centerlines are provisional median graph paths, not verified player trajectories.",
         ],

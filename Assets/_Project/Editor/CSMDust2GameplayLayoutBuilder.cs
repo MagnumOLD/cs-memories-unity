@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using CounterStrikeMemories.Match;
+using CounterStrikeMemories.Player;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -333,7 +334,13 @@ namespace CounterStrikeMemories.Editor
 
                 GameObject spawnObject = new GameObject("Spawn_" + prefix + "_" + (i + 1).ToString("00"));
                 spawnObject.transform.SetParent(parent, false);
-                spawnObject.transform.localPosition = ToVector3(record.unity_position_m);
+                // GoldSrc spawn origins are player-hull centers. ReGameDLL lifts the
+                // player origin by 1 GU and the standing hull extends 36 GU downward.
+                // This Unity controller's transform is at the capsule feet.
+                Vector3 playerRootPosition = ToVector3(record.unity_position_m);
+                playerRootPosition.y -= GoldSrcMovementConstants.ToMeters(
+                    GoldSrcMovementConstants.StandingHullHeight * 0.5f - 1f);
+                spawnObject.transform.localPosition = playerRootPosition;
                 spawnObject.transform.localRotation = Quaternion.Euler(0f, record.unity_yaw_degrees, 0f);
                 Undo.RegisterCreatedObjectUndo(spawnObject, "Create de_dust2 spawn point");
 

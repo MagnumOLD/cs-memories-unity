@@ -62,7 +62,7 @@ namespace CounterStrikeMemories.Match {
   public void TryInteract(CSMMatchPlayer p){
    if(p==null||!p.IsAlive||state!=CSMRoundState.Live)return;
    if(rules.objectiveMode==CSMObjectiveMode.BombDefusal){
-    if(p.Team==CSMTeam.Terrorists&&p.HasBomb&&bomb!=null)foreach(var site in bombSites)if(site!=null&&site.Contains(p.transform.position)&&bomb.TryPlant(p,site))return;
+    if(p.Team==CSMTeam.Terrorists&&p.HasBomb&&bomb!=null)foreach(var site in bombSites)if(site!=null&&site.Contains(p.CollisionCenter)&&bomb.TryPlant(p,site))return;
     if(p.Team==CSMTeam.CounterTerrorists&&bomb!=null&&bomb.IsPlanted)bomb.TryDefuse(p);
    } else if(p.Team==CSMTeam.CounterTerrorists)foreach(var hostage in hostages)if(hostage!=null&&hostage.TryRescue(p))return;
   }

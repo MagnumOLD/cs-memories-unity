@@ -75,7 +75,7 @@ The current project controller uses the following GoldSrc-scale dimensions. Thes
 | Standing camera view offset | 53 | 1.3462 |
 | Crouched camera view offset | 30 | 0.7620 |
 
-The controller places the CharacterController capsule bottom at the player transform origin. Spawn transforms therefore use the measured BSP origin as the capsule-bottom position. The capsule is not a rectangular GoldSrc hull; it is the current Unity approximation and still requires owner-controlled runtime comparison.
+The Unity controller places the CharacterController capsule bottom at the player transform origin, while its collision center is 36 GU above the root when standing. The GoldSrc spawn entity origin is the player-hull origin, not the feet: ReGameDLL sets the player origin to the spawn entity origin plus 1 GU, and the standing player hull extends 36 GU downward. The gameplay-layout builder therefore places the Unity root 35 GU below the measured entity origin; the raw source coordinates in the layout JSON remain unchanged. The player's collision center then aligns with the GoldSrc spawn origin. During grounded crouching, the Unity capsule center lowers with the 36 GU crouch hull while the feet remain fixed. This is source-derived positioning; in-engine spawn verification remains owner-controlled. The capsule is not a rectangular GoldSrc hull and still requires runtime comparison.
 
 GoldSrc coordinates are Z-up. The established conversion for reference inspection is:
 
@@ -136,6 +136,41 @@ The narrowest sampled cross-sections occur near GoldSrc coordinates:
 - CT/T route to B: approximately (-1301, 2178, 40)
 
 These are **bottleneck candidates**, not claims that the route centerlines or the listed widths are exact map-wide measurements. The width is inferred from sampled player-center movement through the hull-expanded collision tree, not measured directly between render polygons. The analysis does not include dynamic `func_breakable` inline models, jump arcs, ladders, floor-following corrections, or player acceleration. It also does not prove that no narrower alternate path exists away from the four sampled median routes.
+
+The machine-readable summary is `Assets/_Project/Data/Maps/de_dust2_CorridorClearanceReference.json`; the reproducible local-only-BSP tool is `tools/analyze_dust2_route_clearance.py`. The tool rejects a BSP whose SHA-256 differs from the approved source. Neither file contains original BSP geometry or proprietary textures.
+
+## Sampled route corridor clearances
+
+The provisional median routes were sampled again against the original world-model clip hulls to identify likely narrow cross-sections and estimate available headroom.
+
+GoldSrc hull roles are not interchangeable: **hull 1 is the standing player**, **hull 2 is the large-monster hull**, and **hull 3 is the crouching player**. This pass compares hulls 1 and 3; hull 2 is deliberately excluded. See the [GoldSrc hull reference](https://gamer-lab.com/eng/lesson_goldsrc/Metod_borbi_s_oshibkoy_utechki) and [Valve shared movement source](https://github.com/ValveSoftware/halflife/blob/master/ricochet/pm_shared/pm_shared.c).
+
+Method:
+- Sample each representative median route at no more than 16 GU intervals.
+- At each sample, probe laterally in 4 GU increments against the standing-player clip hull.
+- Report equivalent corridor width: 32 GU standing-player hull width plus the contiguous left/right travel available to the player-hull center.
+- Check each route centerline sample against both standing hull 1 and crouching hull 3.
+- Estimate headroom by translating the standing hull upward in 4 GU increments; add its 72 GU height to the last safe translation.
+- Source identity remains bound to the approved BSP SHA-256. The original BSP is not included in the repository.
+
+| Team | Site | Samples | Standing clear | Crouched clear | Min. equivalent width | Min. headroom |
+|---|---|---:|---:|---:|---:|---:|
+| CT | A | 111 | 111 | 111 | 72 GU (1.8288 m) | 96 GU (2.4384 m) |
+| CT | B | 133 | 133 | 133 | 80 GU (2.0320 m) | 104 GU (2.6416 m) |
+| T | A | 319 | 319 | 319 | 72 GU (1.8288 m) | 116 GU (2.9464 m) |
+| T | B | 321 | 321 | 321 | 80 GU (2.0320 m) | 148 GU (3.7592 m) |
+
+The narrowest sampled cross-sections occur near GoldSrc coordinates:
+- CT/T route to A: (1304, 2744, 152)
+- CT/T route to B: approximately (-1301, 2178, 40)
+
+The lowest headroom samples are at different points:
+- CT route to A: approximately (546, 2250, -39)
+- CT route to B: (-226, 2134, -40)
+- T route to A: (712, 792, 40)
+- T route to B: (-1352, 2152, 40)
+
+These are **bottleneck candidates**, not claims that the route centerlines or listed widths/heights are exact map-wide measurements. Width is inferred from sampled player-center movement through the hull-expanded collision tree, not measured directly between render polygons. Headroom is inferred by moving a standing hull vertically; it is not a direct ceiling-surface measurement. The analysis does not include dynamic `func_breakable` inline models, jump arcs, ladders, floor-following corrections, or player acceleration. It also does not prove that no narrower alternate path exists away from the four sampled median routes.
 
 The machine-readable summary is `Assets/_Project/Data/Maps/de_dust2_CorridorClearanceReference.json`; the reproducible local-only-BSP tool is `tools/analyze_dust2_route_clearance.py`. The tool rejects a BSP whose SHA-256 differs from the approved source. Neither file contains original BSP geometry or proprietary textures.
 

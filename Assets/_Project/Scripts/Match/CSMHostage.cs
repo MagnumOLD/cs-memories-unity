@@ -12,7 +12,7 @@ namespace CounterStrikeMemories.Match {
    body.MovePosition(Vector3.MoveTowards(transform.position,target,2.2f*Time.fixedDeltaTime));
   }
   public bool TryRescue(CSMMatchPlayer player){
-   if(rescued||escorting||player==null||player.Team!=CSMTeam.CounterTerrorists||!player.IsAlive||Vector3.Distance(player.transform.position,transform.position)>rescueRange)return false;
+   if(rescued||escorting||player==null||player.Team!=CSMTeam.CounterTerrorists||!player.IsAlive||Vector3.Distance(player.CollisionCenter,transform.position)>rescueRange)return false;
    escorting=true;escorter=player;return true;
   }
   public void Rescue(){if(!escorting||rescued)return;rescued=true;escorting=false;match.OnHostageRescued(escorter);}

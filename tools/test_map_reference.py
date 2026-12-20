@@ -4,6 +4,7 @@
 This verifies recorded source measurements and scale arithmetic. It does not
 compile Unity, build the production map, or run gameplay tests.
 """
+import ast
 from pathlib import Path
 import json
 import math
@@ -121,7 +122,6 @@ for route in routes["routes"].values():
 
 clearance = json.loads((ROOT / "Assets/_Project/Data/Maps/de_dust2_CorridorClearanceReference.json").read_text(encoding="utf-8"))
 clearance_tool = ROOT / "tools/analyze_dust2_route_clearance.py"
-import ast
 ast.parse(clearance_tool.read_text(encoding="utf-8"))
 assert clearance["source_sha256"] == layout["source"]["sha256"]
 assert clearance["method"]["standing_player_hull"] == 1
@@ -136,8 +136,30 @@ for route_key, result in clearance["routes"].items():
     widths = result["equivalent_corridor_width_gu"]
     assert widths["min"] <= widths["p10"] <= widths["median"] <= widths["p90"]
     assert widths["min"] >= 32
+    headroom = result["vertical_headroom_gu"]
+    assert headroom["min"] >= 72
+    assert headroom["min"] <= headroom["p10"] <= headroom["median"] <= headroom["p90"]
+    assert headroom["unbounded_within_probe_samples"] == 0
+    low_point = result["lowest_headroom_sample"]["point_goldsrc_gu"]
+    assert len(low_point) == 3 and all(math.isfinite(float(value)) for value in low_point)
     point = result["narrowest_sample"]["point_goldsrc_gu"]
     assert len(point) == 3 and all(math.isfinite(float(value)) for value in point)
+
+
+spawn_builder = (ROOT / "Assets/_Project/Editor/CSMDust2GameplayLayoutBuilder.cs").read_text(encoding="utf-8")
+assert "StandingHullHeight * 0.5f - 1f" in spawn_builder
+assert "playerRootPosition.y -=" in spawn_builder
+player_controller = (ROOT / "Assets/_Project/Scripts/Player/CSMPlayerController.cs").read_text(encoding="utf-8")
+match_player = (ROOT / "Assets/_Project/Scripts/Match/CSMMatchPlayer.cs").read_text(encoding="utf-8")
+bomb_objective = (ROOT / "Assets/_Project/Scripts/Match/CSMBombObjective.cs").read_text(encoding="utf-8")
+hostage = (ROOT / "Assets/_Project/Scripts/Match/CSMHostage.cs").read_text(encoding="utf-8")
+match_manager = (ROOT / "Assets/_Project/Scripts/Match/CSMMatchManager.cs").read_text(encoding="utf-8")
+assert "public Vector3 CollisionCenter" in player_controller
+assert "public Vector3 CollisionCenter" in match_player
+assert "site.Contains(p.CollisionCenter)" in match_manager
+assert "site.Contains(player.CollisionCenter)" in bomb_objective
+assert "Vector3.Distance(player.CollisionCenter,transform.position)" in bomb_objective
+assert "Vector3.Distance(player.CollisionCenter,transform.position)" in hostage
 
 print("de_dust2 verified BSP bounds, layout coordinates, route references, player-hull corridor clearance data and GoldSrc-to-Unity conversions passed.")
 print("This checks recorded data and arithmetic only; it does not compile Unity or test gameplay.")

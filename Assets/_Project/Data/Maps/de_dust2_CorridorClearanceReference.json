@@ -6,6 +6,9 @@
     "route_sampling_spacing_gu": 16,
     "lateral_sampling_step_gu": 4,
     "maximum_lateral_probe_gu": 256,
+    "vertical_probe_step_gu": 4,
+    "maximum_vertical_probe_gu": 512,
+    "standing_hull_height_gu": 72,
     "standing_player_hull": 1,
     "crouched_player_hull": 3,
     "world_hull_1_root": 0,
@@ -13,6 +16,7 @@
   },
   "limitations": [
     "Equivalent width is 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center; it is a sampled estimate, not a direct polygon-to-polygon measurement.",
+    "Headroom is estimated by moving the standing hull upward in 4 GU increments; it is not a direct ceiling-surface measurement.",
     "Dynamic func_breakable models, jumps, ladders, floor-following corrections, and player movement are not simulated.",
     "Route centerlines are provisional median graph paths, not verified player trajectories."
   ],
@@ -22,28 +26,36 @@
       "standing_clear_samples": 111,
       "crouched_clear_samples": 111,
       "equivalent_corridor_width_gu": {"min": 72, "p10": 220, "median": 276, "p90": 468},
-      "narrowest_sample": {"point_goldsrc_gu": [1304, 2744, 152], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 16, "right_center_clearance_gu": 24, "equivalent_corridor_width_gu": 72}
+      "vertical_headroom_gu": {"min": 96, "p10": 164, "median": 296, "p90": 364, "unbounded_within_probe_samples": 0},
+      "narrowest_sample": {"point_goldsrc_gu": [1304, 2744, 152], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 16, "right_center_clearance_gu": 24, "equivalent_corridor_width_gu": 72, "vertical_headroom_gu": 200},
+      "lowest_headroom_sample": {"point_goldsrc_gu": [545.92, 2250.24, -39.36], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 44, "right_center_clearance_gu": 32, "equivalent_corridor_width_gu": 108, "vertical_headroom_gu": 96}
     },
     "info_player_start_to_B": {
       "sample_count": 133,
       "standing_clear_samples": 133,
       "crouched_clear_samples": 133,
       "equivalent_corridor_width_gu": {"min": 80, "p10": 212, "median": 316, "p90": 468},
-      "narrowest_sample": {"point_goldsrc_gu": [-1300.8, 2177.6, 40], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 12, "right_center_clearance_gu": 36, "equivalent_corridor_width_gu": 80}
+      "vertical_headroom_gu": {"min": 104, "p10": 152, "median": 248, "p90": 308, "unbounded_within_probe_samples": 0},
+      "narrowest_sample": {"point_goldsrc_gu": [-1300.8, 2177.6, 40], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 12, "right_center_clearance_gu": 36, "equivalent_corridor_width_gu": 80, "vertical_headroom_gu": 152},
+      "lowest_headroom_sample": {"point_goldsrc_gu": [-226, 2134, -40], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 40, "right_center_clearance_gu": 32, "equivalent_corridor_width_gu": 104, "vertical_headroom_gu": 104}
     },
     "info_player_deathmatch_to_A": {
       "sample_count": 319,
       "standing_clear_samples": 319,
       "crouched_clear_samples": 319,
       "equivalent_corridor_width_gu": {"min": 72, "p10": 224, "median": 316, "p90": 544},
-      "narrowest_sample": {"point_goldsrc_gu": [1304, 2744, 152], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 16, "right_center_clearance_gu": 24, "equivalent_corridor_width_gu": 72}
+      "vertical_headroom_gu": {"min": 116, "p10": 184, "median": 248, "p90": 344, "unbounded_within_probe_samples": 0},
+      "narrowest_sample": {"point_goldsrc_gu": [1304, 2744, 152], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 16, "right_center_clearance_gu": 24, "equivalent_corridor_width_gu": 72, "vertical_headroom_gu": 200},
+      "lowest_headroom_sample": {"point_goldsrc_gu": [712, 792, 40], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 48, "right_center_clearance_gu": 52, "equivalent_corridor_width_gu": 132, "vertical_headroom_gu": 116}
     },
     "info_player_deathmatch_to_B": {
       "sample_count": 321,
       "standing_clear_samples": 321,
       "crouched_clear_samples": 321,
       "equivalent_corridor_width_gu": {"min": 80, "p10": 220, "median": 292, "p90": 352},
-      "narrowest_sample": {"point_goldsrc_gu": [-1300.8, 2177.6, 40], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 12, "right_center_clearance_gu": 36, "equivalent_corridor_width_gu": 80}
+      "vertical_headroom_gu": {"min": 148, "p10": 216, "median": 340, "p90": 404, "unbounded_within_probe_samples": 0},
+      "narrowest_sample": {"point_goldsrc_gu": [-1300.8, 2177.6, 40], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 12, "right_center_clearance_gu": 36, "equivalent_corridor_width_gu": 80, "vertical_headroom_gu": 152},
+      "lowest_headroom_sample": {"point_goldsrc_gu": [-1352, 2152, 40], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 48, "right_center_clearance_gu": 28, "equivalent_corridor_width_gu": 108, "vertical_headroom_gu": 148}
     }
   }
 }

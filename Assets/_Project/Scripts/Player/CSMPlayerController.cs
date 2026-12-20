@@ -60,6 +60,10 @@ namespace CounterStrikeMemories.Player
         private float CrouchingHeightMeters => GoldSrcMovementConstants.ToMeters(crouchingHullHeight);
         private float PlayerRadiusMeters => GoldSrcMovementConstants.ToMeters(playerHalfWidth);
 
+        public Vector3 CollisionCenter => character != null
+            ? transform.TransformPoint(character.center)
+            : transform.position;
+
         private void Awake()
         {
             character = GetComponent<CharacterController>();
