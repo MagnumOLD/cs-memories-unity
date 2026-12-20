@@ -3,6 +3,7 @@
 import importlib.util
 from pathlib import Path
 import tempfile
+from goldsrc_hull_trace import trace_hull
 from dust2_footprint_support import render_contents_with_normal, standing_hull_footprint_support, point_has_upward_support
 ROOT=Path(__file__).resolve().parents[1]
 TOOL=ROOT/"tools/analyze_dust2_walkable_surfaces.py"
@@ -29,6 +30,19 @@ assert module.standing_hull_surface_support_gap((0.0,0.0,0.0),slope_normal,slope
 slope=module.standing_hull_nine_position_support((0.0,0.0,0.0),slope_normal,slope_planes,slope_nodes,0)
 assert slope["supported"] and slope["supported_point_count"]==9
 assert slope["support_gaps_gu"]==[1]*9
+
+# GoldSrc PM_WalkMove can climb an 18-GU step, but not a 19-GU step.
+def stair_trace(step_top):
+    step_planes=[(1.0,0.0,0.0,0.0,0),(0.0,0.0,1.0,36.0,2),(0.0,0.0,1.0,step_top,2)]
+    step_nodes=[(0,2,1),(1,-1,-2),(2,-1,-2)]
+    return lambda start,end: trace_hull(step_planes,step_nodes,0,start,end)
+lower={"normal":[0.0,0.0,1.0],"center_goldsrc_gu":[-4.0,0.0,0.0]}
+upper18={"normal":[0.0,0.0,1.0],"center_goldsrc_gu":[4.0,0.0,18.0]}
+upper19={"normal":[0.0,0.0,1.0],"center_goldsrc_gu":[4.0,0.0,19.0]}
+step18=module.simulate_step_transition(lower,upper18,stair_trace(54.0))
+step19=module.simulate_step_transition(lower,upper19,stair_trace(55.0))
+assert step18["reachable"] and step18["movement_modes"]["step"]==1
+assert not step19["reachable"]
 
 
 render_nodes=[(0,-1,-2,0,0,0,0,0,0,0,0)]

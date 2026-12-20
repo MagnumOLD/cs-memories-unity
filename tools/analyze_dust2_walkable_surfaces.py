@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Extract world-model floor, stair and ramp surface references from GoldSrc BSP v30."""
 from __future__ import annotations
-import argparse, hashlib, json, math, struct
+import argparse, hashlib, json, math, re, struct
 from pathlib import Path
+from goldsrc_hull_trace import trace_models
 
 EXPECTED_SHA256 = "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286"
 
@@ -110,6 +111,116 @@ def standing_hull_nine_position_support(surface_center, normal, planes, clipnode
             "support_gaps_gu": gaps}
 
 
+def _clip_velocity(velocity, normal, stop_epsilon=0.1):
+    backoff=sum(velocity[i]*normal[i] for i in range(3))
+    return [0.0 if abs(value)<stop_epsilon else value for value in
+            (velocity[i]-normal[i]*backoff for i in range(3))]
+
+
+def _goldsrc_fly_move(origin, velocity, frame_time, trace_fn):
+    primal_velocity=list(velocity); original_velocity=list(velocity)
+    time_left=frame_time; all_fraction=0.0; planes=[]; position=list(origin)
+    for _ in range(4):
+        if sum(v*v for v in velocity)<1e-8: break
+        end=[position[i]+velocity[i]*time_left for i in range(3)]
+        trace=trace_fn(position,end); all_fraction+=trace["fraction"]
+        if trace["allsolid"]:
+            velocity[2]=0.0
+            return position,velocity
+        if trace["fraction"]>0.0:
+            position=list(trace["endpos"]); original_velocity=list(velocity); planes=[]
+        if trace["fraction"]>=1.0: break
+        time_left-=time_left*trace["fraction"]
+        if len(planes)>=5:
+            velocity=[0.0,0.0,0.0]; break
+        normal=trace["plane_normal"]
+        if sum(v*v for v in normal)<0.5:
+            velocity=[0.0,0.0,0.0]; break
+        planes.append(normal); candidate_velocity=None
+        for i in range(len(planes)):
+            candidate=_clip_velocity(original_velocity,planes[i])
+            if any(j!=i and sum(candidate[k]*planes[j][k] for k in range(3))<0.0 for j in range(len(planes))):
+                continue
+            candidate_velocity=candidate; break
+        if candidate_velocity is None:
+            if len(planes)!=2:
+                velocity=[0.0,0.0,0.0]; break
+            crease=[planes[0][1]*planes[1][2]-planes[0][2]*planes[1][1],
+                    planes[0][2]*planes[1][0]-planes[0][0]*planes[1][2],
+                    planes[0][0]*planes[1][1]-planes[0][1]*planes[1][0]]
+            length=math.sqrt(sum(v*v for v in crease))
+            if length<1e-6:
+                velocity=[0.0,0.0,0.0]; break
+            crease=[v/length for v in crease]; projection=sum(crease[i]*velocity[i] for i in range(3))
+            velocity=[v*projection for v in crease]
+        else: velocity=candidate_velocity
+        if sum(velocity[i]*primal_velocity[i] for i in range(3))<=0.0:
+            velocity=[0.0,0.0,0.0]; break
+    if all_fraction==0.0: velocity=[0.0,0.0,0.0]
+    return position,velocity
+
+
+def goldsrc_walk_move(origin, displacement, trace_fn, step_height=18.0):
+    """Port PM_WalkMove's direct/slide/step selection for a fixed input displacement."""
+    velocity=list(displacement); destination=[origin[i]+velocity[i] for i in range(3)]
+    direct=trace_fn(origin,destination)
+    if direct["fraction"]==1.0: return destination,velocity,"direct"
+    down_position,down_velocity=_goldsrc_fly_move(list(origin),list(velocity),1.0,trace_fn)
+    up_end=[origin[0],origin[1],origin[2]+step_height]
+    up_trace=trace_fn(origin,up_end); up_position=list(origin)
+    if not up_trace["startsolid"] and not up_trace["allsolid"]: up_position=list(up_trace["endpos"])
+    up_position,up_velocity=_goldsrc_fly_move(up_position,list(velocity),1.0,trace_fn)
+    down_end=[up_position[0],up_position[1],up_position[2]-step_height]
+    down_trace=trace_fn(up_position,down_end)
+    if down_trace["plane_normal"][2]<0.7: return down_position,down_velocity,"slide"
+    if not down_trace["startsolid"] and not down_trace["allsolid"]: up_position=list(down_trace["endpos"])
+    down_distance=(down_position[0]-origin[0])**2+(down_position[1]-origin[1])**2
+    up_distance=(up_position[0]-origin[0])**2+(up_position[1]-origin[1])**2
+    if down_distance>up_distance: return down_position,down_velocity,"slide"
+    up_velocity[2]=down_velocity[2]
+    return up_position,up_velocity,"step"
+
+
+def _categorize_ground(origin,trace_fn):
+    trace=trace_fn(origin,[origin[0],origin[1],origin[2]-2.0])
+    if trace["fraction"]>=1.0 or trace["plane_normal"][2]<0.7: return False,origin
+    if not trace["startsolid"] and not trace["allsolid"]: return True,list(trace["endpos"])
+    return True,origin
+
+
+def simulate_step_transition(lower,upper,trace_fn,step_height=18.0,frame_displacement=2.5):
+    normal=lower["normal"]; nx,ny,nz=normal
+    support_height=(16.0*abs(nx)+16.0*abs(ny)+36.0*abs(nz))/nz
+    start=lower["center_goldsrc_gu"]; target=upper["center_goldsrc_gu"]
+    origin=[start[0],start[1],start[2]+support_height+0.01]
+    grounded,origin=_categorize_ground(origin,trace_fn)
+    if not grounded: return {"reachable":False,"reason":"lower_tread_has_no_ground_contact","frames":0}
+    dx,dy=target[0]-start[0],target[1]-start[1]; distance=math.hypot(dx,dy)
+    if distance<1.0: return {"reachable":False,"reason":"tread_centers_too_close","frames":0}
+    direction=(dx/distance,dy/distance); frames=math.ceil(distance/frame_displacement)
+    progress=0.0; stagnant=0; modes={"direct":0,"step":0,"slide":0}
+    for frame in range(frames):
+        amount=min(frame_displacement,distance-progress)
+        origin,_,mode=goldsrc_walk_move(origin,[direction[0]*amount,direction[1]*amount,0.0],trace_fn,step_height)
+        modes[mode]+=1; grounded,origin=_categorize_ground(origin,trace_fn)
+        if not grounded:
+            return {"reachable":False,"reason":"lost_ground_contact","frames":frame+1,"movement_modes":modes}
+        next_progress=(origin[0]-start[0])*direction[0]+(origin[1]-start[1])*direction[1]
+        stagnant=stagnant+1 if next_progress<=progress+0.01 else 0
+        progress=max(progress,next_progress)
+        if stagnant>=3:
+            return {"reachable":False,"reason":"blocked_before_upper_tread","frames":frame+1,
+                    "progress_gu":round(progress,2),"movement_modes":modes}
+    upper_normal=upper["normal"]
+    target_height=(16.0*abs(upper_normal[0])+16.0*abs(upper_normal[1])+36.0*abs(upper_normal[2]))/upper_normal[2]
+    horizontal_error=math.hypot(origin[0]-target[0],origin[1]-target[1])
+    vertical_error=abs(origin[2]-(target[2]+target_height))
+    reachable=horizontal_error<=frame_displacement+0.1 and vertical_error<=2.0
+    return {"reachable":reachable,"reason":"reached_upper_tread" if reachable else "did_not_reach_upper_tread",
+            "frames":frames,"horizontal_error_gu":round(horizontal_error,2),"vertical_error_gu":round(vertical_error,2),
+            "movement_modes":modes,"final_center_goldsrc_gu":[round(v,2) for v in origin]}
+
+
 def cluster_ramp_faces(ramps):
     supported = [item for item in ramps if item["standing_hull_nine_position_supported"]]
     links = []
@@ -192,6 +303,14 @@ def analyze(path: Path):
     models=list(struct.iter_unpack("<9f7i",lump(raw,14)))
     clipnodes=list(struct.iter_unpack("<i2h",lump(raw,9)))
     standing_hull_root=models[0][10]
+    model_roots=[(0,standing_hull_root)]
+    for block in re.findall(r"\{(.*?)\}",lump(raw,0).decode("latin1"),re.S):
+        entity=dict(re.findall(r'"([^"]*)"\s*"([^"]*)"',block))
+        if entity.get("classname")=="func_breakable" and entity.get("model","").startswith("*"):
+            model_index=int(entity["model"][1:])
+            if model_index<=0 or model_index>=len(models): raise ValueError(f"Invalid func_breakable model index {model_index}")
+            model_roots.append((model_index,models[model_index][10]))
+    trace_fn=lambda start,end: trace_models(planes,clipnodes,model_roots,start,end)
     texture_data=lump(raw,2); texture_count=struct.unpack_from("<i",texture_data)[0]
     texture_names=[]
     for i in range(texture_count):
@@ -244,23 +363,36 @@ def analyze(path: Path):
         if len(group)<3: continue
         members=[stair_treads[i] for i in group]; zs=[m["center_goldsrc_gu"][2] for m in members]
         if max(zs)-min(zs)<12: continue
+        group_transitions=[]; member_set=set(group)
+        for left,right in links:
+            if left not in member_set or right not in member_set: continue
+            lower_index,upper_index=(left,right) if stair_treads[left]["center_goldsrc_gu"][2] < stair_treads[right]["center_goldsrc_gu"][2] else (right,left)
+            lower,upper=stair_treads[lower_index],stair_treads[upper_index]
+            result=simulate_step_transition(lower,upper,trace_fn)
+            group_transitions.append({"from_face_index":lower["face_index"],"to_face_index":upper["face_index"],
+                "rise_gu":round(upper["center_goldsrc_gu"][2]-lower["center_goldsrc_gu"][2],2),
+                "horizontal_center_distance_gu":round(math.hypot(upper["center_goldsrc_gu"][0]-lower["center_goldsrc_gu"][0],upper["center_goldsrc_gu"][1]-lower["center_goldsrc_gu"][1]),2),**result})
         stairs.append({"face_indices":sorted(m["face_index"] for m in members),"tread_count":len(members),
-          "standing_hull_supported_tread_centers":len(members),
-          "elevation_range_gu":[round(min(zs),2),round(max(zs),2)],
+          "standing_hull_supported_tread_centers":len(members),"elevation_range_gu":[round(min(zs),2),round(max(zs),2)],
           "bounds_goldsrc_gu":{"min":[round(min(m["bounds_goldsrc_gu"]["min"][i] for m in members),2) for i in range(3)],
             "max":[round(max(m["bounds_goldsrc_gu"]["max"][i] for m in members),2) for i in range(3)]},
-          "tread_centers_goldsrc_gu":[m["center_goldsrc_gu"] for m in sorted(members,key=lambda x:x["center_goldsrc_gu"][2])]})
+          "tread_centers_goldsrc_gu":[m["center_goldsrc_gu"] for m in sorted(members,key=lambda x:x["center_goldsrc_gu"][2])],
+          "step_traversal":{"method":"GoldSrc PM_WalkMove step/slide selection and PM_FlyMove clip-plane sliding; fixed horizontal displacement 2.5 GU per probe frame; hull 1 world plus inline func_breakable obstacles",
+            "step_height_gu":18,"tested_adjacent_transitions":len(group_transitions),
+            "reachable_transitions":sum(item["reachable"] for item in group_transitions),
+            "failed_transitions":sum(not item["reachable"] for item in group_transitions),"transitions":group_transitions}})
     stairs.sort(key=lambda g:(-g["tread_count"],g["bounds_goldsrc_gu"]["min"]))
     ramp_clusters=cluster_ramp_faces(ramps)
     flat_clusters=cluster_flat_surfaces(stair_treads)
-    return {"schema_version":4,"map":"de_dust2","source_sha256":digest,
+    return {"schema_version":5,"map":"de_dust2","source_sha256":digest,
       "method":{"source":"GoldSrc BSP v30 world-model render-face polygons; read-only",
         "world_model_face_range":[first,end-1],"upward_normal_z_min":0.55,"minimum_surface_area_sq_gu":16,
         "nine_position_support":"nine standing-hull center positions at center, axis offsets and diagonal offsets (15 GU); each follows the source face plane and hull-1 support height derived from its normal",
         "standing_hull1_extents_gu":{"mins":[-16,-16,-36],"maxs":[16,16,36]},
         "support_search_depth_gu":18,"minimum_upward_support_normal_z":0.55,
         "ramp_candidates":"world faces with normal.z 0.70–0.985, area >=128 GU², excluding sky; ramp clusters require all nine standing-hull positions to be supported",
-        "stair_candidates":"adjacent horizontal world faces with standing-hull center support, 4–24 GU center elevation difference, <=3 GU projected gap, <=96 GU center spacing; groups of >=3 faces and >=12 GU total rise. Geometric candidates only; no step movement is simulated",
+        "stair_candidates":"adjacent horizontal world faces with standing-hull center support, 4–24 GU center elevation difference, <=3 GU projected gap, <=96 GU center spacing; groups of >=3 faces and >=12 GU total rise. Each linked transition is tested with the GoldSrc PM_WalkMove step/slide sequence and PM_FlyMove clip-plane solver using hull 1",
+        "step_traversal_probe":{"step_height_gu":18,"horizontal_displacement_per_frame_gu":2.5,"world_and_inline_func_breakable_collision":True,"includes_player_acceleration_or_gravity":False},
         "units":"GoldSrc units; 1 GU = 0.0254 metres"},
       "summary":{"world_model_upward_surface_faces":len(surfaces),
         "standing_hull_supported_surface_centers":sum(s["standing_hull_center_supported"] for s in surfaces),
@@ -276,11 +408,15 @@ def analyze(path: Path):
         "supported_flat_surface_clusters":len(flat_clusters),
         "faces_in_supported_flat_surface_clusters":sum(g["face_count"] for g in flat_clusters),
         "stair_candidate_groups":len(stairs),"stair_candidate_faces":sum(g["tread_count"] for g in stairs),
-        "standing_hull_supported_stair_tread_centers":sum(g["standing_hull_supported_tread_centers"] for g in stairs)},
+        "standing_hull_supported_stair_tread_centers":sum(g["standing_hull_supported_tread_centers"] for g in stairs),
+        "step_transition_tests":sum(g["step_traversal"]["tested_adjacent_transitions"] for g in stairs),
+        "step_transition_reachable":sum(g["step_traversal"]["reachable_transitions"] for g in stairs),
+        "step_transition_failed":sum(g["step_traversal"]["failed_transitions"] for g in stairs)},
       "limitations":["Render polygons are not the player collision clip hull; visible upward faces may not be walkable.",
         "Inline brush-model faces are analyzed separately by analyze_dust2_inline_breakable_surfaces.py.",
         "Nine candidate player-hull center positions are sampled discretely; they are not a continuous sweep over every possible center position.",
-        "Stair clusters are geometric candidates; broad landings and adjacent ledges can create false positives.",
+        "Stair tread pairs are tested with the GoldSrc step/slide collision sequence, but horizontal input is a fixed 2.5 GU displacement per probe frame; acceleration, gravity, jump input, water, and full command timing are not simulated.",
+        "Step transitions use discrete center-to-center paths; they do not prove every possible approach angle or full continuous walkable area.",
         "Ramp candidates are inclined upward render faces, not proof of traversability or a GoldSrc walkable-slope classification.",
         "Detailed source-derived geometry output must remain local-only."],
       "stair_candidates":stairs,"ramp_candidates":ramps,"ramp_surface_clusters":ramp_clusters,"flat_surface_clusters":flat_clusters,"upward_surfaces":surfaces}
