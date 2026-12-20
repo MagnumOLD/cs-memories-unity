@@ -24,9 +24,9 @@ namespace CounterStrikeMemories.Combat {
   public CSMWeaponDefinition ActiveWeaponDefinition=>activeWeapon!=null?activeWeapon.definition:null;
   public event System.Action<CSMWeaponDefinition> WeaponChanged;
   public event System.Action<CSMWeaponDefinition> WeaponFired;
-  public event Action<CSMWeaponDefinition> ReloadStarted;
-  public event Action<CSMWeaponDefinition> ReloadFinished;
-  public event Action<CSMWeaponDefinition> ReloadCancelled;
+  public event System.Action<CSMWeaponDefinition> ReloadStarted;
+  public event System.Action<CSMWeaponDefinition> ReloadFinished;
+  public event System.Action<CSMWeaponDefinition> ReloadCancelled;
   void Awake(){
    if(playerCamera==null)playerCamera=GetComponentInChildren<Camera>();if(playerRoot==null)playerRoot=transform;
    AddStarting(startingPrimary);AddStarting(startingSecondary);SelectSlot(CSMWeaponSlot.Primary);
