@@ -73,6 +73,8 @@ class BspParserTests(unittest.TestCase):
         self.assertEqual(exported["model_count"], 2)
         self.assertIn("f ", model_obj)
         self.assertEqual(manifest["brush_model_entities"][0]["model_index"], 1)
+        self.assertEqual(manifest["spawn_entities"][0]["angle"], "90")
+        self.assertEqual(manifest["bomb_target_entities"][0]["model_index"], 1)
         self.assertTrue(world_mtl_exists)
 
     def test_rejects_non_v30_file(self):
