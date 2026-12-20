@@ -37,7 +37,7 @@ These counts add a source-derived surface inventory to the existing route and pl
 ## Important limitations
 
 - Render polygons are not the GoldSrc player collision clip hull. An upward-facing render surface may be decorative, obstructed, or otherwise non-walkable.
-- The standing-hull cross-check samples only each polygon center; it does not prove that the full 32 GU player footprint fits. The counts are candidate center checks, not complete traversability certification.
+- The numeric counts in this document were generated before the full-footprint refinement and are center-only results. The analyzer now performs a separate nine-point player-footprint support check; those updated counts still need to be regenerated from the approved local BSP before they can replace the existing table.
 - Inline brush-model faces are excluded because their entity origins and angles must be applied before world-space analysis. Their local geometry needs a separate transform-aware pass.
 - Stair clusters are geometric candidates. Broad landings, ledges, and nearby stepped geometry can create false positives. The largest detected candidate contains nine tread faces across 128 GU of elevation; its detailed coordinates remain local-only.
 - Ramp candidates include sloped terrain and other inclined upward-facing surfaces; they are not yet classified by GoldSrc's actual movement slope rules. The 108 supported face centers form 22 coplanar/adjacent candidate patches (59 faces); the largest patch contains 12 faces.
