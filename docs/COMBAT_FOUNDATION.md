@@ -32,7 +32,7 @@ This is an offline foundation. Full weapon roster, view/world models, animation,
 - Spread selects standing, moving, or airborne values; crouched stationary fire applies its configured multiplier.
 - Recoil applies a camera pitch impulse and random horizontal yaw impulse.
 - Hitscan resolves the nearest non-player collider within the configured range.
-- Hitboxes identify body regions and scale damage. Unhelmeted head hits receive a 4x multiplier.
+- Hitboxes identify body regions and scale damage. Head hits receive a 4x hitgroup multiplier; a helmet allows armor to absorb the headshot, while armor without a helmet does not protect the head.
 - Armor uses the 0.5 health-damage / 0.5 armor-ratio calculation with a 0.5 armor bonus and cannot absorb beyond remaining armor.
 - Death invokes an event and disables local movement/weapon control. Optional timed respawn restores the original spawn transform, health, armor, and controllers.
 - Impact prefabs are optional.

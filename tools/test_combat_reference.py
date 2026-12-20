@@ -7,7 +7,7 @@ folder=ROOT/"Assets/_Project/Scripts/Combat"
 required={
 "CSMWeaponDefinition.cs":("CreateAssetMenu","roundsPerMinute","standingSpreadDegrees","movingSpreadDegrees","airborneSpreadDegrees","magazineCapacity","maximumReserveAmmo","reloadSeconds","pickupPrefab"),
 "CSMWeaponController.cs":("TryFire","FireRay","ApplyRecoil","BeginReload","ReloadRoutine","TryPickup","DropActiveWeapon","Physics.RaycastNonAlloc","Random.insideUnitCircle"),
-"CSMHealthArmor.cs":("ApplyDamage","armorDamage","healthDamage","Die","RespawnRoutine","hasHelmet","onDeath","onRespawn"),
+"CSMHealthArmor.cs":("ApplyDamage","armorDamage","healthDamage","Die","RespawnRoutine","hasHelmet","if(headshot)damage*=4f","(!headshot||hasHelmet)","onDeath","onRespawn"),
 "CSMHitbox.cs":("Head","damageMultiplier","IsHead"),
 "CSMBulletImpactSurface.cs":("SpawnImpact","impactPrefab"),
 "CSMWeaponPickup.cs":("Configure","MagazineAmmo","ReserveAmmo")}

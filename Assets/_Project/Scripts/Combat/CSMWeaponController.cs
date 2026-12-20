@@ -43,7 +43,7 @@ namespace CounterStrikeMemories.Combat {
    CharacterController cc=GetComponent<CharacterController>();bool airborne=cc!=null&&!cc.isGrounded;
    bool crouched=Input.GetKey(KeyCode.LeftControl);Vector3 velocity=cc!=null?cc.velocity:Vector3.zero;
    float spread=airborne?w.AirborneSpreadDegrees:(velocity.sqrMagnitude>0.04f?w.MovingSpreadDegrees:w.StandingSpreadDegrees);
-   if(crouched&&!airborne&&velocity.sqrMagnitude<=0.04f)spread*=w.CrouchedSpreadMultiplier;
+   if(crouched&&!airborne)spread*=w.CrouchedSpreadMultiplier;
    Vector2 jitter=Random.insideUnitCircle*Mathf.Tan(spread*Mathf.Deg2Rad);
    Vector3 dir=(playerCamera.transform.forward+playerCamera.transform.right*jitter.x+playerCamera.transform.up*jitter.y).normalized;
    FireRay(playerCamera.transform.position,dir,w);ApplyRecoil(w);

@@ -19,8 +19,9 @@ namespace CounterStrikeMemories.Combat {
   public void ApplyDamage(float incomingDamage, CSMHitbox hitbox) {
    if(dead||incomingDamage<=0f)return;
    float damage=incomingDamage*(hitbox!=null?hitbox.DamageMultiplier:1f);
-   if(hitbox!=null&&hitbox.IsHead&&!hasHelmet)damage*=4f;
-   if(armor>0f) {
+   bool headshot=hitbox!=null&&hitbox.IsHead;
+   if(headshot)damage*=4f;
+   if(armor>0f&&(!headshot||hasHelmet)) {
     float healthDamage=damage*0.5f, armorDamage=(damage-healthDamage)*0.5f;
     if(armorDamage>armor){armorDamage=armor;healthDamage=damage-armorDamage*2f;}
     armor=Mathf.Max(0f,armor-armorDamage); damage=healthDamage;
