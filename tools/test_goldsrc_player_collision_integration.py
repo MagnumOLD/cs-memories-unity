@@ -14,6 +14,8 @@ required_controller = (
     "SceneManager.sceneLoaded += HandleSceneLoaded;",
     "SceneManager.sceneLoaded -= HandleSceneLoaded;",
     "HandleSceneLoaded(Scene scene, LoadSceneMode mode)",
+    "ladderOverlapBuffer = new Collider[32]",
+    "Physics.OverlapCapsuleNonAlloc(",
     "TryBindGoldSrcCollisionWorld();",
     "character.enabled = false;",
     "MoveWithGoldSrcCollision(ref velocity, deltaTime, grounded);",
