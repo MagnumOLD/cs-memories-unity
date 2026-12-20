@@ -2,6 +2,14 @@
 
 This document is the persistent reference for decisions explicitly approved by the project owner. It is intended to keep work consistent across ChatGPT conversations and contributors.
 
+## Development execution and communication
+
+- Work in complete, meaningful stages rather than exposing or reporting every small implementation step.
+- Once a stage or scope has been explicitly approved, independently execute all routine subtasks, integrations, fixes, and checks that belong to it. Do not request repeated approval for steps already included in the approved scope.
+- Do not send progress messages for individual files, edits, commits, or routine checks. Provide one consolidated report after the stage is complete, or contact the project owner earlier only when a genuine blocker or material change of direction requires a decision.
+- The consolidated report must distinguish implemented, verified, partially verified, and unverified results, and identify remaining blockers and the next meaningful stage.
+- Optimize for verified gameplay progress, not the number of updates, tasks, or commits.
+
 ## Git workflow — main only
 
 - Work directly in the repository's `main` branch. Do not create or use feature/development branches for routine project work.

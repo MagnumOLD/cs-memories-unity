@@ -5,12 +5,15 @@ These rules define how the project is planned, implemented, tested, and maintain
 ## 1. Plan before implementation
 - Before each substantial task, inspect the current project state and relevant existing solutions.
 - Present a concrete plan, expected result, affected areas, and meaningful risks.
-- Wait for the user's explicit approval ("Одобряю, приступай") before substantial changes.
+- Wait for the user's explicit approval ("Одобряю, приступай") before a new substantial stage, a material scope expansion, or a change of approved direction.
+- Once a stage is approved, independently execute its routine subtasks, implementation, integration, in-scope fixes, and verification without asking for repeated approval.
 - Do not silently change the agreed direction or expand the scope.
 
 ## 2. Work in complete stages
-- Execute an approved stage as a coherent unit; avoid unnecessary micro-updates and repeated confirmations.
-- After implementation, run the relevant checks, fix issues within the approved scope, and report the consolidated result.
+- Execute an approved stage as a coherent unit; avoid unnecessary fragmentation, micro-updates, and repeated confirmations.
+- Do not send user-facing progress reports for individual edits, files, commits, or routine checks. Keep working until the approved stage is complete.
+- After implementation, run the relevant checks, fix issues within the approved scope, and provide one consolidated stage report.
+- Interrupt the stage only for a genuine blocker, a material change of direction/scope, or a decision that only the project owner can make.
 - If a blocker requires a material change of direction or scope, stop and explain it before proceeding.
 
 ## 3. Protect working project state
@@ -78,10 +81,13 @@ Any intentional departure from the original feel must be discussed and approved.
 
 ## Standard work cycle
 1. Analyze the task and current repository state.
-2. Present the plan, scope, expected outcome, and risks.
-3. Obtain explicit approval for substantial work.
-4. Implement the approved scope as a complete stage.
-5. Run relevant checks and fix in-scope defects.
-6. Report what changed, files affected, checks performed, remaining issues, and direct GitHub links.
+2. For a new substantial stage, present its scope, expected outcome, and material risks; obtain approval once.
+3. Break the approved stage into internal work packages, identify dependencies, and parallelize independent tasks where practical.
+4. Implement, integrate, and fix the entire approved scope without routine check-ins or repeated confirmations.
+5. Run relevant automated checks and gameplay/build verification where available; never represent unavailable tests as passed.
+6. Commit coherent completed work directly to main.
+7. Send one consolidated report when the stage is complete: outcome, affected areas, checks and their actual results, unresolved limitations, and the next meaningful stage.
+
+Do not turn internal task breakdown into a sequence of user-facing approval requests or progress messages. If the work is still in progress and no owner decision is needed, continue working.
 
 These rules apply throughout the project unless the user explicitly approves a change.

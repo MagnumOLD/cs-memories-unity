@@ -61,7 +61,16 @@ Avoid:
 
 Previously approved decisions remain in force unless the project owner changes them.
 
-## 6. Stage results and verification
+## 6. Batch execution and user communication
+
+- Task breakdown is an internal execution tool, not a reason to fragment delivery into many user-facing updates.
+- After a stage is approved, carry out all included subtasks, integration, in-scope corrections, and checks without asking for approval at each step.
+- Do not report each small change, file, commit, or routine check to the user.
+- Deliver one concise, consolidated report after the meaningful stage is complete.
+- Contact the user before completion only if blocked by a genuine issue, a material scope/direction change, or a decision that requires their authority.
+- Do not claim completion merely because code has been written; report the actual verification level.
+
+## 7. Stage results and verification
 
 Each stage must produce a working, verifiable result rather than only preparatory files.
 
@@ -75,7 +84,7 @@ Where practical:
 
 Preparation for the next independent work package may begin before every check in the current package is complete, provided this does not create dependencies or integration risks.
 
-## 7. Development priorities
+## 8. Development priorities
 
 Prioritize work in this order:
 
@@ -88,7 +97,7 @@ Prioritize work in this order:
 
 Multiplayer remains the final major development stage.
 
-## 8. Assistant responsibilities
+## 9. Assistant responsibilities
 
 The assistant is responsible for identifying parallelizable work, mapping dependencies, organizing independent tasks, integrating results, and verifying the outcome.
 
@@ -96,7 +105,7 @@ Do not delegate technical work to the user when it can be safely automated.
 
 The project owner approves direction and significant decisions. Routine implementation, checks, and integration should be performed independently within the approved scope.
 
-## 9. Efficiency criterion
+## 10. Efficiency criterion
 
 Development success is measured by the speed at which verified gameplay capabilities are delivered, not by the number of commits, files, or lines of code.
 
