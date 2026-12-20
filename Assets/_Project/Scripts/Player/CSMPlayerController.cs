@@ -248,17 +248,10 @@ namespace CounterStrikeMemories.Player
             float crouchT = duckTransitionActive
                 ? Mathf.Clamp01(duckTransitionElapsed / Mathf.Max(duckTransitionSeconds, 0.001f))
                 : (crouching ? 1f : 0f);
-            float standingOriginViewOffset = GoldSrcMovementConstants.StandingViewOffset -
-                                             GoldSrcMovementConstants.StandingHullHeight * 0.5f;
-            float crouchedOriginViewOffset = GoldSrcMovementConstants.CrouchingViewOffset -
-                                             GoldSrcMovementConstants.CrouchingHullHeight * 0.5f;
-            float eyeHeight = duckTransitionActive
-                ? GoldSrcMovementConstants.StandingHullHeight * 0.5f +
-                  Mathf.SmoothStep(standingOriginViewOffset, crouchedOriginViewOffset, crouchT)
-                : (crouching
-                    ? GoldSrcMovementConstants.CrouchingViewOffset
-                    : GoldSrcMovementConstants.StandingViewOffset);
-            eyeHeight = GoldSrcMovementConstants.ToMeters(eyeHeight);
+            float eyeHeight = Mathf.SmoothStep(
+                GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.StandingViewOffset),
+                GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.CrouchingViewOffset),
+                crouchT);
 
             Vector3 localPosition = playerCamera.transform.localPosition;
             localPosition.y = eyeHeight;
