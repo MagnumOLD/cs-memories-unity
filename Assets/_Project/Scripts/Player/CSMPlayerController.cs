@@ -555,13 +555,19 @@ namespace CounterStrikeMemories.Player
             Vector3 start = CollisionCenter;
             Vector3 end = start + velocity * (GoldSrcMovementConstants.MetersPerUnit * deltaTime);
 
+            if (grounded && velocity.magnitude < 1f)
+            {
+                velocity = Vector3.zero;
+                return;
+            }
+
             if (grounded)
             {
                 if (!goldSrcCollisionWorld.TryTracePlayerCenter(
                     start, end, crouching, out CSMGoldSrcBspCollisionWorld.TraceResult directTrace))
                     return;
 
-                if (!directTrace.StartSolid && !directTrace.AllSolid && directTrace.Fraction >= 1f)
+                if (!directTrace.AllSolid && directTrace.Fraction >= 1f)
                 {
                     MovePlayerCenterTo(end);
                     return;
