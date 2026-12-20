@@ -15,6 +15,17 @@ The user-provided friends' GoldSrc first-person weapon models are the primary st
 - Do not publish the supplied models, extracted textures, or other proprietary/reference assets in this public repository.
 - Keep an asset provenance manifest with source filename, source hash, internal model name, model version, and conversion outputs.
 
+## 1.1. Previously verified supplied pack inventory
+
+The pack was inspected in the preceding working session. The recorded inventory is:
+
+- 15 first-person GoldSrc Studio Model files (`v_*.mdl`), MDL version 10.
+- 126 animation sequences across the supplied models.
+- 12 audio files; the previous inspection recorded them as readable mono PCM, 22,050 Hz, 16-bit.
+- Known identity warning: the file named `v_ak47.mdl` reported the internal model name `v_galil.mdl`. Do not assign it to AK-47 or Galil until the model's actual contents and geometry are inspected and the mismatch is resolved.
+
+These are results from the earlier archive inspection, not a fresh binary re-validation in the current session. The archive bytes are not currently surfaced in the active conversation or working filesystem, so no conversion or geometry edits are claimed from this session.
+
 ## 2. Import workflow
 
 For each model:
