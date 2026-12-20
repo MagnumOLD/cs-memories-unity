@@ -44,17 +44,17 @@ Modernize rendering quality, not the underlying spatial identity of Counter-Stri
 ## Work roadmap
 
 ### Stage 1 — Project foundation
-- [ ] Create and configure the clean Unity project.
-- [ ] Pin the Unity editor version and required modules.
+- [x] Create and configure the clean Unity project.
+- [x] Pin the Unity editor version and required modules.
 - [ ] Compare URP and Built-in Render Pipeline with a small technical test; choose based on measured needs.
 - [ ] Establish project folder conventions and scene structure.
-- [ ] Configure Git, .gitignore, and a clean public repository workflow.
-- [ ] Add GitHub Actions for appropriate automated validation.
+- [x] Configure Git, .gitignore, and a clean public repository workflow.
+- [ ] Add/verify GitHub Actions for appropriate automated validation.
 - [ ] Document local-only reference asset handling and original asset production rules.
 - [ ] Define and verify the Unity world-unit scale against CS 1.6 reference measurements.
 
 ### Stage 2 — Player controller and core feel
-- [ ] First-person camera.
+- [x] Initial first-person camera and movement controller scaffold (Unity Editor validation pending).
 - [ ] Forward/backward/left/right movement.
 - [ ] Walking and running.
 - [ ] Jumping and air control.
