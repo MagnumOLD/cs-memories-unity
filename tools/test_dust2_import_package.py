@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Synthetic tests for the local de_dust2 OBJ/MTL/TGA package validator."""
+import importlib.util, json, struct, tempfile, unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+spec=importlib.util.spec_from_file_location("validate_dust2_import_package",ROOT/"tools"/"validate_dust2_import_package.py")
+MODULE=importlib.util.module_from_spec(spec); spec.loader.exec_module(MODULE)
+
+class ImportPackageTests(unittest.TestCase):
+    def make_package(self,root,with_texture=True):
+        models=root/"Models"; textures=root/"Textures"; models.mkdir(); textures.mkdir()
+        tga=bytearray(21); tga[2]=2; struct.pack_into("<HH",tga,12,1,1); tga[16]=24; tga[17]=0x20
+        (textures/"TEST.tga").write_bytes(tga)
+        (models/"model_00.obj").write_text("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1/1 2/2 3/3\n")
+        mtl="newmtl TEST\nmap_Kd ../Textures/TEST.tga\n" if with_texture else "newmtl TEST\n"
+        (models/"model_00.mtl").write_text(mtl)
+        analysis={"source":{"sha256":"a"*64,"bsp_version":30,"size_bytes":100},"summary":{"vertex_count":3,"face_count":1},
+                  "models":[{"index":0,"face_count":1}],"brush_model_entities":[]}
+        texture_manifest={"source_bsp":{"sha256":"a"*64},"texture_count":1,"embedded_texture_count":1,
+                           "external_texture_slot_count":0,"matched_external_texture_count":0,
+                           "missing_external_texture_names":[],"textures":[{"name":"TEST","file":"TEST.tga","width":1,"height":1,"masked":False}]}
+        entity_manifest={"models":[{"model_index":0,"face_count":1,"vertex_count":3,"goldsrc_origin":[0,0,0]}],
+                         "brush_model_entities":[],"spawn_entities":[],"bomb_target_entities":[]}
+        a=root/"analysis.json"; t=root/"texture_manifest.json"; e=root/"entity_manifest.json"
+        a.write_text(json.dumps(analysis)); t.write_text(json.dumps(texture_manifest)); e.write_text(json.dumps(entity_manifest))
+        return a,t,e,models,textures
+    def test_valid_package_and_file_hashes(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); a,t,e,m,tx=self.make_package(root); out=root/"import_manifest.json"
+            result=MODULE.validate_package(a,t,e,m,tx,"a"*64,out)
+            self.assertEqual(result["verified_counts"]["faces"],1)
+            self.assertTrue(out.is_file())
+            self.assertEqual(len(result["files"]),4)
+    def test_rejects_missing_mtl_texture(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); a,t,e,m,tx=self.make_package(root,False)
+            with self.assertRaisesRegex(ValueError,"MTL texture reference"):
+                MODULE.validate_package(a,t,e,m,tx)
+    def test_rejects_nonzero_brush_transform(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); a,t,e,m,tx=self.make_package(root)
+            data=json.loads(e.read_text()); data["models"][0]["goldsrc_origin"]=[1,0,0]; e.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError,"non-zero or invalid pivot"):
+                MODULE.validate_package(a,t,e,m,tx)
+
+if __name__=="__main__": unittest.main()

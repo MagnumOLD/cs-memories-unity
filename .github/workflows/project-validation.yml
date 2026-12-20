@@ -33,6 +33,8 @@ jobs:
         run: python tools/test_bsp_parser.py
       - name: Test local GoldSrc BSP and WAD3 texture extraction
         run: python tools/test_goldsrc_textures.py
+      - name: Test local de_dust2 OBJ/MTL/TGA import package validation
+        run: python tools/test_dust2_import_package.py
       - name: Test combat source and reference calculations
         run: python tools/test_combat_reference.py
       - name: Test offline match and round rules
