@@ -248,6 +248,31 @@ def analyze_route(route, standing_hull, crouched_hull, include_measurements=Fals
     return result
 
 
+def validate_route_reference(route_data, source_sha256):
+    """Reject stale or unrelated route references before measuring clearances."""
+    if route_data.get("map") != "de_dust2":
+        raise ValueError("Route reference is not for de_dust2")
+    if route_data.get("source_sha256") != source_sha256:
+        raise ValueError("Route reference and BSP hashes differ")
+    routes = route_data.get("routes")
+    expected = {
+        "info_player_start_to_A",
+        "info_player_start_to_B",
+        "info_player_deathmatch_to_A",
+        "info_player_deathmatch_to_B",
+    }
+    if not isinstance(routes, dict) or set(routes) != expected:
+        raise ValueError("Route reference must contain exactly the four CT/T-to-A/B routes")
+    for key, route in routes.items():
+        waypoints = route.get("median_route_waypoints_goldsrc_gu")
+        if not isinstance(waypoints, list) or len(waypoints) < 2:
+            raise ValueError(f"Route {key} has fewer than two waypoints")
+        for point in waypoints:
+            if (not isinstance(point, list) or len(point) != 3
+                    or any(not isinstance(value, (int, float)) or not math.isfinite(value) for value in point)):
+                raise ValueError(f"Route {key} contains an invalid GoldSrc waypoint")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bsp", type=Path, help="Approved local original de_dust2 BSP")
@@ -260,6 +285,7 @@ def main():
     standing_hull = ClipHull(planes, clipnodes, standing_root)
     crouched_hull = ClipHull(planes, clipnodes, crouched_root)
     route_data = json.loads(args.routes.read_text(encoding="utf-8"))
+    validate_route_reference(route_data, digest)
     result = {
         "schema_version": 2,
         "map": "de_dust2",
