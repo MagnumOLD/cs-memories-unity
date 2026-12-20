@@ -143,7 +143,7 @@ Distances are 3D graph estimates from each snapped spawn node to the nearest gro
 
 ## Sampled collision clearance along grounded routes
 
-Clearance probes use ground-supported samples of the rebuilt paths. Standing hull 1 and crouched-player hull 3 are checked at 8 GU intervals. Lateral clearance is sampled every 2 GU, and headroom is estimated by translating the standing hull upward in 2 GU increments and adding its 72 GU height. The support probe searches downward at 1 GU precision and accepts up to 18 GU. Width is the 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center.
+Clearance probes use ground-supported samples of the rebuilt paths. Standing hull 1 and crouched-player hull 3 are checked at 8 GU intervals. Lateral clearance is sampled every 2 GU and each lateral sample must also have standing-hull ground support within 18 GU. Headroom is estimated by translating the standing hull upward in 2 GU increments and adding its 72 GU height. The support probe searches downward at 1 GU precision and accepts up to 18 GU. Width is the 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center.
 
 | Route | Ground-supported clearance samples | Minimum equivalent width | Minimum estimated headroom |
 |---|---:|---:|---:|

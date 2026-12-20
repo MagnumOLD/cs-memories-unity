@@ -135,6 +135,7 @@ assert clearance["method"]["crouched_player_hull"] == 3
 assert clearance["method"]["route_sampling_spacing_gu"] == 8
 assert clearance["method"]["ground_support_tolerance_gu"] == 18
 assert clearance["method"]["vertical_probe_step_gu"] == 2
+assert "ground_support_gap(standing_hull, candidate, max_drop=18, step=1)" in clearance_tool.read_text(encoding="utf-8")
 assert clearance["method"]["lateral_sampling_step_gu"] == 2
 assert set(clearance["routes"]) == set(routes["routes"])
 for route_key, result in clearance["routes"].items():

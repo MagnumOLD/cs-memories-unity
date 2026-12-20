@@ -73,12 +73,14 @@ def sample_polyline(points, spacing: float):
     return samples
 
 
-def contiguous_center_clearance(hull, point, perpendicular, sign, max_distance=256, step=4):
+def contiguous_center_clearance(standing_hull, point, perpendicular, sign, max_distance=256, step=2):
     clearance = 0
     for distance in range(step, max_distance + 1, step):
         candidate = (point[0] + perpendicular[0] * sign * distance,
                      point[1] + perpendicular[1] * sign * distance, point[2])
-        if not hull.is_clear(candidate):
+        if not standing_hull.is_clear(candidate):
+            break
+        if ground_support_gap(standing_hull, candidate, max_drop=18, step=1) is None:
             break
         clearance = distance
     return clearance

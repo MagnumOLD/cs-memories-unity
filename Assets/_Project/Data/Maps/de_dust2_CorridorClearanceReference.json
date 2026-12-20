@@ -18,7 +18,7 @@
     "world_hull_3_root": 4521
   },
   "limitations": [
-    "Equivalent width is the 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center; it is a sampled cross-section estimate, not a direct polygon-to-polygon measurement.",
+    "Equivalent width is the 32 GU standing-player hull width plus contiguous left/right ground-supported travel available to the player-hull center; lateral sample positions must be clear and supported within 18 GU. This is a sampled cross-section estimate, not a direct polygon-to-polygon measurement.",
     "Dynamic func_breakable models, jumps, ladders, floor-following corrections, and player movement are not simulated.",
     "The route centerlines are provisional median graph paths, not verified player trajectories.",
     "Width and headroom summaries use only samples with standing-hull ground support within 18 GU; the provisional centerline itself is not a continuous grounded trajectory."
@@ -34,8 +34,8 @@
       "clearance_scope": "Ground-supported samples only; not a continuous grounded route measurement.",
       "equivalent_corridor_width_gu": {
         "min": 76,
-        "p10": 156,
-        "median": 288,
+        "p10": 96,
+        "median": 286,
         "p90": 456
       },
       "vertical_headroom_gu": {
@@ -84,7 +84,7 @@
       "clearance_scope": "Ground-supported samples only; not a continuous grounded route measurement.",
       "equivalent_corridor_width_gu": {
         "min": 74,
-        "p10": 202,
+        "p10": 158,
         "median": 304,
         "p90": 400
       },
@@ -134,8 +134,8 @@
       "clearance_scope": "Ground-supported samples only; not a continuous grounded route measurement.",
       "equivalent_corridor_width_gu": {
         "min": 74,
-        "p10": 238,
-        "median": 290,
+        "p10": 132,
+        "median": 288,
         "p90": 488
       },
       "vertical_headroom_gu": {
@@ -184,9 +184,9 @@
       "clearance_scope": "Ground-supported samples only; not a continuous grounded route measurement.",
       "equivalent_corridor_width_gu": {
         "min": 60,
-        "p10": 190,
-        "median": 294,
-        "p90": 338
+        "p10": 132,
+        "median": 286,
+        "p90": 336
       },
       "vertical_headroom_gu": {
         "min": 104,
