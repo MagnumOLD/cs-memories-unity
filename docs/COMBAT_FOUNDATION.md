@@ -4,7 +4,7 @@
 
 Data-driven hitscan weapons, two weapon slots, single/automatic fire, ammunition and reloads, pickup/drop, source-shaped movement-state spread and accuracy recovery, KickBack-style recoil profiles, hit regions, health, armor, helmet, death/respawn, and optional surface impact prefabs.
 
-This is an offline foundation. Full weapon roster, view/world models, animation, audio, HUD, grenades, and round rules remain outside this stage.
+This is an offline foundation. The initial optional first-person presentation adapter is documented below; the complete weapon roster, converted models/rigs, verified animation clips, world models, HUD, grenades, and round rules remain separate work.
 
 ## Setup
 
