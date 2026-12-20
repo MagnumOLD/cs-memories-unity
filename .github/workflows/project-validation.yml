@@ -47,6 +47,8 @@ jobs:
         run: python tools/test_dust2_production_scene_builder.py
       - name: Test local GoldSrc BSP and WAD3 texture extraction
         run: python tools/test_goldsrc_textures.py
+      - name: Test GoldSrc OBJ/MTL material fidelity export
+        run: python tools/test_goldsrc_obj_materials.py
       - name: Test local de_dust2 OBJ/MTL/TGA import package validation
         run: python tools/test_dust2_import_package.py
       - name: Test GoldSrc clipnode collision trace reference
