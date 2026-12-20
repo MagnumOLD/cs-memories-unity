@@ -1,7 +1,7 @@
 # Weapon Asset Import and Integration
 
 **Project:** Counter-Strike: Memories  
-**Status:** Approved workflow; source archive freshly audited, AK-47 candidate identified, conversion pending  
+**Status:** AK-47 source geometry, textures, skeleton and animations extracted to SMD/BMP interchange; Unity Editor import and runtime validation pending  
 **Unity:** 6000.6.12f1
 
 ## 1. Approved asset baseline
@@ -27,7 +27,23 @@ The uploaded `smoothed-default-weapons.zip` was recovered from the project owner
 - Identity warning: `v_ak47.mdl` has the header name `v_galil.mdl`, but its `studio` bodypart contains the model name `v_ak47_ref`. It is therefore a credible AK-47 candidate, not a model that should be reassigned to Galil based only on the header. Final identity still requires visual comparison with the original CS 1.6 AK-47 reference.
 - Secondary naming anomaly: `v_p228.mdl` has the expected header name, while its body model is named `f_glock18_template`; verify the actual geometry before treating that internal submodel label as weapon identity.
 
-A detailed hash-based technical passport was generated locally at `weapon_asset_audit_manifest.json`. It contains source-derived model and audio metadata and must remain local-only; it is not committed to this public repository. The archive and extracted originals remain unchanged. This audit does not claim that any model has been converted or imported into Unity.
+A detailed hash-based technical passport was generated locally at `weapon_asset_audit_manifest.json`. It contains source-derived model and audio metadata and must remain local-only; it is not committed to this public repository. The archive and extracted originals remain unchanged. AK-47 conversion to SMD/BMP interchange is documented below; Unity import is still pending.
+
+## 1.2. AK-47 control-model extraction
+
+The supplied `v_ak47.mdl` was extracted locally as a GoldSrc-aware SMD/BMP interchange package. The source MDL and original ZIP were not modified and neither was committed to this public repository.
+
+- Identity: filename `v_ak47.mdl`; MDL header name `v_galil.mdl`; weapon body model `v_ak47_ref`; hands body model `v_galil_hands_ref`. Both body parts are retained as separate SMD files.
+- Skeleton: 54 bones with parent hierarchy and bind transforms.
+- Geometry: 1,074 weapon triangles + 600 hands triangles = 1,674 triangles. The exported SMD contains 5,022 vertex records across both body parts.
+- Textures: all 12 indexed 8-bit BMP textures extracted with their 256-entry palettes and original material names; every SMD material reference resolves to an exported BMP.
+- Animation: all six embedded sequences exported, 299 frames total. Original sequence names and FPS values are retained verbatim. The three reload events and three firing events are preserved in the QC and conversion manifest.
+- Attachments: both source attachment records are retained in the local manifest.
+- Source SHA-256: `84c2c06306c582ad166120167ffe377731095b84c1ff3c45c81835cb60bcf0a9`.
+
+The local conversion package is `AK47_GoldSrc_Conversion_Package.zip`; its `conversion_manifest.json` and `validation_report.json` record provenance and checks. Structural validation passed for both SMD body parts, all six animation tracks, all 12 indexed textures, material references, bone indices, and source hash.
+
+**Not yet verified:** StudioMDL compilation, Unity Editor import, Unity prefab/Animator integration, camera-relative placement, and in-game appearance. The archive does not contain the three AK-47 reload WAVs referenced by the model events (`ak47_clipout.wav`, `ak47_clipin.wav`, `ak47_boltpull.wav)); do not silently substitute unrelated sounds. The first sequence name `ak_de_cu_e_rola` is preserved without guessing its semantic role.
 
 ## 2. Import workflow
 
@@ -126,7 +142,7 @@ Implemented in the public Unity project:
 
 Still pending:
 
-- A verified geometry/UV/skeleton/animation conversion path; the structural audit tool deliberately does not pretend to convert models.
+- Unity-side import of the validated AK-47 SMD/BMP package, including coordinate conversion, skinned mesh, animation clips and camera-relative prefab; the exported interchange package is structurally validated, but StudioMDL compilation and Unity import are not yet verified.
 - Import of the verified AK-47 model, rig, and animation clips.
 - Creation/configuration of its Animator Controller and weapon prefab.
 - Unity Editor compilation/import validation and owner-requested Play Mode checks.
