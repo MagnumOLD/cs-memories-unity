@@ -47,6 +47,7 @@ class BspParserTests(unittest.TestCase):
             obj = Path(td) / "fixture.obj"
             exported = EXPORTER.export_world_obj(result, obj)
             obj_text = obj.read_text(encoding="utf-8")
+            mtl_exists = obj.with_suffix(".mtl").exists()
         self.assertEqual(result["summary"]["vertex_count"], 3)
         self.assertEqual(result["summary"]["face_count"], 1)
         self.assertEqual(result["summary"]["model_count"], 1)
@@ -57,7 +58,7 @@ class BspParserTests(unittest.TestCase):
         self.assertEqual(exported["world_face_count"], 1)
         self.assertIn("v 0.0000000 0.0000000 0.0000000", obj_text)
         self.assertIn("vt ", obj_text)
-        self.assertTrue(obj.with_suffix(".mtl").exists())
+        self.assertTrue(mtl_exists)
 
     def test_rejects_non_v30_file(self):
         with tempfile.TemporaryDirectory() as td:
