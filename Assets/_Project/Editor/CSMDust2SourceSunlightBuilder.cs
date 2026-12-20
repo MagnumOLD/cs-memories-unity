@@ -18,7 +18,7 @@ public static class CSMDust2SourceSunlightBuilder {
   if(!TryDirection(sun,out Vector3 direction)||!TryLight(sun._light,out Color color,out float intensity)){Debug.LogError("Could not parse the original Dust2 light_environment angles or _light value.");return false;}
   GameObject go=new GameObject("Original Static Sun - light_environment");go.transform.SetParent(mapRoot.transform,false);
   Vector3 up=Mathf.Abs(Vector3.Dot(direction,Vector3.up))>0.99f?Vector3.forward:Vector3.up;go.transform.rotation=Quaternion.LookRotation(direction,up);
-  Light light=go.AddComponent<Light>();light.type=LightType.Directional;light.color=color;light.intensity=intensity;light.shadows=LightShadows.Soft;light.shadowStrength=1f;light.bounceIntensity=0f;light.renderMode=LightRenderMode.ForcePixel;
+  Light light=go.AddComponent<Light>();light.type=LightType.Directional;light.lightmapBakeType=LightmapBakeType.Realtime;light.color=color;light.intensity=intensity;light.shadows=LightShadows.Soft;light.shadowStrength=1f;light.bounceIntensity=0f;light.renderMode=LightRenderMode.ForcePixel;
   go.AddComponent<CSMDust2SourceSunlightMetadata>().Configure(hash,sun.angle,sun.pitch,sun._light,direction);EditorUtility.SetDirty(go);return true;
  }
  static bool TryDirection(WorldLightingEntity e,out Vector3 unityDirection){
