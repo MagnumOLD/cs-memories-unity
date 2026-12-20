@@ -18,12 +18,12 @@ class MaterialExportTests(unittest.TestCase):
    M.export_model_obj(self.report("{FENCE"),r/"model_00.obj",0,tx)
    mtl=(r/"model_00.mtl").read_text()
    self.assertIn("Kd 1.0 1.0 1.0",mtl);self.assertIn("Ka 0.0 0.0 0.0",mtl)
-   self.assertIn("map_Kd ../Textures/{FENCE.tga",mtl);self.assertIn("map_d ../Textures/{FENCE.tga",mtl)
+   self.assertIn("map_Kd Textures/{FENCE.tga",mtl);self.assertIn("map_d Textures/{FENCE.tga",mtl)
  def test_opaque_texture_has_no_alpha_map(self):
   with tempfile.TemporaryDirectory() as d:
    r=Path(d);tx=r/"Textures";tx.mkdir();(tx/"STONE.tga").write_bytes(b"tga")
    M.export_model_obj(self.report("STONE"),r/"model_00.obj",0,tx)
    mtl=(r/"model_00.mtl").read_text()
-   self.assertIn("Kd 1.0 1.0 1.0",mtl);self.assertIn("map_Kd ../Textures/STONE.tga",mtl)
+   self.assertIn("Kd 1.0 1.0 1.0",mtl);self.assertIn("map_Kd Textures/STONE.tga",mtl)
    self.assertNotIn("map_d",mtl)
 if __name__=="__main__":unittest.main()
