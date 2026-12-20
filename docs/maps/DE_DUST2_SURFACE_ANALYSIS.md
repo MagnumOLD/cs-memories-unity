@@ -1,12 +1,12 @@
 # de_dust2 — World-model stair and ramp surface inventory
 
-## Regenerated result — standing collision hull
+## Regenerated result — standing collision hull (schema 3)
 
 The approved GoldSrc BSP v30 was re-read directly and its SHA-256 verified:
 
 `15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286`
 
-The world-model analyzer now uses the actual standing-player collision hull (hull 1) for its nine-position surface-support filter. Each candidate player-center position follows the source face plane height before the collision query. This replaces the earlier render-BSP point-hull probes, which were not the correct collision representation for a standing player.
+The world-model analyzer now uses the actual standing-player collision hull (hull 1) for its nine-position surface-support filter. Its output schema is version 3; the previous schema 2 used render-BSP point-hull probes and is superseded. Each candidate player-center position follows the source face plane height before the collision query. This replaces the earlier render-BSP point-hull probes, which were not the correct collision representation for a standing player.
 
 | World-model inventory | Count |
 |---|---:|
@@ -39,22 +39,22 @@ Candidate groups, in GoldSrc coordinates:
 | 5 | 3 | 0 to 16 GU | X 192…384, Y 320…480, Z 0…16 |
 | 6 | 3 | 64 to 80 GU | X 1632…1808, Y 416…624, Z 64…80 |
 
-## Inline func_breakable top-surface support
+## Inline func_breakable top-surface support (schema 3)
 
 A separate analyzer checks the ten inline `func_breakable` models using their actual GoldSrc standing collision hull (hull 1). The source contains 42 inline brush entities; all 42 model origin vectors are zero and all 42 entities omit `origin`, `angles`, and `angle`, so identity placement is verified for this BSP.
 
 The scan found **19 upward-facing face candidates** across the ten breakable models. Ten face centers pass the standing-hull support check. **Nine faces pass all nine standing-player hull-center probes** at 15 GU offsets. Each of those nine faces has a 1 GU support gap at all nine positions. One additional face passes six of nine positions and is not classified as fully supported; lower faces and surfaces obstructed by stacked geometry fail the support test.
 
-The inline analyzer writes detailed face coordinates and per-probe support gaps to a local-only JSON file. Its code and tests are committed; the generated source-derived geometry remains local-only.
+The inline analyzer writes schema-version-3 detailed face coordinates and per-probe support gaps to a local-only JSON file. Its code and tests are committed; the generated source-derived geometry remains local-only.
 
 ## Reproduction
 
 Keep the original BSP and detailed output local-only:
 
 ```bash
-python tools/analyze_dust2_walkable_surfaces.py /path/to/de_dust2.bsp -o /path/to/local/de_dust2_WalkableSurfaceReference.json
+python tools/analyze_dust2_walkable_surfaces.py /path/to/de_dust2.bsp -o /path/to/local/de_dust2_WalkableSurfaceReference.schema3.json
 python tools/test_dust2_walkable_surfaces.py
-python tools/analyze_dust2_inline_breakable_surfaces.py /path/to/de_dust2.bsp -o /path/to/local/de_dust2_InlineBreakableSurfaceReference.json
+python tools/analyze_dust2_inline_breakable_surfaces.py /path/to/de_dust2.bsp -o /path/to/local/de_dust2_InlineBreakableSurfaceReference.schema3.json
 python tools/test_dust2_inline_breakable_surfaces.py
 ```
 
