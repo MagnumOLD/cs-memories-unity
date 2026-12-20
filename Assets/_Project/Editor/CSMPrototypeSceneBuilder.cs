@@ -183,11 +183,11 @@ namespace CounterStrikeMemories.Editor
             volume.size = new Vector3(1.2f, 4f, 0.5f);
             ladder.AddComponent<CSMLadderVolume>();
 
-            Block("Ladder Left Rail", new Vector3(9.55f, 2f, -10f), new Vector3(0.08f, 4f, 0.08f), accent);
-            Block("Ladder Right Rail", new Vector3(10.45f, 2f, -10f), new Vector3(0.08f, 4f, 0.08f), accent);
+            Block("Ladder Left Rail", new Vector3(9.55f, 2f, -10f), new Vector3(0.08f, 4f, 0.08f), accent, false);
+            Block("Ladder Right Rail", new Vector3(10.45f, 2f, -10f), new Vector3(0.08f, 4f, 0.08f), accent, false);
             for (int rung = 0; rung < 9; rung++)
                 Block("Ladder Rung " + rung, new Vector3(10f, 0.2f + rung * 0.45f, -10f),
-                    new Vector3(0.9f, 0.06f, 0.08f), wall);
+                    new Vector3(0.9f, 0.06f, 0.08f), wall, false);
         }
 
         private static void BuildCorridor(Material wall)
@@ -206,13 +206,15 @@ namespace CounterStrikeMemories.Editor
                 new Vector3(width, height, thickness), wall);
         }
 
-        private static void Block(string name, Vector3 position, Vector3 scale, Material material)
+        private static void Block(string name, Vector3 position, Vector3 scale, Material material, bool hasCollision = true)
         {
             GameObject block = GameObject.CreatePrimitive(PrimitiveType.Cube);
             block.name = name;
             block.transform.position = position;
             block.transform.localScale = scale;
             block.GetComponent<Renderer>().sharedMaterial = material;
+            if (!hasCollision)
+                block.GetComponent<Collider>().enabled = false;
         }
 
         private static Material MakeMaterial(string name, Color color)
