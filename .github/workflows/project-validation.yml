@@ -23,3 +23,6 @@ jobs:
         run: python tools/validate_project.py
       - name: Test GoldSrc-to-Unity reference conversions
         run: python tools/test_movement_reference.py
+
+      - name: Test combat source and reference calculations
+        run: python tools/test_combat_reference.py

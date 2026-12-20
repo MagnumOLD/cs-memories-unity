@@ -43,6 +43,8 @@ namespace CounterStrikeMemories.Player
         private float verticalVelocity; // GoldSrc units per second.
         private float staminaTimerMilliseconds;
         private float pitch;
+        private float recoilPitchOffset;
+        [SerializeField, Min(0f)] private float recoilRecoverySpeed = 20f;
         private bool cursorLocked;
         private bool jumpWasHeld;
         private bool crouching;
@@ -88,6 +90,7 @@ namespace CounterStrikeMemories.Player
         private void Update()
         {
             float deltaTime = Time.deltaTime;
+            recoilPitchOffset = Mathf.MoveTowards(recoilPitchOffset, 0f, recoilRecoverySpeed * deltaTime);
 
             if (Input.GetKeyDown(KeyCode.Escape))
                 LockCursor(false);
@@ -124,7 +127,14 @@ namespace CounterStrikeMemories.Player
 
             transform.Rotate(Vector3.up, mouseX, Space.Self);
             pitch = Mathf.Clamp(pitch - mouseY, minimumPitch, maximumPitch);
-            playerCamera.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            playerCamera.transform.localRotation = Quaternion.Euler(Mathf.Clamp(pitch - recoilPitchOffset, minimumPitch, maximumPitch), 0f, 0f);
+        }
+
+        public void ApplyWeaponRecoil(float pitchImpulse, float yawImpulse)
+        {
+            recoilPitchOffset += Mathf.Max(0f, pitchImpulse);
+            if (yawImpulse > 0f)
+                transform.Rotate(Vector3.up, Random.Range(-yawImpulse, yawImpulse), Space.Self);
         }
 
         private void OnTriggerEnter(Collider other)

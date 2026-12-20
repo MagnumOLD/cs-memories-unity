@@ -1,0 +1,49 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.Events;
+using CounterStrikeMemories.Player;
+namespace CounterStrikeMemories.Combat {
+ [DisallowMultipleComponent] public sealed class CSMHealthArmor : MonoBehaviour {
+  [SerializeField,Min(1f)] float maximumHealth=100f;
+  [SerializeField,Min(0f)] float maximumArmor=100f;
+  [SerializeField] bool hasHelmet=true, autoRespawn;
+  [SerializeField,Min(0f)] float respawnDelay=3f;
+  [SerializeField] UnityEvent onDeath, onRespawn;
+  float health, armor; Vector3 spawnPosition; Quaternion spawnRotation; bool dead;
+  CharacterController character; CSMPlayerController movement; CSMWeaponController weapons;
+  public float Health=>health; public float Armor=>armor; public bool IsAlive=>!dead; public bool HasHelmet=>hasHelmet;
+  void Awake() {
+   health=maximumHealth; armor=maximumArmor; spawnPosition=transform.position; spawnRotation=transform.rotation;
+   character=GetComponent<CharacterController>(); movement=GetComponent<CSMPlayerController>(); weapons=GetComponent<CSMWeaponController>();
+  }
+  public void ApplyDamage(float incomingDamage, CSMHitbox hitbox) {
+   if(dead||incomingDamage<=0f)return;
+   float damage=incomingDamage*(hitbox!=null?hitbox.DamageMultiplier:1f);
+   if(hitbox!=null&&hitbox.IsHead&&!hasHelmet)damage*=4f;
+   if(armor>0f) {
+    float healthDamage=damage*0.5f, armorDamage=(damage-healthDamage)*0.5f;
+    if(armorDamage>armor){armorDamage=armor;healthDamage=damage-armorDamage*2f;}
+    armor=Mathf.Max(0f,armor-armorDamage); damage=healthDamage;
+   }
+   health=Mathf.Max(0f,health-damage); if(health<=0f)Die();
+  }
+  void Die() {
+   if(dead)return; dead=true;
+   if(character!=null)character.enabled=false;
+   if(movement!=null)movement.enabled=false;
+   if(weapons!=null)weapons.enabled=false;
+   onDeath?.Invoke(); if(autoRespawn)StartCoroutine(RespawnRoutine());
+  }
+  IEnumerator RespawnRoutine() {
+   yield return new WaitForSeconds(respawnDelay);
+   transform.SetPositionAndRotation(spawnPosition,spawnRotation);
+   health=maximumHealth; armor=maximumArmor; dead=false;
+   if(character!=null)character.enabled=true;
+   if(movement!=null)movement.enabled=true;
+   if(weapons!=null)weapons.enabled=true;
+   onRespawn?.Invoke();
+  }
+  public void Respawn(){if(dead){StopAllCoroutines();StartCoroutine(RespawnRoutine());}}
+  public void SetArmor(float value,bool helmet){armor=Mathf.Clamp(value,0f,maximumArmor);hasHelmet=helmet;}
+ }
+}

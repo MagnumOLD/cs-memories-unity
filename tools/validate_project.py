@@ -94,6 +94,26 @@ ladder_volume = require("Assets/_Project/Scripts/Player/CSMLadderVolume.cs", "la
 for token in ("class CSMLadderVolume", "GetComponent<BoxCollider>()", "volume.isTrigger = true"):
     if ladder_volume and token not in ladder_volume:
         errors.append(f"Ladder trigger volume is missing expected implementation marker: {token}")
+
+combatDefinition = require("Assets/_Project/Scripts/Combat/CSMWeaponDefinition.cs", "weapon definition");
+combatController = require("Assets/_Project/Scripts/Combat/CSMWeaponController.cs", "weapon controller");
+healthArmor = require("Assets/_Project/Scripts/Combat/CSMHealthArmor.cs", "health and armor");
+hitbox = require("Assets/_Project/Scripts/Combat/CSMHitbox.cs", "combat hitbox");
+weaponPickup = require("Assets/_Project/Scripts/Combat/CSMWeaponPickup.cs", "weapon pickup");
+impactSurface = require("Assets/_Project/Scripts/Combat/CSMBulletImpactSurface.cs", "bullet impact surface");
+for source, tokens, label in (
+    (combatDefinition, ("CreateAssetMenu", "SecondsPerShot", "RangeMeters", "MagazineCapacity", "MaximumReserveAmmo"), "weapon definition"),
+    (combatController, ("TryFire", "FireRay", "ApplyRecoil", "ReloadRoutine", "TryPickup", "DropActiveWeapon", "Physics.RaycastNonAlloc"), "weapon controller"),
+    (healthArmor, ("ApplyDamage", "armorDamage", "healthDamage", "Die", "RespawnRoutine", "hasHelmet"), "health and armor"),
+    (hitbox, ("CSMHitRegion", "Head", "DamageMultiplier"), "hitbox"),
+    (weaponPickup, ("Configure", "MagazineAmmo", "ReserveAmmo"), "weapon pickup"),
+    (impactSurface, ("SpawnImpact", "impactPrefab"), "impact surface"),
+):
+    for token in tokens:
+        if source and token not in source:
+            errors.append(f"{label} is missing expected implementation marker: {token}")
+require("docs/COMBAT_FOUNDATION.md", "combat foundation documentation")
+
 require("DEVELOPMENT_RULES.md", "development rules")
 require("docs/APPROVED_PROJECT_DECISIONS.md", "approved project decisions")
 require("docs/PROJECT_ROADMAP.md", "project roadmap")

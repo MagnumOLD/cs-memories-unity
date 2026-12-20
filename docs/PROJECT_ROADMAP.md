@@ -66,16 +66,18 @@ Modernize rendering quality, not the underlying spatial identity of Counter-Stri
 - [ ] Compare movement and mouse response against Counter-Strike 1.6 and tune accordingly (requires Unity Play Mode and a running reference client).
 
 ### Stage 3 — Combat foundation
-- [ ] Weapon framework and explicit weapon state.
-- [ ] Single-shot and automatic firing.
-- [ ] Recoil and spread patterns.
-- [ ] Accuracy changes while moving, jumping, and crouching.
-- [ ] Reloading, magazines, reserve ammunition, and weapon switching.
-- [ ] Weapon pickup and dropping.
-- [ ] Hit detection and hitboxes.
-- [ ] Damage, armor, helmet, health, death, and respawn.
-- [ ] Bullet impacts and surface interaction.
-- [ ] Validate weapon behavior against the original game.
+- [x] Data-driven weapon definitions and explicit per-slot weapon/ammunition state (source implementation; Unity setup and runtime verification pending).
+- [x] Single-shot and automatic hitscan firing (source implementation; runtime verification pending).
+- [x] Configurable recoil and spread, including standing, moving, airborne, and crouched states (source implementation; CS 1.6 tuning and runtime verification pending).
+- [x] Reloading, magazines, reserve ammunition, and primary/secondary switching.
+- [x] Weapon pickup and dropping with ammunition state preservation.
+- [x] Hitscan hit detection and configurable body-region hitboxes.
+- [x] Health, armor, helmet, damage, death, and optional timed respawn.
+- [x] Optional bullet impact prefabs for configured surfaces.
+- [ ] Extract and calibrate weapon-specific CS 1.6 damage, fire cadence, spread, recoil, range modifiers, and armor interactions against ReGameDLL and the original game.
+- [ ] Validate weapon behavior against the original game in owner-requested runtime tests.
+
+Implementation notes: see docs/COMBAT_FOUNDATION.md. Source implementation and static checks do not establish Unity compilation or gameplay correctness.
 
 ### Stage 4 — Offline match and game rules
 - [ ] Terrorist and Counter-Terrorist teams.
