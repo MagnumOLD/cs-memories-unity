@@ -31,6 +31,10 @@ def export_collision_data(analysis_path, output_path, manifest_path, expected_sh
         origin=model.get("origin")
         if not isinstance(origin,list) or len(origin)!=3 or any(abs(float(v))>1e-4 for v in origin):
             raise ValueError(f"Model {i} has a non-zero or invalid pivot")
+        for hull in (1,3):
+            root=int(model["headnodes"][hull])
+            if root<0 or root>=len(clipnodes):
+                raise ValueError(f"Model {i} has an invalid player hull {hull} root: {root}")
     collision_models=[{"model_index":0,"entity_index":-1,"classname":"worldspawn","flags":1}]
     for entity in analysis.get("brush_model_entities") or []:
         if entity.get("classname") not in SOLID_CLASSNAMES:
