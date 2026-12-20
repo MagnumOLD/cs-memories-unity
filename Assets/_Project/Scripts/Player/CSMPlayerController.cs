@@ -625,13 +625,15 @@ namespace CounterStrikeMemories.Player
 
         private void SlideMove(ref Vector3 center, ref Vector3 velocity, float deltaTime)
         {
+            Vector3 primalVelocity = velocity;
             Vector3 originalVelocity = velocity;
             float timeLeft = deltaTime;
+            float allFraction = 0f;
             int planeCount = 0;
 
             for (int bump = 0; bump < MaximumSlideBumps; bump++)
             {
-                if (velocity.sqrMagnitude < 0.000001f || timeLeft <= 0f)
+                if (velocity.sqrMagnitude < 0.000001f)
                     break;
 
                 Vector3 end = center + velocity * (GoldSrcMovementConstants.MetersPerUnit * timeLeft);
@@ -639,6 +641,7 @@ namespace CounterStrikeMemories.Player
                     center, end, crouching, out CSMGoldSrcBspCollisionWorld.TraceResult trace))
                     break;
 
+                allFraction += trace.Fraction;
                 if (trace.AllSolid)
                 {
                     velocity = Vector3.zero;
@@ -670,51 +673,56 @@ namespace CounterStrikeMemories.Player
                 }
                 collisionPlanes[planeCount++] = hitNormal;
 
-                bool clipped = false;
+                bool foundValidClipPlane = false;
                 for (int i = 0; i < planeCount; i++)
                 {
-                    if (Vector3.Dot(velocity, collisionPlanes[i]) >= CollisionStopEpsilon)
-                        continue;
-
                     Vector3 candidate = ClipVelocity(originalVelocity, collisionPlanes[i]);
+                    bool entersAnotherPlane = false;
                     for (int j = 0; j < planeCount; j++)
                     {
-                        if (j == i || Vector3.Dot(candidate, collisionPlanes[j]) >= CollisionStopEpsilon)
-                            continue;
-
-                        candidate = ClipVelocity(candidate, collisionPlanes[j]);
-                        if (Vector3.Dot(candidate, collisionPlanes[i]) >= 0f)
-                            continue;
-
-                        Vector3 crease = Vector3.Cross(collisionPlanes[i], collisionPlanes[j]);
-                        if (crease.sqrMagnitude < 0.000001f)
+                        if (j != i && Vector3.Dot(candidate, collisionPlanes[j]) < 0f)
                         {
-                            candidate = Vector3.zero;
-                        }
-                        else
-                        {
-                            crease.Normalize();
-                            candidate = crease * Vector3.Dot(crease, originalVelocity);
-                        }
-
-                        for (int k = 0; k < planeCount; k++)
-                        {
-                            if (k == i || k == j)
-                                continue;
-                            if (Vector3.Dot(candidate, collisionPlanes[k]) < CollisionStopEpsilon)
-                            {
-                                candidate = Vector3.zero;
-                                break;
-                            }
+                            entersAnotherPlane = true;
+                            break;
                         }
                     }
 
+                    if (entersAnotherPlane)
+                        continue;
+
                     velocity = candidate;
-                    clipped = true;
+                    foundValidClipPlane = true;
                     break;
                 }
 
+                if (!foundValidClipPlane)
+                {
+                    if (planeCount != 2)
+                    {
+                        velocity = Vector3.zero;
+                        break;
+                    }
+
+                    Vector3 crease = Vector3.Cross(collisionPlanes[0], collisionPlanes[1]);
+                    if (crease.sqrMagnitude < 0.000001f)
+                    {
+                        velocity = Vector3.zero;
+                        break;
+                    }
+
+                    crease.Normalize();
+                    velocity = crease * Vector3.Dot(crease, velocity);
+                }
+
+                if (Vector3.Dot(velocity, primalVelocity) <= 0f)
+                {
+                    velocity = Vector3.zero;
+                    break;
+                }
             }
+
+            if (allFraction == 0f)
+                velocity = Vector3.zero;
         }
 
         private static Vector3 ClipVelocity(Vector3 input, Vector3 normal)
