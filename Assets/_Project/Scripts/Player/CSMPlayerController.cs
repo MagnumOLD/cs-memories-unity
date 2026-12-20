@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using CounterStrikeMemories.Maps;
 
 namespace CounterStrikeMemories.Player
@@ -98,14 +99,26 @@ namespace CounterStrikeMemories.Player
             TryBindGoldSrcCollisionWorld();
         }
 
+        private void OnEnable()
+        {
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+            if (character != null)
+                TryBindGoldSrcCollisionWorld();
+        }
+
         private void OnDisable()
         {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
             LockCursor(false);
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            TryBindGoldSrcCollisionWorld();
         }
 
         private void Update()
         {
-            TryBindGoldSrcCollisionWorld();
             if (goldSrcCollisionWorld != null)
                 RefreshActiveLadder();
 
