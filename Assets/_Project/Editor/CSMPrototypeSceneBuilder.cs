@@ -173,6 +173,23 @@ namespace CounterStrikeMemories.Editor
                 new Vector3(12f, 0.3f, 8f), wall);
         }
 
+        private static void BuildLadderTest(Material wall, Material accent)
+        {
+            GameObject ladder = new GameObject("GoldSrc Ladder Test");
+            ladder.transform.position = new Vector3(10f, 2f, -10f);
+            ladder.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            BoxCollider volume = ladder.AddComponent<BoxCollider>();
+            volume.isTrigger = true;
+            volume.size = new Vector3(1.2f, 4f, 0.5f);
+            ladder.AddComponent<CSMLadderVolume>();
+
+            Block("Ladder Left Rail", new Vector3(9.55f, 2f, -10f), new Vector3(0.08f, 4f, 0.08f), accent);
+            Block("Ladder Right Rail", new Vector3(10.45f, 2f, -10f), new Vector3(0.08f, 4f, 0.08f), accent);
+            for (int rung = 0; rung < 9; rung++)
+                Block("Ladder Rung " + rung, new Vector3(10f, 0.2f + rung * 0.45f, -10f),
+                    new Vector3(0.9f, 0.06f, 0.08f), wall);
+        }
+
         private static void BuildCorridor(Material wall)
         {
             float width = GoldSrcMovementConstants.ToMeters(128f);
