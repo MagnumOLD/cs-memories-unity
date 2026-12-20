@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Synthetic structural tests for the GoldSrc Studio Model v10 inspector."""
 import importlib.util
+import io
 import struct
+import wave
+import zipfile
 import unittest
 from pathlib import Path
 
@@ -80,6 +83,31 @@ class StudioModelInspectorTests(unittest.TestCase):
         self.assertEqual(result["sequences"][0]["name"], "idle")
         self.assertEqual(result["sequences"][0]["frame_count"], 10)
         self.assertEqual(result["textures"][0]["name"], "weapon_skin")
+
+    def test_audits_zip_models_and_pcm_wav_without_extracting(self):
+        with zipfile.ZipFile(io.BytesIO(), "w") as archive:
+            pass
+        wav_bytes = io.BytesIO()
+        with wave.open(wav_bytes, "wb") as wav:
+            wav.setnchannels(1)
+            wav.setsampwidth(2)
+            wav.setframerate(22050)
+            wav.writeframes(bytes(22050 * 2))
+        zip_buffer = io.BytesIO()
+        with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("models/v_test.mdl", make_mdl())
+            archive.writestr("sound/reload.wav", wav_bytes.getvalue())
+        with __import__("tempfile").TemporaryDirectory() as td:
+            archive_path = Path(td) / "assets.zip"
+            archive_path.write_bytes(zip_buffer.getvalue())
+            result = MODULE.inspect_archive(archive_path)
+        self.assertEqual(result["model_count"], 1)
+        self.assertEqual(result["audio_file_count"], 1)
+        audio = next(item for item in result["files"] if item["kind"] == "audio")
+        self.assertEqual(audio["audio"]["channels"], 1)
+        self.assertEqual(audio["audio"]["sample_rate_hz"], 22050)
+        self.assertEqual(audio["audio"]["sample_width_bits"], 16)
+        self.assertAlmostEqual(audio["audio"]["duration_seconds"], 1.0)
 
     def test_rejects_bad_magic_and_version(self):
         data = bytearray(make_mdl())
