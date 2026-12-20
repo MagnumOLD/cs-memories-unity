@@ -62,6 +62,8 @@ class BspParserTests(unittest.TestCase):
             world_mtl_exists = (output_dir / "model_00.mtl").exists()
         self.assertEqual(result["summary"]["vertex_count"], 3)
         self.assertEqual(len(result["source"]["sha256"]), 64)
+        self.assertEqual(EXPORTER.safe_name("{MASK}"), "{MASK}")
+        self.assertEqual(EXPORTER.safe_name("+0WATER"), "+0WATER")
         self.assertEqual(result["summary"]["face_count"], 1)
         self.assertEqual(result["summary"]["model_count"], 2)
         self.assertEqual(result["models"][0]["headnodes"], [0,0,0,0])

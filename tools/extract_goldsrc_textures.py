@@ -7,7 +7,7 @@ from pathlib import Path
 HEADER = 4 + 15 * 8
 
 def safe_name(name):
-    return re.sub(r"[^A-Za-z0-9_{}-]+", "_", name).strip("_") or "unnamed"
+    return re.sub(r"[^A-Za-z0-9_{}+!-]+", "_", name).strip("_") or "unnamed"
 
 def decode_miptex(data, offset, limit, source):
     if offset < 0 or offset + 40 > limit:

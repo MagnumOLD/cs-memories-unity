@@ -26,6 +26,10 @@ def make_bsp(texture):
     return struct.pack("<i",30)+b"".join(struct.pack("<ii",*e) for e in entries)+body
 
 class TextureTests(unittest.TestCase):
+    def test_texture_filenames_preserve_goldsrc_markers(self):
+        self.assertEqual(MODULE.safe_name("{MASK}"), "{MASK}")
+        self.assertEqual(MODULE.safe_name("+0WATER"), "+0WATER")
+
     def test_embedded_texture_tga(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); bsp=root/"x.bsp"; bsp.write_bytes(make_bsp(make_miptex("STONE")))

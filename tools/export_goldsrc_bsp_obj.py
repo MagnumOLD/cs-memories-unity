@@ -13,7 +13,7 @@ from pathlib import Path
 SCALE = 0.0254
 
 def safe_name(value):
-    name = re.sub(r"[^A-Za-z0-9_]+", "_", value or "missing_texture").strip("_")
+    name = re.sub(r"[^A-Za-z0-9_{}+!-]+", "_", value or "missing_texture").strip("_")
     return name or "missing_texture"
 
 def export_model_obj(report, output, model_index, texture_dir=None):
