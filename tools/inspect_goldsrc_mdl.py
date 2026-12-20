@@ -3,9 +3,12 @@
 from __future__ import annotations
 import argparse
 import hashlib
+import io
 import json
 from pathlib import Path
 import struct
+import wave
+import zipfile
 
 MAGIC = b"IDST"
 VERSION = 10
@@ -209,23 +212,77 @@ def inspect_file(path: Path) -> dict:
     result["sha256"] = hashlib.sha256(data).hexdigest()
     return result
 
+def inspect_audio_bytes(data: bytes, source_name: str) -> dict:
+    result = {"source_file": source_name, "file_size": len(data),
+              "sha256": hashlib.sha256(data).hexdigest(), "kind": "audio"}
+    if source_name.lower().endswith(".wav"):
+        try:
+            with wave.open(io.BytesIO(data), "rb") as wav:
+                result["audio"] = {
+                    "format": "WAVE/" + wav.getcomptype(),
+                    "channels": wav.getnchannels(),
+                    "sample_width_bits": wav.getsampwidth() * 8,
+                    "sample_rate_hz": wav.getframerate(),
+                    "frame_count": wav.getnframes(),
+                    "duration_seconds": wav.getnframes() / float(wav.getframerate() or 1),
+                }
+        except (wave.Error, EOFError) as exc:
+            result["audio_error"] = str(exc)
+    return result
+
+def inspect_archive(path: Path) -> dict:
+    archive_bytes = path.read_bytes()
+    archive_hash = hashlib.sha256(archive_bytes).hexdigest()
+    assets = []
+    inventory = []
+    with zipfile.ZipFile(io.BytesIO(archive_bytes), "r") as archive:
+        for info in archive.infolist():
+            if info.is_dir():
+                continue
+            if info.file_size > 512 * 1024 * 1024:
+                raise ValueError(f"Archive entry is too large to inspect safely: {info.filename}")
+            raw = archive.read(info)
+            suffix = Path(info.filename).suffix.lower()
+            item = {"source_file": info.filename, "file_size": len(raw),
+                    "sha256": hashlib.sha256(raw).hexdigest()}
+            if suffix == ".mdl":
+                parsed = inspect_bytes(raw, info.filename)
+                parsed["sha256"] = item["sha256"]
+                assets.append(parsed)
+                item["kind"] = "GoldSrc MDL"
+            elif suffix in (".wav", ".mp3", ".ogg"):
+                item.update(inspect_audio_bytes(raw, info.filename))
+            else:
+                item["kind"] = "other"
+            inventory.append(item)
+    return {
+        "source_archive": path.name,
+        "archive_size": len(archive_bytes),
+        "archive_sha256": archive_hash,
+        "file_count": len(inventory),
+        "model_count": len(assets),
+        "audio_file_count": sum(1 for item in inventory if item["kind"] == "audio"),
+        "assets": assets,
+        "files": inventory,
+    }
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", nargs="+", type=Path, help="MDL files or directories to inspect")
     parser.add_argument("--output", type=Path, help="Write JSON manifest (stdout when omitted)")
     args = parser.parse_args()
-    files = []
-    for item in args.inputs:
-        if item.is_dir():
-            files.extend(sorted(item.rglob("*.mdl")))
-        else:
-            files.append(item)
-    if not files:
-        parser.error("No .mdl files found")
     results = []
-    for path in files:
-        results.append(inspect_file(path))
-    report = {"asset_count": len(results), "assets": results}
+    archive_reports = []
+    for item in args.inputs:
+        if item.suffix.lower() == ".zip":
+            archive_reports.append(inspect_archive(item))
+        elif item.is_dir():
+            results.extend(inspect_file(path) for path in sorted(item.rglob("*.mdl")))
+        else:
+            results.append(inspect_file(item))
+    if not results and not archive_reports:
+        parser.error("No MDL files or ZIP archives supplied")
+    report = {"asset_count": len(results), "assets": results, "archives": archive_reports}
     encoded = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
