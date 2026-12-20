@@ -75,7 +75,7 @@ def analyze(path:Path):
               "center_goldsrc_gu":[round(v,2) for v in center],
               "standing_hull_center_supported":gap is not None,"standing_hull_center_support_gap_gu":gap,
               "standing_hull_nine_position_supported":footprint["supported"],
-              "nine_position_supported_position_count":footprint["supported_position_count"],
+              "nine_position_supported_count":footprint["supported_position_count"],
               "nine_position_sample_count":9,"nine_position_support_gaps_gu":footprint["support_gaps_gu"],
               "bounds_goldsrc_gu":{"min":[round(min(p[a] for p in polygon),2) for a in range(3)],
                                    "max":[round(max(p[a] for p in polygon),2) for a in range(3)]},
@@ -92,7 +92,7 @@ def analyze(path:Path):
         "support_sampling_step_gu":1,"units":"GoldSrc units; 1 GU = 0.0254 metres"},
       "summary":{"upward_surface_faces":len(records),
         "standing_hull_center_supported_faces":sum(x["standing_hull_center_supported"] for x in records),
-        "standing_hull_full_nine_position_supported_faces":sum(x["standing_hull_nine_position_supported"] for x in records)},
+        "standing_hull_nine_position_supported_faces":sum(x["standing_hull_nine_position_supported"] for x in records)},
       "limitations":["Nine positions are discrete samples, not a continuous sweep over all possible player-center positions.",
         "Only func_breakable brushes are included; dynamic break state and trigger behavior are not simulated.",
         "This source-hull analysis is not a Unity runtime or live CS 1.6 traversal test."],"faces":records}
