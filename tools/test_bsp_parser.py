@@ -17,7 +17,7 @@ EXPORT_SPEC.loader.exec_module(EXPORTER)
 
 def make_bsp():
     lumps = [b""] * 15
-    lumps[0] = b'{ "classname" "worldspawn" }\0{ "classname" "info_player_start" "origin" "1 2 3" }\0'
+    lumps[0] = b'{ "classname" "worldspawn" }\n{ "classname" "info_player_start" "origin" "1 2 3" }\0'
     lumps[2] = struct.pack("<ii", 1, 8) + b"TEST\0" + b"\0" * 11 + struct.pack("<ii4i", 64, 64, 0, 0, 0, 0)
     lumps[3] = struct.pack("<9f", 0,0,0, 1,0,0, 0,1,0)
     lumps[6] = struct.pack("<8fii", 1,0,0,0, 0,1,0,0, 0,0)
