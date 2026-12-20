@@ -73,7 +73,7 @@ def inspect_bytes(data: bytes, source_name: str = "model.mdl") -> dict:
         label = _cstring(raw[:32])
         fps = struct.unpack_from("<f", raw, 32)[0]
         flags, activity, weight, event_count, event_offset, frames = struct.unpack_from("<6i", raw, 36)
-        blends = struct.unpack_from("<i", raw, 124)[0]
+        blends = struct.unpack_from("<i", raw, 120)[0]
         sequence_group = struct.unpack_from("<i", raw, 156)[0]
         _count(event_count, f"sequence {i} event")
         _count(frames, f"sequence {i} frame")
@@ -87,6 +87,14 @@ def inspect_bytes(data: bytes, source_name: str = "model.mdl") -> dict:
         })
         if event_count:
             _range(data, event_offset, event_count * 76, f"sequence {i} events")
+
+    if header["skin_reference_count"] and header["skin_family_count"]:
+        skin_bytes = header["skin_reference_count"] * header["skin_family_count"] * 2
+        skin_data = _range(data, header["skin_offset"], skin_bytes, "skin family table")
+        skin_indices = struct.unpack("<" + "h" * (skin_bytes // 2), skin_data)
+        for skin_index in skin_indices:
+            if skin_index < 0 or skin_index >= header["texture_count"]:
+                raise ValueError(f"Skin family references invalid texture index {skin_index}")
 
     textures = []
     for i in range(header["texture_count"]):
@@ -116,7 +124,7 @@ def inspect_bytes(data: bytes, source_name: str = "model.mdl") -> dict:
         _count(model_count, f"bodypart {name!r} model")
         models = []
         for j in range(model_count):
-            moff = off + model_offset + j * 112
+            moff = model_offset + j * 112
             model = _range(data, moff, 112, f"model {name!r}/{j}")
             model_name = _cstring(model[:64])
             mesh_count = struct.unpack_from("<i", model, 72)[0]
@@ -132,7 +140,7 @@ def inspect_bytes(data: bytes, source_name: str = "model.mdl") -> dict:
             meshes = []
             model_triangles = 0
             for k in range(mesh_count):
-                mesh_off = off + model_offset + j * 112 + mesh_offset + k * 20
+                mesh_off = mesh_offset + k * 20
                 mesh = _range(data, mesh_off, 20, f"mesh {model_name!r}/{k}")
                 declared_triangles, command_offset, skin_ref, mesh_normals, mesh_normal_offset = struct.unpack("<5i", mesh)
                 _count(declared_triangles, f"mesh {model_name!r}/{k} triangle")
