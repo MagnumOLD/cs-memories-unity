@@ -1,4 +1,5 @@
 using UnityEngine;
+using CounterStrikeMemories.Maps;
 
 namespace CounterStrikeMemories.Player
 {
@@ -332,7 +333,7 @@ namespace CounterStrikeMemories.Player
             // Unity frame substeps approximate that command-time countdown.
             staminaTimerMilliseconds = Mathf.Max(0f, staminaTimerMilliseconds - deltaTime * 1000f);
 
-            bool grounded = character.isGrounded || (lastCollisionFlags & CollisionFlags.Below) != 0;
+            bool grounded = IsGrounded;
             Vector2 input = new Vector2(
                 Input.GetAxisRaw("Horizontal"),
                 Input.GetAxisRaw("Vertical"));
@@ -554,7 +555,7 @@ namespace CounterStrikeMemories.Player
                     start, end, crouching, out CSMGoldSrcBspCollisionWorld.TraceResult directTrace))
                     return;
 
-                if (!directTrace.AllSolid && directTrace.Fraction >= 1f)
+                if (!directTrace.StartSolid && !directTrace.AllSolid && directTrace.Fraction >= 1f)
                 {
                     MovePlayerCenterTo(end);
                     return;
@@ -655,7 +656,13 @@ namespace CounterStrikeMemories.Player
                     break;
                 }
 
-                collisionPlanes[planeCount++] = trace.PlaneNormal.normalized;
+                Vector3 hitNormal = trace.PlaneNormal.normalized;
+                if (hitNormal.sqrMagnitude < 0.5f)
+                {
+                    velocity = Vector3.zero;
+                    break;
+                }
+                collisionPlanes[planeCount++] = hitNormal;
 
                 bool clipped = false;
                 for (int i = 0; i < planeCount; i++)
