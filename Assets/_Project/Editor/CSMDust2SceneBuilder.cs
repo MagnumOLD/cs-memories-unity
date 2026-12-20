@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -9,9 +10,37 @@ namespace CounterStrikeMemories.Editor
 {
     public static class CSMDust2SceneBuilder
     {
-        private const string WorldModelPath = "Assets/_Project/Art/Maps/de_dust2/ReferenceLocal/Models/model_00.obj";
+        private const string ModelsFolder = "Assets/_Project/Art/Maps/de_dust2/ReferenceLocal/Models/";
+        private const string ManifestPath = ModelsFolder + "entity_manifest.json";
+        private const string WorldModelPath = ModelsFolder + "model_00.obj";
         private const string ScenePath = "Assets/_Project/Scenes/de_dust2_ReferencePreview.unity";
         private const string MapRootName = "de_dust2_REFERENCE_PREVIEW";
+        private const string InlineEntitiesRootName = "Inline Brush Entities";
+
+        [Serializable]
+        private sealed class EntityManifest
+        {
+            public ModelRecord[] models;
+            public BrushEntityRecord[] brush_model_entities;
+        }
+
+        [Serializable]
+        private sealed class ModelRecord
+        {
+            public int model_index;
+            public float[] goldsrc_origin;
+        }
+
+        [Serializable]
+        private sealed class BrushEntityRecord
+        {
+            public int entity_index;
+            public string classname;
+            public int model_index;
+            public float[] origin;
+            public string angles;
+            public string angle;
+        }
 
         [MenuItem("Counter-Strike Memories/Build de_dust2 Local Reference Preview")]
         public static void BuildScene()
@@ -61,6 +90,22 @@ namespace CounterStrikeMemories.Editor
                 return;
             }
 
+            if (!TryLoadIdentityBrushManifest(out EntityManifest manifest))
+                return;
+
+            Dictionary<int, GameObject> modelAssets = new Dictionary<int, GameObject>();
+            foreach (ModelRecord model in manifest.models)
+            {
+                string modelPath = ModelsFolder + "model_" + model.model_index.ToString("00") + ".obj";
+                GameObject modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+                if (modelAsset == null)
+                {
+                    Debug.LogError("Cannot build de_dust2_REFERENCE_PREVIEW: a BSP submodel asset is missing at " + modelPath);
+                    return;
+                }
+                modelAssets.Add(model.model_index, modelAsset);
+            }
+
             EnsureFolder("Assets/_Project/Scenes");
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
@@ -70,6 +115,34 @@ namespace CounterStrikeMemories.Editor
             GameObject worldInstance = (GameObject)PrefabUtility.InstantiatePrefab(worldAsset, scene);
             worldInstance.name = "World Geometry";
             worldInstance.transform.SetParent(mapRoot.transform, false);
+
+            GameObject inlineRoot = new GameObject(InlineEntitiesRootName);
+            inlineRoot.transform.SetParent(mapRoot.transform, false);
+            int inlineEntityCount = 0;
+            int hiddenTriggerRendererCount = 0;
+            foreach (BrushEntityRecord record in manifest.brush_model_entities)
+            {
+                GameObject entityObject = new GameObject(
+                    record.classname + "_" + record.entity_index.ToString("000") +
+                    "_model_" + record.model_index.ToString("00"));
+                entityObject.transform.SetParent(inlineRoot.transform, false);
+
+                GameObject modelInstance = (GameObject)PrefabUtility.InstantiatePrefab(
+                    modelAssets[record.model_index], scene);
+                modelInstance.name = "Geometry";
+                modelInstance.transform.SetParent(entityObject.transform, false);
+
+                if (record.classname == "func_bomb_target" || record.classname == "func_buyzone")
+                {
+                    MeshRenderer[] renderers = modelInstance.GetComponentsInChildren<MeshRenderer>(true);
+                    foreach (MeshRenderer renderer in renderers)
+                    {
+                        renderer.enabled = false;
+                        hiddenTriggerRendererCount++;
+                    }
+                }
+                inlineEntityCount++;
+            }
 
             int colliderCount = 0;
             MeshFilter[] importedMeshes = worldInstance.GetComponentsInChildren<MeshFilter>(true);
@@ -93,8 +166,11 @@ namespace CounterStrikeMemories.Editor
             AssetDatabase.SaveAssets();
             Debug.Log(
                 "Created a LOCAL-ONLY de_dust2 reference preview from extracted original-BSP geometry. Do not ship or commit this scene or its source mesh. " +
-                "Mesh colliders: " + colliderCount +
-                ". Spawn points, bombsite triggers, lighting, and project-owned materials are separate pending tasks.");
+                "World mesh colliders: " + colliderCount +
+                "; inline brush entities: " + inlineEntityCount +
+                "; hidden trigger renderers: " + hiddenTriggerRendererCount +
+                ". Inline transforms are identity only because this Dust2 BSP has zero model pivots and no entity origin/angle keys. " +
+                "Brush collision and gameplay behavior remain separate tasks.");
         }
 
         [MenuItem("Counter-Strike Memories/Validate de_dust2 Local Reference Preview")]
@@ -123,10 +199,28 @@ namespace CounterStrikeMemories.Editor
 
             int meshCount = 0;
             int colliderCount = 0;
+            int inlineEntityCount = 0;
+            int inlineMeshCount = 0;
             int materialSlotCount = 0;
             int texturedMaterialSlotCount = 0;
             if (mapRoot != null)
             {
+                Transform inlineRoot = mapRoot.transform.Find(InlineEntitiesRootName);
+                if (inlineRoot == null)
+                    errors.Add("Inline brush entity root is missing.");
+                else
+                {
+                    inlineEntityCount = inlineRoot.childCount;
+                    if (inlineEntityCount != 42)
+                        errors.Add("Expected 42 inline brush entity instances, found " + inlineEntityCount + ".");
+                    MeshFilter[] inlineMeshes = inlineRoot.GetComponentsInChildren<MeshFilter>(true);
+                    foreach (MeshFilter filter in inlineMeshes)
+                        if (filter.sharedMesh != null && filter.sharedMesh.vertexCount > 0)
+                            inlineMeshCount++;
+                    if (inlineMeshCount != 42)
+                        errors.Add("Expected 42 inline brush submodel meshes, found " + inlineMeshCount + ".");
+                }
+
                 MeshFilter[] meshes = mapRoot.GetComponentsInChildren<MeshFilter>(true);
                 foreach (MeshFilter filter in meshes)
                 {
@@ -169,7 +263,9 @@ namespace CounterStrikeMemories.Editor
 
             if (errors.Count == 0)
                 Debug.Log("de_dust2 local reference preview validation passed. Meshes: " + meshCount +
-                    "; matching mesh colliders: " + colliderCount +
+                    "; matching world mesh colliders: " + colliderCount +
+                    "; inline brush entities: " + inlineEntityCount +
+                    "; inline brush meshes: " + inlineMeshCount +
                     "; textured material slots: " + texturedMaterialSlotCount + "/" + materialSlotCount +
                     ". This does not validate GoldSrc player hulls, map entities, lighting, or Play Mode gameplay.");
             else
@@ -178,6 +274,67 @@ namespace CounterStrikeMemories.Editor
                     Debug.LogError(error);
                 Debug.LogError("de_dust2_REFERENCE_PREVIEW structural scene validation failed with " + errors.Count + " issue(s).");
             }
+        }
+
+        private static bool TryLoadIdentityBrushManifest(out EntityManifest manifest)
+        {
+            manifest = null;
+            TextAsset asset = AssetDatabase.LoadAssetAtPath<TextAsset>(ManifestPath);
+            if (asset == null)
+            {
+                Debug.LogError("Cannot build de_dust2_REFERENCE_PREVIEW: missing entity manifest at " + ManifestPath);
+                return false;
+            }
+
+            try
+            {
+                manifest = JsonUtility.FromJson<EntityManifest>(asset.text);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError("Could not parse the local BSP entity manifest: " + exception.Message);
+                return false;
+            }
+
+            if (manifest == null || manifest.models == null || manifest.models.Length != 43 ||
+                manifest.brush_model_entities == null || manifest.brush_model_entities.Length != 42)
+            {
+                Debug.LogError("The Dust2 entity manifest must contain all 43 BSP models and 42 inline brush entities.");
+                return false;
+            }
+
+            Dictionary<int, ModelRecord> models = new Dictionary<int, ModelRecord>();
+            foreach (ModelRecord model in manifest.models)
+            {
+                if (model == null || model.goldsrc_origin == null || model.goldsrc_origin.Length != 3 ||
+                    !IsZero(model.goldsrc_origin) || models.ContainsKey(model.model_index))
+                {
+                    Debug.LogError("The Dust2 BSP model manifest contains a non-zero pivot or duplicate/invalid model index. Refusing to guess brush transforms.");
+                    return false;
+                }
+                models.Add(model.model_index, model);
+            }
+
+            foreach (BrushEntityRecord entity in manifest.brush_model_entities)
+            {
+                if (entity == null || !models.ContainsKey(entity.model_index) ||
+                    (entity.origin != null && !IsZero(entity.origin)) ||
+                    !string.IsNullOrEmpty(entity.angles) || !string.IsNullOrEmpty(entity.angle))
+                {
+                    Debug.LogError("A Dust2 inline entity has an unresolved origin/angle or invalid model reference. Refusing to apply guessed transforms.");
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool IsZero(float[] value)
+        {
+            return value != null && value.Length == 3 &&
+                   Mathf.Abs(value[0]) < 0.0001f &&
+                   Mathf.Abs(value[1]) < 0.0001f &&
+                   Mathf.Abs(value[2]) < 0.0001f;
         }
 
         private static void EnsureFolder(string path)
