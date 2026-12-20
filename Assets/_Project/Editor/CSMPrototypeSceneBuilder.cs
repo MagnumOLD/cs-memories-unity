@@ -11,7 +11,6 @@ namespace CounterStrikeMemories.Editor
     public static class CSMPrototypeSceneBuilder
     {
         private const string ScenePath = "Assets/_Project/Scenes/MovementPrototype.unity";
-        private const float UnitsPerMeter = GoldSrcMovementConstants.UnitsPerMeter;
 
         static CSMPrototypeSceneBuilder()
         {
@@ -155,7 +154,8 @@ namespace CounterStrikeMemories.Editor
                 new Vector3(thickness, height, length), wall);
             Block("Corridor Right", new Vector3(width * 0.5f, height * 0.5f, -4f),
                 new Vector3(thickness, height, length), wall);
-            Block("Corridor End", new Vector3(0f, height * 0.5f, -4f - length * 0.5f),
+            // Keep the near end open so the player can enter from the spawn point.
+            Block("Corridor End", new Vector3(0f, height * 0.5f, -4f + length * 0.5f),
                 new Vector3(width, height, thickness), wall);
         }
 
@@ -182,6 +182,8 @@ namespace CounterStrikeMemories.Editor
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null)
                 shader = Shader.Find("Standard");
+            if (shader == null)
+                throw new System.InvalidOperationException("No compatible shader found for the prototype scene.");
 
             Material material = new Material(shader) { name = name };
             if (material.HasProperty("_BaseColor"))

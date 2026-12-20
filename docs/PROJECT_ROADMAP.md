@@ -49,12 +49,12 @@ Modernize rendering quality, not the underlying spatial identity of Counter-Stri
 - [ ] Compare URP and Built-in Render Pipeline with a small technical test; choose based on measured needs.
 - [ ] Establish project folder conventions and scene structure.
 - [x] Configure Git, .gitignore, and a clean public repository workflow.
-- [ ] Add/verify GitHub Actions for appropriate automated validation.
+- [x] Add and verify GitHub Actions for repository-level validation (Unity Editor compilation and Play Mode remain separate checks).
 - [ ] Document local-only reference asset handling and original asset production rules.
-- [ ] Define and verify the Unity world-unit scale against CS 1.6 reference measurements.
+- [x] Establish the Unity world-unit conversion: 1 Unity unit = 1 metre; 1 GoldSrc unit = 0.0254 metres. Actual map-by-map measurement validation remains pending.
 
 ### Stage 2 — Player controller and core feel
-- [x] Initial first-person camera and movement controller scaffold (Unity Editor validation pending).
+- [x] Implement the first-person controller using a source-informed GoldSrc movement model (Unity Editor and in-game validation pending).
 - [ ] Forward/backward/left/right movement.
 - [ ] Walking and running.
 - [ ] Jumping and air control.

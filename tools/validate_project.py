@@ -28,17 +28,36 @@ version = require("ProjectSettings/ProjectVersion.txt", "Unity editor version")
 if version and not re.search(r"m_EditorVersion:\s*6000\.6\.12f1\b", version):
     errors.append("Unity editor version does not match the pinned 6000.6.12f1")
 
+constants = require("Assets/_Project/Scripts/Player/GoldSrcMovementConstants.cs", "GoldSrc movement constants")
+for token in ("UnitsPerMeter", "StandingHullHeight = 72f", "CrouchingHullHeight = 36f",
+              "PlayerMaxSpeed = 250f", "Gravity = 800f", "JumpVelocity = 270f",
+              "GroundAcceleration = 10f", "GroundFriction = 4f", "AirWishSpeedCap = 30f"):
+    if constants and token not in constants:
+        errors.append(f"GoldSrc reference constants are missing: {token}")
+
 controller = require("Assets/_Project/Scripts/Player/CSMPlayerController.cs", "player controller")
-for token in ("CharacterController", "HandleLook", "HandleMovement", "HandleCrouch", "ApplyFriction", "Accelerate"):
+for token in ("CharacterController", "HandleLook", "SimulateMovement", "UpdateCrouch",
+              "ApplyGroundFriction", "AccelerateGround", "AccelerateAir",
+              "jumpLockedUntilRelease", "HasStandingClearance", "OnControllerColliderHit"):
     if controller and token not in controller:
         errors.append(f"Player controller is missing expected implementation marker: {token}")
 
+input_manager = require("ProjectSettings/InputManager.asset", "Legacy Input Manager configuration")
+for axis in ("Horizontal", "Vertical", "Mouse X", "Mouse Y"):
+    if input_manager and f"m_Name: {axis}" not in input_manager:
+        errors.append(f"Legacy Input Manager is missing the {axis} axis")
+
 builder = require("Assets/_Project/Editor/CSMPrototypeSceneBuilder.cs", "prototype scene builder")
-for token in ("MovementPrototype.unity", "Build Movement Prototype Scene", "CharacterController", "CreatePrimitive"):
+for token in ("MovementPrototype.unity", "Build Movement Prototype Scene", "CharacterController",
+              "CreatePrimitive", "GoldSrcMovementConstants.ToMeters", "18 GU Step Test",
+              "45.56f", "Crouch Tunnel Roof"):
     if builder and token not in builder:
         errors.append(f"Scene builder is missing expected implementation marker: {token}")
 
-require("docs/PLAYER_CONTROLLER_BASELINE.md", "controller baseline documentation")
+baseline = require("docs/PLAYER_CONTROLLER_BASELINE.md", "controller baseline documentation")
+for token in ("250 GU/s", "0.333", "0.52", "270 GU/s", "World scale", "Verification still required"):
+    if baseline and token not in baseline:
+        errors.append(f"Controller baseline documentation is missing: {token}")
 require("DEVELOPMENT_RULES.md", "development rules")
 require("docs/APPROVED_PROJECT_DECISIONS.md", "approved project decisions")
 require("docs/PROJECT_ROADMAP.md", "project roadmap")
@@ -50,4 +69,5 @@ if errors:
     sys.exit(1)
 
 print("Repository validation passed.")
+print("GoldSrc movement constants and required project input axes are present.")
 print("Note: Unity Editor compilation, Play Mode, and Windows build are not tested by this script.")

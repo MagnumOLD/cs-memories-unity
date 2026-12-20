@@ -36,7 +36,7 @@ namespace CounterStrikeMemories.Player
         private float verticalVelocity; // GoldSrc units per second.
         private float pitch;
         private bool cursorLocked;
-        private bool jumpWasHeld;
+        private bool jumpLockedUntilRelease;
         private bool crouching;
         private CollisionFlags lastCollisionFlags;
 
@@ -87,11 +87,11 @@ namespace CounterStrikeMemories.Player
                 HandleLook();
 
             bool jumpHeld = Input.GetKey(KeyCode.Space);
-            bool jumpPressed = jumpHeld && !jumpWasHeld;
-            jumpWasHeld = jumpHeld;
+            if (!jumpHeld)
+                jumpLockedUntilRelease = false;
 
             UpdateCrouch(deltaTime);
-            SimulateMovement(deltaTime, jumpPressed);
+            SimulateMovement(deltaTime, jumpHeld);
         }
 
         private void LockCursor(bool value)
@@ -168,12 +168,19 @@ namespace CounterStrikeMemories.Player
             return true;
         }
 
-        private void SimulateMovement(float deltaTime, bool jumpPressed)
+        private void SimulateMovement(float deltaTime, bool jumpHeld)
         {
             if (deltaTime <= 0f)
                 return;
 
             bool grounded = character.isGrounded || (lastCollisionFlags & CollisionFlags.Below) != 0;
+            if (jumpHeld && grounded && !jumpLockedUntilRelease)
+            {
+                verticalVelocity = jumpVelocity;
+                jumpLockedUntilRelease = true;
+                grounded = false;
+            }
+
             Vector2 input = new Vector2(
                 Input.GetAxisRaw("Horizontal"),
                 Input.GetAxisRaw("Vertical"));
@@ -198,20 +205,12 @@ namespace CounterStrikeMemories.Player
 
                 ApplyGroundFriction(deltaTime);
                 AccelerateGround(wishDirection, wishSpeed, deltaTime);
-
-                if (jumpPressed)
-                {
-                    verticalVelocity = jumpVelocity;
-                    grounded = false;
-                }
             }
             else
             {
                 AccelerateAir(wishDirection, wishSpeed, deltaTime);
-            }
-
-            if (!grounded)
                 verticalVelocity -= gravity * deltaTime;
+            }
 
             Vector3 velocityMeters = (planarVelocity + Vector3.up * verticalVelocity) *
                                      GoldSrcMovementConstants.MetersPerUnit;

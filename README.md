@@ -6,7 +6,7 @@ The project is **offline first**. Multiplayer is postponed until the offline gam
 
 ## Project status
 
-**First playable prototype — initial implementation in progress.** The repository includes a first-person movement controller and an Editor utility that generates a graybox movement test scene. Both still require validation in the pinned Unity Editor.
+**First playable prototype — movement model implemented; engine validation pending.** The controller now uses GoldSrc reference movement values and the test-scene builder creates a measured graybox movement course. Unity Editor compilation and Play Mode testing have not yet been performed.
 
 ## Requirements
 
@@ -24,15 +24,15 @@ The project is **offline first**. Multiplayer is postponed until the offline gam
 
 ## Prototype controls
 
-WASD move; Left Shift run; Space jump; Left Ctrl crouch; mouse look; left mouse button locks cursor; Escape releases cursor.
+WASD move; Left Shift walk (0.52 speed); Space jump; Left Ctrl crouch; mouse look; left mouse button locks cursor; Escape releases cursor. Normal movement is running.
 
-Movement values are provisional, not verified CS 1.6 values. See docs/PLAYER_CONTROLLER_BASELINE.md.
+Movement constants and scale are documented in docs/PLAYER_CONTROLLER_BASELINE.md. The implementation is source-informed but not yet verified in Unity or directly compared with a running CS 1.6 instance.
 
 ## Repository layout
 
 - Assets/_Project/ — project-owned assets and code.
 - Packages/manifest.json — Unity package manifest.
-- ProjectSettings/ProjectVersion.txt — pinned editor version.
+- ProjectSettings/ — pinned editor version and explicit Legacy Input Manager axes.
 - docs/ — decisions, roadmap and technical notes.
 - .github/workflows/ — automated checks.
 

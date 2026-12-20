@@ -19,5 +19,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate repository
+      - name: Validate repository structure and movement implementation
         run: python tools/validate_project.py
+      - name: Test GoldSrc-to-Unity reference conversions
+        run: python tools/test_movement_reference.py
