@@ -29,6 +29,18 @@ The approved artistic and asset-production direction is to create our own Counte
 - Do not assume that recreating, modifying, converting, or closely matching an original asset automatically makes the result legally independent or freely redistributable. Copyright and other applicable rights can also affect highly similar reproductions, designs, maps, and distinctive content.
 - Before public release, review the provenance and legal status of all references and final assets. Obtain permission where required, or revise/replace anything that cannot lawfully be distributed. Keep records of asset authorship, source references, licenses, and permissions.
 
+### Geometry and proportion fidelity — mandatory
+Modernize rendering quality, not the underlying spatial identity of Counter-Strike 1.6. Faithfulness to the original geometry, dimensions, and proportions is a core project requirement.
+
+- **Maps must retain original scale and spatial dimensions:** room sizes, corridor widths, ceiling heights, door and window openings, stairs, ramps, cover dimensions, sightlines, distances, chokepoints, bombsite/hostage-area layouts, and the relative placement of gameplay-critical objects.
+- Do not arbitrarily scale, widen, narrow, raise, lower, move, or redesign map geometry or gameplay spaces for visual convenience. Any deviation must be explicitly justified by a demonstrated technical necessity and approved as a deliberate project decision.
+- **Characters must retain CS 1.6 proportions:** overall height, body proportions, shoulder width, head size, limb lengths and thickness, stance, silhouette, and recognizable model-specific features. Do not modernize anatomy in a way that changes the original proportions or silhouette.
+- **Weapons and held equipment** must preserve original dimensions, proportions, silhouette, and recognizable shape.
+- Establish a consistent world-unit scale in Unity and validate recreated dimensions against trustworthy CS 1.6 reference measurements and in-game comparisons. Do not rely on visual guesswork alone.
+- Keep collision geometry, player capsule dimensions, eye/camera height, weapon scale, and map measurements consistent with the chosen reference scale so the game retains the original spatial feel.
+- Improve polygon quality, topology, texture resolution, material response, lighting, shadows, and environmental detail only where these improvements do not alter the required geometry, proportions, gameplay spaces, or visual identity.
+- Maintain reference screenshots, measurement notes, and comparison tests for each recreated map and character. Mark measurements as verified or provisional; never present estimates as exact source dimensions.
+
 ## Work roadmap
 
 ### Stage 1 — Project foundation
@@ -39,6 +51,7 @@ The approved artistic and asset-production direction is to create our own Counte
 - [ ] Configure Git, .gitignore, and a clean public repository workflow.
 - [ ] Add GitHub Actions for appropriate automated validation.
 - [ ] Document local-only reference asset handling and original asset production rules.
+- [ ] Define and verify the Unity world-unit scale against CS 1.6 reference measurements.
 
 ### Stage 2 — Player controller and core feel
 - [ ] First-person camera.
@@ -49,6 +62,7 @@ The approved artistic and asset-production direction is to create our own Counte
 - [ ] Acceleration, deceleration, and friction.
 - [ ] Collision handling, slopes, stairs, and ladders as required.
 - [ ] Mouse input, sensitivity, and configuration.
+- [ ] Match player dimensions, collision capsule, and camera height to verified CS 1.6 references.
 - [ ] Compare movement and mouse response against Counter-Strike 1.6 and tune accordingly.
 
 ### Stage 3 — Combat foundation
@@ -77,13 +91,14 @@ The approved artistic and asset-production direction is to create our own Counte
 ### Stage 5 — Maps and content
 - [ ] Map loading and scene/content organization.
 - [ ] Independently created map geometry, collision, navigation, lighting, sky, and environment, guided by classic CS 1.6 references.
-- [ ] Preserve recognizable classic map layouts, routes, gameplay positions, and atmosphere while producing original environment assets.
+- [ ] Reproduce verified original map dimensions, geometry relationships, routes, sightlines, gameplay positions, and scale; do not arbitrarily alter map proportions or spaces.
 - [ ] Spawn points, bomb sites, and hostage areas.
 - [ ] Implement classic weapon roster: pistols, shotguns, SMGs, rifles, sniper rifles, machine gun, and knife.
 - [ ] Implement HE, flashbang, and smoke grenades.
-- [ ] Original project character and weapon models, textures, materials, animations, and third-person presentation, guided by CS 1.6 visual references.
+- [ ] Original project character and weapon models, textures, materials, animations, and third-person presentation, guided by CS 1.6 visual references and preserving verified original proportions.
 - [ ] Audio: weapons, footsteps, reloads, impacts, radio, voice lines, music, and environment.
 - [ ] Maintain clear asset provenance and license/permission records.
+- [ ] Validate recreated maps and models against reference measurements and comparison captures.
 
 ### Stage 6 — Bots and offline modes
 - [ ] Bot navigation and pathfinding.
