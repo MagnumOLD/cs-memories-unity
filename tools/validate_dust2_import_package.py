@@ -145,7 +145,7 @@ def validate_package(analysis_path, texture_manifest_path, entity_manifest_path,
         "coordinate_conversion":"Unity(x,y,z) = GoldSrc(x,z,y) * 0.0254",
         "brush_transform_policy":"Identity placement is accepted only after zero model pivots and absent entity origin/angle keys are verified.",
         "files":file_records,
-        "limitations":["No GoldSrc collision hull conversion.","No Unity Editor scene build or Play Mode gameplay validation is performed by this validator.","Local-only proprietary reference assets; do not redistribute without rights."]
+        "limitations":["Clipnode trace data is exported, but CSMPlayerController movement integration is still pending.","No Unity Editor scene build or Play Mode movement validation is performed by this validator.","Local-only proprietary reference assets; do not redistribute without rights."]
     }
     if output_path:
         output_path.parent.mkdir(parents=True,exist_ok=True)
