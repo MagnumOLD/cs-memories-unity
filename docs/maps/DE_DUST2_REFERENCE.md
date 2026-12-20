@@ -171,7 +171,7 @@ The machine-readable summaries are `de_dust2_RouteReference.json`, `de_dust2_Cor
 
 ## Local reference import and collision pipeline
 
-The approved source was revalidated against SHA-256 `15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286`. The local conversion run produced:
+The approved source was revalidated against SHA-256 `15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286`. The BSP entity/leaf audit also found no inline brush entity with `skin=CONTENTS_LADDER (-16)` and no leaf with `contents=-16`; Dust2 therefore has no GoldSrc ladder brush to convert into a runtime ladder volume. The local conversion run produced:
 
 - 43 OBJ/MTL model pairs: world model 0 plus all 42 inline brush submodels.
 - 5,383 exported faces and 6,555 exported vertices; world model 0 contains 5,130 faces and 6,217 referenced vertices.

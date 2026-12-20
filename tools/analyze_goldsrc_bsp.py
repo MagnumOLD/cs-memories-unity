@@ -93,6 +93,7 @@ def parse_bsp(path: Path, expected_sha256: str | None = None):
     planes = unpack_records(lumps["planes"], "3ffi", "planes")
     texinfo = unpack_records(lumps["texinfo"], "8fii", "texinfo")
     clipnodes = unpack_records(lumps["clipnodes"], "i2h", "clipnodes")
+    leaves = unpack_records(lumps["leaves"], "i2h6h2H4B", "leaves")
     faces = unpack_records(lumps["faces"], "Hhihh4Bi", "faces")
     models = unpack_records(lumps["models"], "9f7i", "models")
     textures = parse_textures(lumps["textures"])
@@ -213,6 +214,17 @@ def parse_bsp(path: Path, expected_sha256: str | None = None):
                 "properties": keyvalues(entity),
             })
 
+    leaf_contents_counts = {}
+    for leaf in leaves:
+        key = str(leaf[0])
+        leaf_contents_counts[key] = leaf_contents_counts.get(key, 0) + 1
+
+    ladder_brush_entities = [
+        entity for entity in brush_model_entities
+        if entity.get("classname") and entity.get("properties") and
+        next((int(prop["value"]) for prop in entity["properties"] if prop["key"] == "skin"), -1) == -16
+    ]
+
     bounds = None
     if vertices:
         bounds = {
@@ -227,7 +239,8 @@ def parse_bsp(path: Path, expected_sha256: str | None = None):
             "edge_count": len(edges), "surfedge_count": len(surfedges),
             "face_count": len(faces), "model_count": len(models),
             "texture_count": len(textures), "spawn_entity_count": len(spawns),
-            "bomb_target_entity_count": len(objectives),
+            "bomb_target_entity_count": len(objectives), "leaf_count": len(leaves),
+            "ladder_brush_entity_count": len(ladder_brush_entities),
         },
         "vertex_bounds_goldsrc": bounds,
         "vertices_goldsrc": vertices,
@@ -240,6 +253,8 @@ def parse_bsp(path: Path, expected_sha256: str | None = None):
             for model in output_models for hull in (1, 2, 3)
         ],
         "textures": textures,
+        "leaf_contents_counts": leaf_contents_counts,
+        "ladder_brush_entities": ladder_brush_entities,
         "texinfo": [list(row) for row in texinfo],
         "entities": entities,
         "spawn_entities": spawns,

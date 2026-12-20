@@ -111,7 +111,8 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 - [x] Validate all 40 Dust2 player spawns against standing and crouched clipnode hulls: all 40 are clear and have floor hits in both modes (crouch center lowered by 18 GU). Unity Editor execution and Play Mode movement validation remain pending.
 - [x] Integrate CSMGoldSrcBspCollisionWorld into CSMPlayerController source movement: standing/crouched hull traces, multi-plane sliding, 18 GU step-up/slide/down, and 2 GU ground categorization; source-structure checks run in CI. Unity compilation and runtime behavior remain unverified.
 - [ ] Validate slide/step/grounding against the imported Dust2 scene and compare behavior with GoldSrc when the owner requests gameplay testing.
-- [ ] Export/resolve BSP ladder contents into runtime ladder volumes and connect breakable state changes to SetEntityCollisionEnabled.
+- [x] Audit de_dust2 for GoldSrc ladder contents: no inline brush entity has `skin=CONTENTS_LADDER (-16)` and no BSP leaf has `contents=-16`; no Dust2 ladder volumes are required. Keep the generic ladder-volume implementation for maps that actually contain ladder brushes.
+- [ ] Connect source-defined trigger-only breakable target events to SetEntityCollisionEnabled only after the original CS 1.6 bomb-target trigger behavior is verified (ReGameDLL's bomb-target firing path is conditional on REGAMEDLL_FIXES).
 - [ ] Adapt imported Dust2 content to Unity materials, lighting, collision, navigation, sky, and runtime gameplay systems; retain the existing BSP analyzers and source-measured references as fidelity checks.
 
 - [x] Convert measured spawn entity origins into Unity CharacterController feet-root positions using the source-derived +1 GU spawn lift and 36 GU hull half-height; preserve raw BSP origins in the reference data.
