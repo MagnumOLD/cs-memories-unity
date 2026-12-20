@@ -136,6 +136,9 @@ assert clearance["method"]["route_sampling_spacing_gu"] == 8
 assert clearance["method"]["ground_support_tolerance_gu"] == 18
 assert clearance["method"]["vertical_probe_step_gu"] == 2
 assert "ground_support_gap(standing_hull, candidate, max_drop=18, step=1)" in clearance_tool.read_text(encoding="utf-8")
+assert "sample_polyline(waypoints, spacing=8.0)" in clearance_tool.read_text(encoding="utf-8")
+assert "def contiguous_center_clearance(standing_hull, point, perpendicular, sign, max_distance=256, step=2):" in clearance_tool.read_text(encoding="utf-8")
+assert "def vertical_headroom(standing_hull, point, max_rise=512, step=2):" in clearance_tool.read_text(encoding="utf-8")
 assert clearance["method"]["lateral_sampling_step_gu"] == 2
 assert set(clearance["routes"]) == set(routes["routes"])
 for route_key, result in clearance["routes"].items():
