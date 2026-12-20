@@ -33,6 +33,7 @@ namespace CounterStrikeMemories.Combat {
   }
   void Die(CSMMatchPlayer attacker) {
    if(dead)return; dead=true;
+   armor=0f;hasHelmet=false;
    if(character!=null)character.enabled=false;
    if(movement!=null)movement.enabled=false;
    if(weapons!=null)weapons.enabled=false;
