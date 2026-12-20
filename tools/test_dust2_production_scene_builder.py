@@ -18,7 +18,7 @@ importer=read("Assets/_Project/Editor/CSMDust2LightmapMeshImporter.cs")
 metadata=read("Assets/_Project/Scripts/Maps/CSMDust2SourceLightmapMetadata.cs")
 if "CSMDust2LightmapMeshImporter.BuildWorldGeometry(worldAsset)" not in preview:
     errors.append("Reference preview does not use the face-aligned UV2 mesh importer.")
-for token in ("mesh.SetUVs(0,uv)","mesh.SetUVs(1,uv2)","TextureFormat.RGB24","package.source_sha256","FlipRows(raw"):
+for token in ("mesh.SetUVs(0,uv)","mesh.SetUVs(1,uv2)","TextureFormat.RGB24","p.source_sha256","FlipRows(raw"):
     if token not in importer: errors.append(f"Lightmap mesh importer is missing: {token}")
 for token in ("lightmapMetadata.FaceCount != 5383","lightmapMetadata.LightmappedFaceCount != 4002","SourceLightmapAtlas == null"):
     if token not in builder or token not in preview: errors.append(f"Scene validation is missing source lightmap check: {token}")
