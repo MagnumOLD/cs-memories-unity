@@ -103,3 +103,10 @@ The approved source BSP was re-read from the recovered reference artifact and it
 - The entity manifest contains 42 inline brush-model entity references, 40 spawn entities, and 2 bomb-target entities.
 
 The output was kept outside GitHub in the local-only import package. This verifies source extraction and conversion, not the Unity Editor import or final scene. Brush-model entity pivots/origins/angles are not applied to the separate submodel OBJs; the preview builder currently instantiates only the world model. Its render-mesh colliders are inspection-only and are not the GoldSrc player collision hull. Collision-hull conversion, entity transforms, lighting, and Unity scene validation remain pending.
+
+
+## Inline brush submodels in the local preview
+
+The approved Dust2 source audit confirms that all 43 BSP model records have a zero model-origin vector and all 42 inline brush-model entities omit `origin`, `angles`, and `angle`. The preview builder therefore uses identity placement for this specific source only and refuses to build if a future manifest contains a non-zero pivot or entity transform. It imports the 42 inline submodels as separate visual objects; the two `func_bomb_target` and two `func_buyzone` renderers are hidden because they are trigger volumes. Other `func_illusionary` and `func_breakable` geometry is shown for reference, but no breakable behavior or brush collision is implemented.
+
+The preview builder still adds render-mesh MeshColliders only to model_00 world geometry. Inline submodels are visual-only. This is not a final playable map or a GoldSrc collision-hull conversion. The Unity Editor is not available in the current development environment, so this builder change has passed source review and repository validation only; the scene has not been generated or inspected in Unity.
