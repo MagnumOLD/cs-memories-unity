@@ -6,50 +6,92 @@ namespace CounterStrikeMemories.Player
     public sealed class CSMPlayerController : MonoBehaviour
     {
         [SerializeField] private Camera playerCamera;
-        [Header("Movement — provisional values; tune against CS 1.6")]
-        [SerializeField, Min(0f)] private float walkSpeed = 2.5f;
-        [SerializeField, Min(0f)] private float runSpeed = 3.2f;
-        [SerializeField, Min(0f)] private float groundAcceleration = 10f;
-        [SerializeField, Min(0f)] private float airAcceleration = 1f;
-        [SerializeField, Min(0f)] private float groundFriction = 6f;
-        [SerializeField, Min(0f)] private float stopSpeed = 2.5f;
-        [SerializeField, Min(0f)] private float jumpHeight = 0.45f;
-        [SerializeField] private float gravity = -20f;
-        [Header("Crouch")]
-        [SerializeField] private float standingHeight = 1.8f;
-        [SerializeField] private float crouchingHeight = 1.15f;
-        [SerializeField] private float heightChangeSpeed = 8f;
+
+        [Header("GoldSrc movement values (GoldSrc units)")]
+        [SerializeField, Min(0f)] private float maximumSpeed = GoldSrcMovementConstants.PlayerMaxSpeed;
+        [SerializeField, Min(0f)] private float groundAcceleration = GoldSrcMovementConstants.GroundAcceleration;
+        [SerializeField, Min(0f)] private float groundFriction = GoldSrcMovementConstants.GroundFriction;
+        [SerializeField, Min(0f)] private float stopSpeed = GoldSrcMovementConstants.StopSpeed;
+        [SerializeField, Min(0f)] private float airWishSpeedCap = GoldSrcMovementConstants.AirWishSpeedCap;
+        [SerializeField, Min(0f)] private float gravity = GoldSrcMovementConstants.Gravity;
+        [SerializeField, Min(0f)] private float jumpVelocity = GoldSrcMovementConstants.JumpVelocity;
+        [SerializeField, Range(0f, 1f)] private float walkSpeedScale = GoldSrcMovementConstants.WalkSpeedScale;
+        [SerializeField, Range(0f, 1f)] private float crouchMoveScale = GoldSrcMovementConstants.CrouchMoveScale;
+
+        [Header("Player dimensions (GoldSrc units)")]
+        [SerializeField, Min(1f)] private float standingHullHeight = GoldSrcMovementConstants.StandingHullHeight;
+        [SerializeField, Min(1f)] private float crouchingHullHeight = GoldSrcMovementConstants.CrouchingHullHeight;
+        [SerializeField, Min(0.1f)] private float playerHalfWidth = GoldSrcMovementConstants.PlayerHalfWidth;
+        [SerializeField, Min(0f)] private float stepHeight = GoldSrcMovementConstants.StepHeight;
+        [SerializeField, Min(0.05f)] private float duckTransitionSeconds = GoldSrcMovementConstants.DuckTransitionSeconds;
+        [SerializeField] private LayerMask collisionMask = Physics.DefaultRaycastLayers;
+
         [Header("Mouse")]
-        [SerializeField] private float mouseSensitivity = 2f;
+        [SerializeField, Min(0f)] private float mouseSensitivity = 2f;
         [SerializeField] private float minimumPitch = -89f;
         [SerializeField] private float maximumPitch = 89f;
 
         private CharacterController character;
-        private Vector3 planarVelocity;
-        private float verticalVelocity;
+        private Vector3 planarVelocity; // GoldSrc units per second.
+        private float verticalVelocity; // GoldSrc units per second.
         private float pitch;
-        private float standingCameraY;
         private bool cursorLocked;
+        private bool jumpWasHeld;
+        private bool crouching;
+        private CollisionFlags lastCollisionFlags;
+
+        private float StandingHeightMeters => GoldSrcMovementConstants.ToMeters(standingHullHeight);
+        private float CrouchingHeightMeters => GoldSrcMovementConstants.ToMeters(crouchingHullHeight);
+        private float PlayerRadiusMeters => GoldSrcMovementConstants.ToMeters(playerHalfWidth);
 
         private void Awake()
         {
             character = GetComponent<CharacterController>();
-            if (playerCamera == null) playerCamera = GetComponentInChildren<Camera>();
-            standingCameraY = standingHeight * 0.9f;
-            character.height = standingHeight;
-            character.center = Vector3.up * (standingHeight * 0.5f);
-            character.stepOffset = 0.3f;
+            if (playerCamera == null)
+                playerCamera = GetComponentInChildren<Camera>();
+
+            character.height = StandingHeightMeters;
+            character.radius = PlayerRadiusMeters;
+            character.center = Vector3.up * (StandingHeightMeters * 0.5f);
+            character.stepOffset = GoldSrcMovementConstants.ToMeters(stepHeight);
             character.slopeLimit = 45f;
+            character.skinWidth = 0.02f;
+            character.minMoveDistance = 0f;
+
+            if (playerCamera != null)
+            {
+                Vector3 cameraPosition = playerCamera.transform.localPosition;
+                cameraPosition.y = GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.StandingViewOffset);
+                playerCamera.transform.localPosition = cameraPosition;
+                pitch = NormalizePitch(playerCamera.transform.localEulerAngles.x);
+            }
+
             LockCursor(true);
+        }
+
+        private void OnDisable()
+        {
+            LockCursor(false);
         }
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape)) LockCursor(false);
-            if (Input.GetMouseButtonDown(0)) LockCursor(true);
-            if (cursorLocked) HandleLook();
-            HandleMovement();
-            HandleCrouch();
+            float deltaTime = Mathf.Min(Time.deltaTime, 0.1f);
+
+            if (Input.GetKeyDown(KeyCode.Escape))
+                LockCursor(false);
+            if (Input.GetMouseButtonDown(0))
+                LockCursor(true);
+
+            if (cursorLocked)
+                HandleLook();
+
+            bool jumpHeld = Input.GetKey(KeyCode.Space);
+            bool jumpPressed = jumpHeld && !jumpWasHeld;
+            jumpWasHeld = jumpHeld;
+
+            UpdateCrouch(deltaTime);
+            SimulateMovement(deltaTime, jumpPressed);
         }
 
         private void LockCursor(bool value)
@@ -61,69 +103,192 @@ namespace CounterStrikeMemories.Player
 
         private void HandleLook()
         {
-            if (playerCamera == null) return;
+            if (playerCamera == null)
+                return;
+
             float mouseX = Input.GetAxisRaw("Mouse X") * mouseSensitivity;
             float mouseY = Input.GetAxisRaw("Mouse Y") * mouseSensitivity;
+
             transform.Rotate(Vector3.up, mouseX, Space.Self);
             pitch = Mathf.Clamp(pitch - mouseY, minimumPitch, maximumPitch);
             playerCamera.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
         }
 
-        private void HandleMovement()
+        private void UpdateCrouch(float deltaTime)
         {
-            bool grounded = character.isGrounded;
-            Vector2 input = Vector2.ClampMagnitude(
-                new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")), 1f);
+            bool wantsCrouch = Input.GetKey(KeyCode.LeftControl);
+            float targetHeight = wantsCrouch ? CrouchingHeightMeters : StandingHeightMeters;
+
+            if (!wantsCrouch && character.height < StandingHeightMeters - 0.001f && !HasStandingClearance())
+                targetHeight = CrouchingHeightMeters;
+
+            float transitionSpeed = (StandingHeightMeters - CrouchingHeightMeters) /
+                                    Mathf.Max(duckTransitionSeconds, 0.05f);
+            character.height = Mathf.MoveTowards(character.height, targetHeight, transitionSpeed * deltaTime);
+            character.center = Vector3.up * (character.height * 0.5f);
+            crouching = character.height < StandingHeightMeters - 0.001f || wantsCrouch;
+
+            if (playerCamera == null)
+                return;
+
+            float crouchT = Mathf.InverseLerp(CrouchingHeightMeters, StandingHeightMeters, character.height);
+            float eyeHeight = Mathf.Lerp(
+                GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.CrouchingViewOffset),
+                GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.StandingViewOffset),
+                crouchT);
+
+            Vector3 localPosition = playerCamera.transform.localPosition;
+            localPosition.y = eyeHeight;
+            playerCamera.transform.localPosition = localPosition;
+        }
+
+        private bool HasStandingClearance()
+        {
+            float queryRadius = Mathf.Max(0.01f, character.radius - character.skinWidth);
+            Vector3 feet = transform.position;
+            Vector3 bottom = feet + Vector3.up * (character.radius + character.skinWidth + 0.01f);
+            Vector3 top = feet + Vector3.up * (StandingHeightMeters - queryRadius);
+
+            Collider[] overlaps = Physics.OverlapCapsule(
+                bottom,
+                top,
+                queryRadius,
+                collisionMask,
+                QueryTriggerInteraction.Ignore);
+
+            for (int i = 0; i < overlaps.Length; i++)
+            {
+                Collider other = overlaps[i];
+                if (other == null || other == character || other.transform.IsChildOf(transform))
+                    continue;
+                if (!other.isTrigger)
+                    return false;
+            }
+
+            return true;
+        }
+
+        private void SimulateMovement(float deltaTime, bool jumpPressed)
+        {
+            if (deltaTime <= 0f)
+                return;
+
+            bool grounded = character.isGrounded || (lastCollisionFlags & CollisionFlags.Below) != 0;
+            Vector2 input = new Vector2(
+                Input.GetAxisRaw("Horizontal"),
+                Input.GetAxisRaw("Vertical"));
+            input = Vector2.ClampMagnitude(input, 1f);
+
+            if (crouching)
+                input *= crouchMoveScale;
+            if (Input.GetKey(KeyCode.LeftShift))
+                input *= walkSpeedScale;
+
             Vector3 wishDirection = transform.right * input.x + transform.forward * input.y;
-            wishDirection.y = 0f;
-            if (wishDirection.sqrMagnitude > 1f) wishDirection.Normalize();
-            float wishSpeed = (Input.GetKey(KeyCode.LeftShift) ? runSpeed : walkSpeed) * input.magnitude;
+            wishDirection = Vector3.ProjectOnPlane(wishDirection, Vector3.up);
+            if (wishDirection.sqrMagnitude > 1f)
+                wishDirection.Normalize();
+
+            float wishSpeed = maximumSpeed * input.magnitude;
 
             if (grounded)
             {
-                ApplyFriction();
-                Accelerate(wishDirection, wishSpeed, groundAcceleration);
-                if (verticalVelocity < 0f) verticalVelocity = -2f;
-                if (Input.GetKeyDown(KeyCode.Space) && !Input.GetKey(KeyCode.LeftControl))
-                    verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+                if (verticalVelocity < 0f)
+                    verticalVelocity = 0f;
+
+                ApplyGroundFriction(deltaTime);
+                AccelerateGround(wishDirection, wishSpeed, deltaTime);
+
+                if (jumpPressed)
+                {
+                    verticalVelocity = jumpVelocity;
+                    grounded = false;
+                }
             }
             else
             {
-                Accelerate(wishDirection, wishSpeed, airAcceleration);
-                verticalVelocity += gravity * Time.deltaTime;
+                AccelerateAir(wishDirection, wishSpeed, deltaTime);
             }
-            character.Move((planarVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
+
+            if (!grounded)
+                verticalVelocity -= gravity * deltaTime;
+
+            Vector3 velocityMeters = (planarVelocity + Vector3.up * verticalVelocity) *
+                                     GoldSrcMovementConstants.MetersPerUnit;
+            lastCollisionFlags = character.Move(velocityMeters * deltaTime);
+
+            if ((lastCollisionFlags & CollisionFlags.Above) != 0 && verticalVelocity > 0f)
+                verticalVelocity = 0f;
+            if ((lastCollisionFlags & CollisionFlags.Below) != 0 && verticalVelocity < 0f)
+                verticalVelocity = 0f;
         }
 
-        private void ApplyFriction()
+        private void ApplyGroundFriction(float deltaTime)
         {
             float speed = planarVelocity.magnitude;
-            if (speed < 0.001f) { planarVelocity = Vector3.zero; return; }
+            if (speed < 1f)
+            {
+                planarVelocity = Vector3.zero;
+                return;
+            }
+
             float control = Mathf.Max(speed, stopSpeed);
-            float newSpeed = Mathf.Max(speed - control * groundFriction * Time.deltaTime, 0f);
+            float drop = control * groundFriction * deltaTime;
+            float newSpeed = Mathf.Max(speed - drop, 0f);
             planarVelocity *= newSpeed / speed;
         }
 
-        private void Accelerate(Vector3 direction, float wishSpeed, float acceleration)
+        private void AccelerateGround(Vector3 wishDirection, float wishSpeed, float deltaTime)
         {
-            if (wishSpeed <= 0f || direction.sqrMagnitude < 0.0001f) return;
-            float addSpeed = wishSpeed - Vector3.Dot(planarVelocity, direction);
-            if (addSpeed <= 0f) return;
-            float amount = Mathf.Min(acceleration * Time.deltaTime * wishSpeed, addSpeed);
-            planarVelocity += direction * amount;
+            if (wishSpeed <= 0f || wishDirection.sqrMagnitude < 0.0001f)
+                return;
+
+            float currentSpeed = Vector3.Dot(planarVelocity, wishDirection);
+            float addSpeed = wishSpeed - currentSpeed;
+            if (addSpeed <= 0f)
+                return;
+
+            float accelerationSpeed = groundAcceleration * deltaTime * wishSpeed;
+            accelerationSpeed = Mathf.Min(accelerationSpeed, addSpeed);
+            planarVelocity += wishDirection * accelerationSpeed;
         }
 
-        private void HandleCrouch()
+        private void AccelerateAir(Vector3 wishDirection, float wishSpeed, float deltaTime)
         {
-            bool crouching = Input.GetKey(KeyCode.LeftControl);
-            float targetHeight = crouching ? crouchingHeight : standingHeight;
-            character.height = Mathf.MoveTowards(character.height, targetHeight, heightChangeSpeed * Time.deltaTime);
-            character.center = Vector3.up * (character.height * 0.5f);
-            if (playerCamera == null) return;
-            float targetY = crouching ? standingCameraY * (crouchingHeight / standingHeight) : standingCameraY;
-            Vector3 local = playerCamera.transform.localPosition;
-            local.y = Mathf.MoveTowards(local.y, targetY, heightChangeSpeed * Time.deltaTime);
-            playerCamera.transform.localPosition = local;
+            if (wishSpeed <= 0f || wishDirection.sqrMagnitude < 0.0001f)
+                return;
+
+            float cappedWishSpeed = Mathf.Min(wishSpeed, airWishSpeedCap);
+            float currentSpeed = Vector3.Dot(planarVelocity, wishDirection);
+            float addSpeed = cappedWishSpeed - currentSpeed;
+            if (addSpeed <= 0f)
+                return;
+
+            // GoldSrc caps the directional wish speed at 30 units, but calculates
+            // acceleration from the original wish speed. Preserve that distinction.
+            float accelerationSpeed = groundAcceleration * wishSpeed * deltaTime;
+            accelerationSpeed = Mathf.Min(accelerationSpeed, addSpeed);
+            planarVelocity += wishDirection * accelerationSpeed;
+        }
+
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            if (hit.normal.y > 0.7f)
+                return;
+
+            Vector3 wallNormal = Vector3.ProjectOnPlane(hit.normal, Vector3.up);
+            if (wallNormal.sqrMagnitude < 0.0001f)
+                return;
+
+            wallNormal.Normalize();
+            float intoWall = Vector3.Dot(planarVelocity, wallNormal);
+            if (intoWall < 0f)
+                planarVelocity -= wallNormal * intoWall;
+        }
+
+        private static float NormalizePitch(float value)
+        {
+            return value > 180f ? value - 360f : value;
         }
     }
 }
