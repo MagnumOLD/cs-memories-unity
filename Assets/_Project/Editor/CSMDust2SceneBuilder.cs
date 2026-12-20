@@ -124,7 +124,7 @@ namespace CounterStrikeMemories.Editor
             CSMGoldSrcBspCollisionWorld collisionWorld = mapRoot.AddComponent<CSMGoldSrcBspCollisionWorld>();
             if (!collisionWorld.Configure(collisionData))
             {
-                DestroyImmediate(mapRoot);
+                UnityEngine.Object.DestroyImmediate(mapRoot);
                 Debug.LogError("Cannot build de_dust2_REFERENCE_PREVIEW: " + collisionWorld.InitializationError);
                 return;
             }
@@ -187,7 +187,7 @@ namespace CounterStrikeMemories.Editor
                 "; inline brush entities: " + inlineEntityCount +
                 "; hidden trigger renderers: " + hiddenTriggerRendererCount +
                 ". Inline transforms are identity only because this Dust2 BSP has zero model pivots and no entity origin/angle keys. " +
-                "Brush collision and gameplay behavior remain separate tasks.");
+                "The source-hash-verified clipnode query is attached; PlayerController movement integration and breakable behavior remain pending.");
         }
 
         [MenuItem("Counter-Strike Memories/Validate de_dust2 Local Reference Preview")]
@@ -216,8 +216,10 @@ namespace CounterStrikeMemories.Editor
             else
             {
                 CSMGoldSrcBspCollisionWorld collisionWorld = mapRoot.GetComponent<CSMGoldSrcBspCollisionWorld>();
-                if (collisionWorld == null || !collisionWorld.IsInitialized)
-                    errors.Add("The source-hash-verified GoldSrc clipnode collision query component is missing or not initialized.");
+                if (collisionWorld == null)
+                    errors.Add("The source-hash-verified GoldSrc clipnode collision query component is missing.");
+                else if (!collisionWorld.Initialize())
+                    errors.Add("The GoldSrc clipnode collision query could not initialize: " + collisionWorld.InitializationError);
             }
 
             int meshCount = 0;
@@ -297,7 +299,7 @@ namespace CounterStrikeMemories.Editor
                     "; inline brush meshes: " + inlineMeshCount +
                     "; GoldSrc clipnode collision: initialized" +
                     "; textured material slots: " + texturedMaterialSlotCount + "/" + materialSlotCount +
-                    ". This does not validate GoldSrc player hulls, map entities, lighting, or Play Mode gameplay.");
+                    ". This does not execute player hull traces or validate movement, breakable behavior, lighting, or Play Mode gameplay.");
             else
             {
                 foreach (string error in errors)
