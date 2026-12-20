@@ -179,5 +179,5 @@ The discussed two-day target for the initial prototype is a short-term milestone
 
 
 ### Production-scene integration tooling
-- [x] Add a guarded local production-scene builder that promotes the validated BSP reference preview, creates/loads match rules, and reuses the source-measured gameplay-layout builder for 40 spawns, two bombsites, two buy zones, C4 objective, and manager wiring. The generated scene remains local-only because it references original-derived local assets.
+- [x] Add `CSMDust2ProductionSceneBuilder`: a guarded local production-scene builder that promotes the validated BSP reference preview, creates/loads match rules, and reuses the source-measured gameplay-layout builder for 40 spawns, two bombsites, two buy zones, C4 objective, and manager wiring. The generated scene remains local-only because it references original-derived local assets.
 - [ ] Run the production-scene builder and its structural validator in Unity Editor; verify all imported geometry, entities, collision data, and scene references. Unity Editor execution is not available in the current automation environment.

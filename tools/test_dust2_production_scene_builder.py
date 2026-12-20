@@ -27,6 +27,10 @@ for token in (
     "GetComponentsInChildren<CSMBuyZone>(true).Length != 2",
     "Refusing to overwrite the existing de_dust2 production scene",
     "local-only",
+    "ValidateObjectReferenceArray(managerData, \"spawnPoints\", 40, errors)",
+    "HasBombsite(sites, \"A\")",
+    "20 T and 20 CT spawn points",
+    "C4 objective is not wired back to CSMMatchManager",
 ):
     if token not in builder:
         errors.append(f"Production scene builder is missing: {token}")

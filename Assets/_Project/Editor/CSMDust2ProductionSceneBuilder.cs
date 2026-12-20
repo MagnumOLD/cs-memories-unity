@@ -52,6 +52,8 @@ namespace CounterStrikeMemories.Editor
                 preview = EditorSceneManager.OpenScene(PreviewScenePath, OpenSceneMode.Additive);
 
             Scene production = default;
+            Scene previousActive = SceneManager.GetActiveScene();
+            bool productionSaved = false;
             try
             {
                 GameObject sourceRoot = FindRoot(preview, PreviewRootName);
@@ -80,6 +82,7 @@ namespace CounterStrikeMemories.Editor
                 mapRoot.transform.SetParent(null, false);
 
                 EditorSceneManager.SaveScene(production, ProductionScenePath);
+                productionSaved = true;
                 SceneManager.SetActiveScene(production);
 
                 // Reuse the established source-measured layout builder; it guards
@@ -106,7 +109,14 @@ namespace CounterStrikeMemories.Editor
                 if (openedPreviewHere && preview.IsValid() && preview.isLoaded)
                     EditorSceneManager.CloseScene(preview, true);
                 if (production.IsValid() && production.isLoaded)
-                    SceneManager.SetActiveScene(production);
+                {
+                    if (productionSaved)
+                        SceneManager.SetActiveScene(production);
+                    else
+                        EditorSceneManager.CloseScene(production, true);
+                }
+                if (!productionSaved && previousActive.IsValid() && previousActive.isLoaded)
+                    SceneManager.SetActiveScene(previousActive);
             }
         }
 
@@ -207,20 +217,56 @@ namespace CounterStrikeMemories.Editor
 
             if (manager == null || manager.Rules == null)
                 errors.Add("CSMMatchManager or its CSMMatchRules asset is missing.");
+            else
+            {
+                SerializedObject managerData = new SerializedObject(manager);
+                ValidateObjectReferenceArray(managerData, "spawnPoints", 40, errors);
+                ValidateObjectReferenceArray(managerData, "bombSites", 2, errors);
+                ValidateObjectReferenceArray(managerData, "buyZones", 2, errors);
+            }
 
             GameObject gameplayRoot = FindRoot(scene, GameplayRootName);
             if (gameplayRoot == null)
                 errors.Add("Source-measured gameplay entity root is missing.");
             else
             {
-                if (gameplayRoot.GetComponentsInChildren<CSMSpawnPoint>(true).Length != 40)
+                CSMSpawnPoint[] spawns = gameplayRoot.GetComponentsInChildren<CSMSpawnPoint>(true);
+                CSMBombSite[] sites = gameplayRoot.GetComponentsInChildren<CSMBombSite>(true);
+                CSMBuyZone[] zones = gameplayRoot.GetComponentsInChildren<CSMBuyZone>(true);
+                CSMBombObjective objective = gameplayRoot.GetComponentInChildren<CSMBombObjective>(true);
+                if (spawns.Length != 40)
                     errors.Add("Production scene must contain 40 source-measured spawn points.");
-                if (gameplayRoot.GetComponentsInChildren<CSMBombSite>(true).Length != 2)
-                    errors.Add("Production scene must contain two bombsites.");
-                if (gameplayRoot.GetComponentsInChildren<CSMBuyZone>(true).Length != 2)
+                int terrorists = 0, counterTerrorists = 0;
+                foreach (CSMSpawnPoint spawn in spawns)
+                {
+                    if (spawn.Team == CSMTeam.Terrorists) terrorists++;
+                    if (spawn.Team == CSMTeam.CounterTerrorists) counterTerrorists++;
+                }
+                if (terrorists != 20 || counterTerrorists != 20)
+                    errors.Add("Production scene must contain 20 T and 20 CT spawn points.");
+                if (sites.Length != 2 || !HasBombsite(sites, "A") || !HasBombsite(sites, "B"))
+                    errors.Add("Production scene must contain bombsites A and B.");
+                if (zones.Length != 2)
                     errors.Add("Production scene must contain two buy zones.");
-                if (gameplayRoot.GetComponentInChildren<CSMBombObjective>(true) == null)
+                int tZones = 0, ctZones = 0;
+                foreach (CSMBuyZone zone in zones)
+                {
+                    if (zone.Team == CSMTeam.Terrorists) tZones++;
+                    if (zone.Team == CSMTeam.CounterTerrorists) ctZones++;
+                }
+                if (tZones != 1 || ctZones != 1)
+                    errors.Add("Production scene must contain one buy zone per team.");
+                if (objective == null)
                     errors.Add("Production scene must contain its C4 objective.");
+                else if (manager != null)
+                {
+                    SerializedObject objectiveData = new SerializedObject(objective);
+                    if (objectiveData.FindProperty("match").objectReferenceValue != manager)
+                        errors.Add("C4 objective is not wired back to CSMMatchManager.");
+                    SerializedObject managerData = new SerializedObject(manager);
+                    if (managerData.FindProperty("bomb").objectReferenceValue != objective)
+                        errors.Add("CSMMatchManager is not wired to the generated C4 objective.");
+                }
             }
 
             if (errors.Count == 0)
@@ -229,6 +275,27 @@ namespace CounterStrikeMemories.Editor
             foreach (string error in errors)
                 Debug.LogError(error);
             return false;
+        }
+
+        private static bool HasBombsite(CSMBombSite[] sites, string id)
+        {
+            foreach (CSMBombSite site in sites)
+                if (site != null && site.SiteId == id)
+                    return true;
+            return false;
+        }
+
+        private static void ValidateObjectReferenceArray(SerializedObject serialized, string propertyName, int expectedCount, List<string> errors)
+        {
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property == null || !property.isArray || property.arraySize != expectedCount)
+            {
+                errors.Add("CSMMatchManager array " + propertyName + " must contain " + expectedCount + " references.");
+                return;
+            }
+            for (int i = 0; i < property.arraySize; i++)
+                if (property.GetArrayElementAtIndex(i).objectReferenceValue == null)
+                    errors.Add("CSMMatchManager array " + propertyName + " contains a missing reference at index " + i + ".");
         }
 
         private static CSMMatchManager FindMatchManager(Scene scene)
