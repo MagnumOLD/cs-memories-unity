@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "map": "de_dust2",
+  "source_sha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286",
+  "method": {
+    "route_sampling_spacing_gu": 16,
+    "lateral_sampling_step_gu": 4,
+    "maximum_lateral_probe_gu": 256,
+    "standing_player_hull": 1,
+    "crouched_player_hull": 3,
+    "world_hull_1_root": 0,
+    "world_hull_3_root": 4521
+  },
+  "limitations": [
+    "Equivalent width is 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center; it is a sampled estimate, not a direct polygon-to-polygon measurement.",
+    "Dynamic func_breakable models, jumps, ladders, floor-following corrections, and player movement are not simulated.",
+    "Route centerlines are provisional median graph paths, not verified player trajectories."
+  ],
+  "routes": {
+    "info_player_start_to_A": {
+      "sample_count": 111,
+      "standing_clear_samples": 111,
+      "crouched_clear_samples": 111,
+      "equivalent_corridor_width_gu": {"min": 72, "p10": 220, "median": 276, "p90": 468},
+      "narrowest_sample": {"point_goldsrc_gu": [1304, 2744, 152], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 16, "right_center_clearance_gu": 24, "equivalent_corridor_width_gu": 72}
+    },
+    "info_player_start_to_B": {
+      "sample_count": 133,
+      "standing_clear_samples": 133,
+      "crouched_clear_samples": 133,
+      "equivalent_corridor_width_gu": {"min": 80, "p10": 212, "median": 316, "p90": 468},
+      "narrowest_sample": {"point_goldsrc_gu": [-1300.8, 2177.6, 40], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 12, "right_center_clearance_gu": 36, "equivalent_corridor_width_gu": 80}
+    },
+    "info_player_deathmatch_to_A": {
+      "sample_count": 319,
+      "standing_clear_samples": 319,
+      "crouched_clear_samples": 319,
+      "equivalent_corridor_width_gu": {"min": 72, "p10": 224, "median": 316, "p90": 544},
+      "narrowest_sample": {"point_goldsrc_gu": [1304, 2744, 152], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 16, "right_center_clearance_gu": 24, "equivalent_corridor_width_gu": 72}
+    },
+    "info_player_deathmatch_to_B": {
+      "sample_count": 321,
+      "standing_clear_samples": 321,
+      "crouched_clear_samples": 321,
+      "equivalent_corridor_width_gu": {"min": 80, "p10": 220, "median": 292, "p90": 352},
+      "narrowest_sample": {"point_goldsrc_gu": [-1300.8, 2177.6, 40], "standing_clear": true, "crouched_clear": true, "left_center_clearance_gu": 12, "right_center_clearance_gu": 36, "equivalent_corridor_width_gu": 80}
+    }
+  }
+}

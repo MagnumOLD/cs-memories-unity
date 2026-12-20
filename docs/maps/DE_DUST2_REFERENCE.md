@@ -111,6 +111,34 @@ A static route estimate was generated from the approved BSP collision hull 1:
 
 The route reference file `Assets/_Project/Data/Maps/de_dust2_RouteReference.json` stores representative median spawn-to-site centerlines as GoldSrc coordinates and shortest/longest distance bounds. These are coarse static graph estimates, not measured player paths, round timings, original bot navigation, or proof of exact route equivalence. The graph does not model jump arcs, ladder traversal, dynamic doors, player acceleration, weapon use, or bot decisions. The values are useful for locating and checking broad map corridors during independent geometry authoring; exact clearances, stairs, ramps, sightlines, and runtime traversal remain to be verified.
 
+## Sampled route corridor clearances
+
+The provisional median routes were sampled again against the original world-model clip hulls to identify likely narrow cross-sections and confirm that the sampled centerlines accommodate the reference player dimensions.
+
+GoldSrc hull roles are not interchangeable: **hull 1 is the standing player**, **hull 2 is the large-monster hull**, and **hull 3 is the crouching player**. The clearance pass therefore compares hulls 1 and 3; hull 2 is deliberately excluded. See the [GoldSrc hull reference](https://gamer-lab.com/eng/lesson_goldsrc/Metod_borbi_s_oshibkoy_utechki) and [Valve shared movement source](https://github.com/ValveSoftware/halflife/blob/master/ricochet/pm_shared/pm_shared.c).
+
+Method:
+- Sample each representative median route at no more than 16 GU intervals.
+- At each sample, probe laterally in 4 GU increments against the standing-player clip hull.
+- Report an equivalent corridor width: 32 GU standing-player hull width plus the contiguous left/right travel available to the player-hull center.
+- Check each route centerline sample against both standing hull 1 and crouching hull 3.
+- Source identity remains bound to the approved BSP SHA-256. The original BSP is not included in the repository.
+
+| Team | Site | Samples | Standing clear | Crouched clear | Minimum equivalent width |
+|---|---|---:|---:|---:|---:|
+| CT | A | 111 | 111 | 111 | 72 GU (1.8288 m) |
+| CT | B | 133 | 133 | 133 | 80 GU (2.0320 m) |
+| T | A | 319 | 319 | 319 | 72 GU (1.8288 m) |
+| T | B | 321 | 321 | 321 | 80 GU (2.0320 m) |
+
+The narrowest sampled cross-sections occur near GoldSrc coordinates:
+- CT/T route to A: (1304, 2744, 152)
+- CT/T route to B: approximately (-1301, 2178, 40)
+
+These are **bottleneck candidates**, not claims that the route centerlines or the listed widths are exact map-wide measurements. The width is inferred from sampled player-center movement through the hull-expanded collision tree, not measured directly between render polygons. The analysis does not include dynamic `func_breakable` inline models, jump arcs, ladders, floor-following corrections, or player acceleration. It also does not prove that no narrower alternate path exists away from the four sampled median routes.
+
+The machine-readable summary is `Assets/_Project/Data/Maps/de_dust2_CorridorClearanceReference.json`; the reproducible local-only-BSP tool is `tools/analyze_dust2_route_clearance.py`. The tool rejects a BSP whose SHA-256 differs from the approved source. Neither file contains original BSP geometry or proprietary textures.
+
 ## Local reference extraction
 
 The approved source was revalidated with:

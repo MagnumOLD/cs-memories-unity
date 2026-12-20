@@ -118,5 +118,26 @@ for route in routes["routes"].values():
     for point in route["median_route_waypoints_goldsrc_gu"]:
         assert len(point) == 3 and all(math.isfinite(float(v)) for v in point)
 
-print("de_dust2 verified BSP bounds, layout coordinates, route-reference integrity and GoldSrc-to-Unity conversions passed.")
+
+clearance = json.loads((ROOT / "Assets/_Project/Data/Maps/de_dust2_CorridorClearanceReference.json").read_text(encoding="utf-8"))
+clearance_tool = ROOT / "tools/analyze_dust2_route_clearance.py"
+import ast
+ast.parse(clearance_tool.read_text(encoding="utf-8"))
+assert clearance["source_sha256"] == layout["source"]["sha256"]
+assert clearance["method"]["standing_player_hull"] == 1
+assert clearance["method"]["crouched_player_hull"] == 3
+assert clearance["method"]["route_sampling_spacing_gu"] == 16
+assert clearance["method"]["lateral_sampling_step_gu"] == 4
+assert set(clearance["routes"]) == set(routes["routes"])
+for route_key, result in clearance["routes"].items():
+    assert result["sample_count"] > 0
+    assert result["standing_clear_samples"] == result["sample_count"]
+    assert result["crouched_clear_samples"] == result["sample_count"]
+    widths = result["equivalent_corridor_width_gu"]
+    assert widths["min"] <= widths["p10"] <= widths["median"] <= widths["p90"]
+    assert widths["min"] >= 32
+    point = result["narrowest_sample"]["point_goldsrc_gu"]
+    assert len(point) == 3 and all(math.isfinite(float(value)) for value in point)
+
+print("de_dust2 verified BSP bounds, layout coordinates, route references, player-hull corridor clearance data and GoldSrc-to-Unity conversions passed.")
 print("This checks recorded data and arithmetic only; it does not compile Unity or test gameplay.")

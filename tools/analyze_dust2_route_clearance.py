@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Measure sampled route cross-section clearance in a GoldSrc BSP v30 map."""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+import math
+import struct
+from pathlib import Path
+
+EXPECTED_SHA256 = "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286"
+LUMP_NAMES = ("entities", "planes", "textures", "vertices", "visibility", "nodes", "texinfo", "faces", "lighting", "clipnodes", "leaves", "marksurfaces", "edges", "surfedges", "models")
+
+
+def read_collision_data(path: Path):
+    raw = path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != EXPECTED_SHA256:
+        raise ValueError(f"BSP SHA-256 mismatch: {digest}")
+    version, = struct.unpack_from("<i", raw, 0)
+    if version != 30:
+        raise ValueError(f"Expected GoldSrc BSP v30, got {version}")
+    lumps = {}
+    for index, name in enumerate(LUMP_NAMES):
+        offset, size = struct.unpack_from("<ii", raw, 4 + index * 8)
+        if offset < 124 or size < 0 or offset + size > len(raw):
+            if size == 0 and offset == 0:
+                lumps[name] = b""
+                continue
+            raise ValueError(f"Invalid {name} lump range")
+        lumps[name] = raw[offset:offset + size]
+    planes = list(struct.iter_unpack("<3ffi", lumps["planes"]))
+    clipnodes = list(struct.iter_unpack("<i2h", lumps["clipnodes"]))
+    models = list(struct.iter_unpack("<9f7i", lumps["models"]))
+    if not models:
+        raise ValueError("BSP has no world model")
+    return digest, planes, clipnodes, models
+
+
+class ClipHull:
+    def __init__(self, planes, clipnodes, root: int):
+        if root < 0 or root >= len(clipnodes):
+            raise ValueError(f"Invalid world clip-hull root: {root}")
+        self.planes, self.clipnodes, self.root = planes, clipnodes, root
+
+    def contents(self, point):
+        node = self.root
+        depth = 0
+        while node >= 0:
+            if depth > 128:
+                raise ValueError("Clipnode traversal exceeded safe depth")
+            plane_index, child_front, child_back = self.clipnodes[node]
+            nx, ny, nz, distance, _ = self.planes[plane_index]
+            side = point[0] * nx + point[1] * ny + point[2] * nz - distance
+            node = child_front if side >= 0 else child_back
+            depth += 1
+        return node
+
+    def is_clear(self, point):
+        return self.contents(point) != -2  # GoldSrc CONTENTS_SOLID
+
+
+def sample_polyline(points, spacing: float):
+    samples = []
+    for start, end in zip(points, points[1:]):
+        delta = [end[i] - start[i] for i in range(3)]
+        length = math.sqrt(sum(value * value for value in delta))
+        divisions = max(1, math.ceil(length / spacing))
+        for step in range(divisions):
+            fraction = step / divisions
+            samples.append(tuple(start[i] + delta[i] * fraction for i in range(3)))
+    samples.append(tuple(points[-1]))
+    return samples
+
+
+def contiguous_center_clearance(hull, point, perpendicular, sign, max_distance=256, step=4):
+    clearance = 0
+    for distance in range(step, max_distance + 1, step):
+        candidate = (point[0] + perpendicular[0] * sign * distance,
+                     point[1] + perpendicular[1] * sign * distance, point[2])
+        if not hull.is_clear(candidate):
+            break
+        clearance = distance
+    return clearance
+
+
+def analyze_route(route, standing_hull, crouched_hull):
+    waypoints = route["median_route_waypoints_goldsrc_gu"]
+    if len(waypoints) < 2:
+        raise ValueError("A route must contain at least two waypoints")
+    samples = sample_polyline(waypoints, spacing=16.0)
+    measurements = []
+    for index, point in enumerate(samples):
+        if index == 0:
+            dx, dy = waypoints[1][0] - waypoints[0][0], waypoints[1][1] - waypoints[0][1]
+        elif index == len(samples) - 1:
+            dx, dy = waypoints[-1][0] - waypoints[-2][0], waypoints[-1][1] - waypoints[-2][1]
+        else:
+            dx = samples[index + 1][0] - samples[index - 1][0]
+            dy = samples[index + 1][1] - samples[index - 1][1]
+        horizontal_length = math.hypot(dx, dy)
+        if horizontal_length < 1e-6:
+            continue
+        perpendicular = (-dy / horizontal_length, dx / horizontal_length)
+        standing_clear = standing_hull.is_clear(point)
+        crouched_clear = crouched_hull.is_clear(point)
+        left = contiguous_center_clearance(standing_hull, point, perpendicular, 1) if standing_clear else 0
+        right = contiguous_center_clearance(standing_hull, point, perpendicular, -1) if standing_clear else 0
+        measurements.append({
+            "point_goldsrc_gu": [round(value, 2) for value in point],
+            "standing_clear": standing_clear,
+            "crouched_clear": crouched_clear,
+            "left_center_clearance_gu": left,
+            "right_center_clearance_gu": right,
+            "equivalent_corridor_width_gu": left + right + 32,
+        })
+    standing_samples = [item for item in measurements if item["standing_clear"]]
+    widths = sorted(item["equivalent_corridor_width_gu"] for item in standing_samples)
+
+    def percentile(fraction):
+        return widths[round((len(widths) - 1) * fraction)] if widths else None
+
+    narrowest = sorted(standing_samples, key=lambda item: item["equivalent_corridor_width_gu"])
+    return {
+        "sample_count": len(measurements),
+        "standing_clear_samples": sum(item["standing_clear"] for item in measurements),
+        "crouched_clear_samples": sum(item["crouched_clear"] for item in measurements),
+        "equivalent_corridor_width_gu": {
+            "min": min(widths) if widths else None,
+            "p10": percentile(0.10),
+            "median": percentile(0.50),
+            "p90": percentile(0.90),
+        },
+        "narrowest_sample": narrowest[0] if narrowest else None,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("bsp", type=Path, help="Approved local original de_dust2 BSP")
+    parser.add_argument("routes", type=Path, help="Project route-reference JSON")
+    parser.add_argument("-o", "--output", type=Path, required=True)
+    args = parser.parse_args()
+    digest, planes, clipnodes, models = read_collision_data(args.bsp)
+    standing_root, crouched_root = models[0][10], models[0][12]
+    standing_hull = ClipHull(planes, clipnodes, standing_root)
+    crouched_hull = ClipHull(planes, clipnodes, crouched_root)
+    route_data = json.loads(args.routes.read_text(encoding="utf-8"))
+    result = {
+        "schema_version": 1,
+        "map": "de_dust2",
+        "source_sha256": digest,
+        "method": {
+            "route_sampling_spacing_gu": 16,
+            "lateral_sampling_step_gu": 4,
+            "maximum_lateral_probe_gu": 256,
+            "standing_player_hull": 1,
+            "crouched_player_hull": 3,
+            "world_hull_1_root": standing_root,
+            "world_hull_3_root": crouched_root,
+        },
+        "limitations": [
+            "Equivalent width is 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center; it is a sampled estimate, not a direct polygon-to-polygon measurement.",
+            "Dynamic func_breakable models, jumps, ladders, floor-following corrections, and player movement are not simulated.",
+            "Route centerlines are provisional median graph paths, not verified player trajectories.",
+        ],
+        "routes": {key: analyze_route(value, standing_hull, crouched_hull)
+                   for key, value in route_data["routes"].items()},
+    }
+    args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({key: value["equivalent_corridor_width_gu"]
+                      for key, value in result["routes"].items()}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
