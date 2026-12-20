@@ -14,7 +14,7 @@ MODULE = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(MODULE)
 
 def make_mdl():
-    data = bytearray(940)
+    data = bytearray(944)
     data[0:4] = b"IDST"
     struct.pack_into("<i", data, 4, 10)
     data[8:72] = b"v_test.mdl".ljust(64, b"\0")
@@ -55,20 +55,20 @@ def make_mdl():
 
     # One embedded texture and one skin-family mapping.
     data[558:622] = b"weapon_skin".ljust(64, b"\0")
-    struct.pack_into("<4i", data, 622, 0, 4, 4, 924)
+    struct.pack_into("<4i", data, 622, 0, 4, 4, 928)
     struct.pack_into("<h", data, 638, 0)
 
     # One root bone.
     data[640:672] = b"root".ljust(32, b"\0")
     struct.pack_into("<i", data, 672, -1)
 
-    # One 10-frame idle sequence; sequence descriptors are 172 bytes.
+    # One 10-frame idle sequence; sequence descriptors are 176 bytes.
     data[752:784] = b"idle".ljust(32, b"\0")
     struct.pack_into("<f", data, 784, 30.0)
     struct.pack_into("<i", data, 808, 10)      # numframes
     struct.pack_into("<i", data, 872, 1)       # numblends
     struct.pack_into("<i", data, 908, 0)       # seqgroup
-    data[924:940] = bytes(range(16))
+    data[928:944] = bytes(range(16))
     return bytes(data)
 
 class StudioModelInspectorTests(unittest.TestCase):
