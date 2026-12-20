@@ -94,7 +94,8 @@ namespace CounterStrikeMemories.Editor
                     "Speed Marker " + (i * 250) + " GU",
                     new Vector3(3.2f, 0.025f, z),
                     new Vector3(0.12f, 0.05f, 0.5f),
-                    material);
+                    material,
+                    false);
             }
         }
 
@@ -170,7 +171,7 @@ namespace CounterStrikeMemories.Editor
         {
             // The platform straddles the floor boundary so the player can test the
             // 16 GU forward / 34 GU downward edge-friction probe.
-            Block("Edge Friction Platform", new Vector3(27f, 0.15f, 0f),
+            Block("Edge Friction Platform", new Vector3(27f, 0.15f, 15f),
                 new Vector3(12f, 0.3f, 8f), wall);
         }
 
