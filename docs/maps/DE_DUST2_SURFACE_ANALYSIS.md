@@ -42,6 +42,21 @@ The earlier center-only inventory (14 stair-like clusters / 87 faces, 49 flat pa
 - Stair candidates are connected groups of full-footprint-supported horizontal faces. Adjacent tread centers must differ by 4–24 GU in elevation, projected bounds must be within 3 GU, and centers within 96 GU. A group needs at least three faces and 12 GU total elevation range.
 - Flat-surface patches group full-footprint-supported horizontal faces at matching elevation with nearby projected bounds and centers.
 
+## Inline func_breakable top-surface support
+
+A separate source-hash-bound pass analyzes the ten inline `func_breakable` models using their actual GoldSrc standing-player collision hull (hull 1), rather than treating visible render polygons as walkable support. The approved BSP contains 42 inline brush entities; all 42 model origin vectors are zero and all 42 entities omit `origin`, `angles`, and `angle`, so identity placement is source-verified for this map.
+
+The scan found **19 upward-facing face candidates** across the ten breakable models. Ten face centers pass the standing-hull support check. **Nine faces pass all nine standing-player hull-center probes** (center, four axis offsets and four diagonal offsets at 15 GU). Eight of those faces have a support gap of 1 GU at every probe; one additional face has six of nine probes supported and is not classified as full-footprint-supported. The remaining candidates are lower faces or surfaces obstructed by stacked geometry and do not pass the support test.
+
+The analyzer uses the standing collision hull at each candidate player-center position, starting 36 GU above the face and searching downward in 1 GU increments for up to 18 GU. This is a more appropriate test for these inline solid brushes than probing the render-BSP point hull. The generated JSON contains per-face source coordinates and per-probe support gaps and must remain local-only. Reproduce it with:
+
+```bash
+python tools/analyze_dust2_inline_breakable_surfaces.py /path/to/de_dust2.bsp -o /path/to/local/de_dust2_InlineBreakableSurfaceReference.json
+python tools/test_dust2_inline_breakable_surfaces.py
+```
+
+This is a discrete source-collision candidate inventory, not a continuous proof that every player position is supported, not a simulation of breakable state/trigger behavior, and not a Unity or live CS 1.6 traversal test.
+
 ## Important limitations
 
 - Render polygons are not the GoldSrc player collision clip hull. An upward-facing render surface may be decorative, obstructed, or otherwise non-walkable.

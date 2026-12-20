@@ -29,6 +29,8 @@ jobs:
         run: python tools/test_dust2_route_clearance.py
       - name: Test de_dust2 walkable-surface analyzer
         run: python tools/test_dust2_walkable_surfaces.py
+      - name: Test de_dust2 inline breakable surface analyzer
+        run: python tools/test_dust2_inline_breakable_surfaces.py
       - name: Check local BSP validator syntax
         run: python -m py_compile tools/validate_dust2_reference.py
       - name: Test GoldSrc BSP parser
