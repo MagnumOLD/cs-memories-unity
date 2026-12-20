@@ -117,6 +117,7 @@ No Unity Editor compilation, Play Mode test, Windows player build, or direct CS 
 
 - CS 1.6-specific movement and stamina analysis using ReGameDLL: https://kz-rush.com/ru/page/bhop-physics
 - CS 1.6 fuser2 stamina behavior: https://www.jwchong.com/blog/posts/counter-strike-stamina/
+- CS-specific GoldSrc hull and view offsets (`PM_VEC_VIEW`, `PM_VEC_DUCK_VIEW`, and hull mins): https://github.com/rehlds/ReGameDLL_CS/blob/master/regamedll/pm_shared/pm_shared.h
 - GoldSrc movement implementation, PM_AirAccelerate, PM_Friction, PM_WalkMove and PM_Jump: https://github.com/headcrab-junkyard/OGS/blob/master/goldsrc/pm_shared/pm_shared.c
 - GoldSrc engine defaults, unit scale and distinctions between DLL constants and engine-provided movement cvars: https://bearlikelion.github.io/SUCC/explanation/engine-accuracy/
 - CS 1.6 weapon movement speeds: https://cs-love.net/articles/4659-kak-bystro-begat-v-cs-16.html

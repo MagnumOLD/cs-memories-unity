@@ -14,6 +14,8 @@ namespace CounterStrikeMemories.Player
         public const float StandingHullHeight = 72f;
         public const float CrouchingHullHeight = 36f;
         public const float PlayerHalfWidth = 16f;
+        // CS-specific ReGameDLL offsets: standing hull half-height 36 + PM_VEC_VIEW 17;
+        // crouched hull half-height 18 + PM_VEC_DUCK_VIEW 12.
         public const float StandingViewOffset = 53f;
         public const float CrouchingViewOffset = 30f;
         public const float StepHeight = 18f;

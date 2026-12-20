@@ -21,6 +21,10 @@ assert math.isclose(72 * meters_per_unit, 1.8288, rel_tol=0, abs_tol=1e-4)
 assert math.isclose(36 * meters_per_unit, 0.9144, rel_tol=0, abs_tol=1e-4)
 assert math.isclose(18 * meters_per_unit, 0.4572, rel_tol=0, abs_tol=1e-4)
 assert math.isclose(53 * meters_per_unit, 1.3462, rel_tol=0, abs_tol=1e-4)
+assert constant("StandingViewOffset") == 53.0
+assert constant("CrouchingViewOffset") == 30.0
+assert constant("StandingViewOffset") == 72.0 * 0.5 + 17.0
+assert constant("CrouchingViewOffset") == 36.0 * 0.5 + 12.0
 assert math.isclose(30 * meters_per_unit, 0.762, rel_tol=0, abs_tol=1e-4)
 
 minimum_ground_normal = constant("MinimumWalkableGroundNormal")
