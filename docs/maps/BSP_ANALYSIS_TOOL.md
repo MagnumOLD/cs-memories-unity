@@ -88,7 +88,7 @@ python tools/extract_goldsrc_textures.py de_dust2.bsp \
   --output ReferenceLocal/Textures
 ```
 
-Generated textures and manifests are local reference/import inputs, not distributable project assets. Verify rights before redistribution. This tool does not yet complete the Unity BSP scene importer, brush-entity transforms, collision-hull conversion, or final material setup.
+Generated textures and manifests are local reference/import inputs, not distributable project assets. Verify rights before redistribution. This analyzer does not itself build a Unity scene; the separate local OBJ/MTL exporter, clipnode exporter, and guarded Unity Editor builder provide those steps.
 
 
 ## Verified de_dust2 local conversion result
@@ -102,14 +102,14 @@ The approved source BSP was re-read from the recovered reference artifact and it
 - The world-model OBJ bounds match the source BSP render-vertex bounds after the documented 0.0254 m scale and axis conversion.
 - The entity manifest contains 42 inline brush-model entity references, 40 spawn entities, and 2 bomb-target entities.
 
-The output was kept outside GitHub in the local-only import package. This verifies source extraction and conversion, not the Unity Editor import or final scene. Brush-model entity pivots/origins/angles are not applied to the separate submodel OBJs; the preview builder currently instantiates only the world model. Its render-mesh colliders are inspection-only and are not the GoldSrc player collision hull. Collision-hull conversion, entity transforms, lighting, and Unity scene validation remain pending.
+The output was kept outside GitHub in the local-only import package. This verifies source extraction and conversion, not the Unity Editor import or final production scene. Brush-model entity pivots/origins/angles are preserved and checked; this approved source has zero model pivots and no entity origin/angle transforms, so the preview builder places all 42 inline submodels at identity. The builder attaches metadata to all inline entities, world MeshColliders for preview inspection, and additional MeshColliders to the 10 trigger-only func_breakable models so weapon raycasts are blocked by them. func_illusionary remains non-solid. The original clipnode query, not these MeshColliders, is the player movement collision. Unity scene generation and C# execution remain pending.
 
 
 ## Inline brush submodels in the local preview
 
 The approved Dust2 source audit confirms that all 43 BSP model records have a zero model-origin vector and all 42 inline brush-model entities omit `origin`, `angles`, and `angle`. The preview builder therefore uses identity placement for this specific source only and refuses to build if a future manifest contains a non-zero pivot or entity transform. It imports the 42 inline submodels as separate visual objects; the two `func_bomb_target` and two `func_buyzone` renderers are hidden because they are trigger volumes. Other `func_illusionary` and `func_breakable` geometry is shown for reference, but no breakable behavior or brush collision is implemented.
 
-The preview builder adds render-mesh MeshColliders only to model_00 world geometry for visual inspection. It also attaches a separate `CSMGoldSrcBspCollisionWorld` query component loaded from the local `collision_hulls.bytes` asset. Inline `func_breakable` submodels receive static MeshColliders for weapon-raycast obstruction; `func_illusionary` remains non-solid, and bombsite/buy-zone trigger renderers are hidden. Player movement still uses the original clipnode query, not these preview MeshColliders. The clipnode query is not yet integrated into `CSMPlayerController`, so this is not a final playable map. The Unity Editor is not available in the current development environment; the scene has not been generated or inspected in Unity.
+The preview builder adds render-mesh MeshColliders to model_00 world geometry for inspection and static MeshColliders to inline `func_breakable` models for weapon-raycast obstruction. `func_illusionary` remains non-solid, and bombsite/buy-zone trigger renderers are hidden. It also attaches a separate `CSMGoldSrcBspCollisionWorld` query component loaded from the local `collision_hulls.bytes` asset. `CSMPlayerController` now selects standing/crouched hull traces, multi-plane slide movement, 18 GU step attempts, and 2 GU ground categorization when this component is present. The Unity Editor is not available in the current development environment; the scene has not been generated or inspected in Unity, and no C# compilation or Play Mode movement test has been performed.
 
 
 ## Local import package validation

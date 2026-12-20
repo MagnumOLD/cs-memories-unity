@@ -186,7 +186,7 @@ A Python reference trace validated all 40 player spawns: 40/40 clear and floor-s
 
 The local package is generated outside GitHub and contains OBJ/MTL/TGA reference assets, collision data, manifests, and validation reports. Original BSP/WAD files and derived proprietary assets remain local-only. The public repository contains the importer, analyzers, validators, and Unity integration code, not those assets.
 
-The preview builder now creates world geometry, all inline brush submodels, preview-only world MeshColliders, and a `CSMGoldSrcBspCollisionWorld` component. That component exposes standing/crouched player-center traces, but it is **not yet integrated into `CSMPlayerController`**. Preview MeshColliders are inspection-only and are not the final gameplay collision.
+The preview builder creates world geometry, all 42 inline brush submodels, world MeshColliders, and MeshColliders on the 10 trigger-only `func_breakable` entities for weapon-raycast obstruction. `func_illusionary` remains non-solid, while bombsite/buy-zone trigger renderers are hidden. The map root also carries `CSMGoldSrcBspCollisionWorld`; `CSMPlayerController` now selects standing/crouched clipnode hulls for source-level trace movement, including multi-plane sliding, 18 GU step attempts, and 2 GU ground categorization. Unity compilation and runtime behavior remain unverified. Unity MeshColliders do not resolve player movement on this path.
 
 The Unity Editor is unavailable in the current development environment. The preview scene builder and gameplay-layout builder have not been executed in Unity; no C# Unity compilation, scene inspection, or Play Mode movement test has been performed. The gameplay-layout builder still requires a saved production scene with a configured CSMMatchManager and CSMMatchRules asset.
 
@@ -194,7 +194,7 @@ For the reproducible commands and package validation, see `docs/maps/BSP_ANALYSI
 
 ## Production requirements
 
-1. Finish integrating the source-hash-bound clipnode tracer into player movement, including standing/crouched hull selection, slide movement, step handling, grounding, and breakable collision state.
+1. [x] Integrate the source-hash-bound clipnode tracer into `CSMPlayerController` source movement: standing/crouched hull selection, multi-plane sliding, 18 GU step attempts, and 2 GU ground categorization. Unity compilation and runtime behavior remain unverified.
 2. Build the production Dust2 scene from the imported geometry and source-measured gameplay layout. Preserve original proportions, routes, sightlines, heights, and cover.
 3. Adapt materials, lighting, sky, and environment to Unity while preserving the original visual identity. Keep proprietary source and derived assets local unless redistribution rights are established; commit only importer tooling and project-owned or authorized assets.
 4. Validate the production scene against the approved BSP measurements and local reference. Runtime gameplay testing remains owner-controlled.
@@ -208,4 +208,4 @@ A separate read-only analyzer now inventories upward-facing world-model render p
 
 ## Inline entity keyvalue preservation
 
-The local BSP importer now retains all 218 parsed key/value pairs across the 42 inline brush entities in the entity manifest and attaches those values to preview entity metadata components. Source inspection confirms the ten Dust2 `func_breakable` entities are trigger-only (`spawnflags=1`), with `health=1`, material 2, and explosion magnitude 100; their targetnames link to `tgt_a` or `tgt_b`, the respective `func_bomb_target` target values. These values are preserved verbatim. No bullet-damage behavior is assigned to these breakables because the source spawnflag explicitly marks them as trigger-only. Target dispatch and bomb-explosion behavior remain pending a separate source-grounded implementation.
+The local BSP importer now retains all 218 parsed key/value pairs across the 42 inline brush entities in the entity manifest and attaches those values to preview entity metadata components. Source inspection confirms the ten Dust2 `func_breakable` entities are trigger-only (`spawnflags=1`), with `health=1`, material 2, and explosion magnitude 100; their targetnames link to `tgt_a` or `tgt_b`, the respective `func_bomb_target` target values. These values are preserved verbatim. No bullet-damage behavior is assigned to these breakables because the source spawnflag explicitly marks them as trigger-only; the preview builder adds MeshColliders so they still obstruct weapon raycasts. `func_illusionary` stays non-solid. Target dispatch and bomb-explosion behavior remain pending a separate source-grounded implementation.
