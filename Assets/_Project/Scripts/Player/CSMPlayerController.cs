@@ -226,6 +226,11 @@ namespace CounterStrikeMemories.Player
                                      GoldSrcMovementConstants.MetersPerUnit;
             lastCollisionFlags = character.Move(velocityMeters * deltaTime);
 
+            // Use the CharacterController's resolved displacement for the next frame.
+            // This preserves horizontal motion when stepping up and clips it when blocked.
+            Vector3 resolvedVelocity = character.velocity * GoldSrcMovementConstants.UnitsPerMeter;
+            planarVelocity = new Vector3(resolvedVelocity.x, 0f, resolvedVelocity.z);
+
             if ((lastCollisionFlags & CollisionFlags.Above) != 0 && verticalVelocity > 0f)
                 verticalVelocity = 0f;
             if ((lastCollisionFlags & CollisionFlags.Below) != 0 && verticalVelocity < 0f)
@@ -322,21 +327,6 @@ namespace CounterStrikeMemories.Player
             float accelerationSpeed = groundAcceleration * wishSpeed * deltaTime;
             accelerationSpeed = Mathf.Min(accelerationSpeed, addSpeed);
             planarVelocity += wishDirection * accelerationSpeed;
-        }
-
-        private void OnControllerColliderHit(ControllerColliderHit hit)
-        {
-            if (hit.normal.y > 0.7f)
-                return;
-
-            Vector3 wallNormal = Vector3.ProjectOnPlane(hit.normal, Vector3.up);
-            if (wallNormal.sqrMagnitude < 0.0001f)
-                return;
-
-            wallNormal.Normalize();
-            float intoWall = Vector3.Dot(planarVelocity, wallNormal);
-            if (intoWall < 0f)
-                planarVelocity -= wallNormal * intoWall;
         }
 
         private static float NormalizePitch(float value)

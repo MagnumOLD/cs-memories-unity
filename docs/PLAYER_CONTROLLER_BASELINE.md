@@ -54,7 +54,7 @@ The 250 GU/s value is the normal CS 1.6 movement cap for a knife or pistol, not 
 - Standard running by default; Left Shift applies the 0.52 walk modifier.
 - Left Ctrl crouch applies the 0.333 movement-input multiplier, changes the player hull and eye height over 0.4 seconds, and checks overhead clearance before standing.
 - 72 GU standing hull, 36 GU crouched hull, 16 GU half-width, 64 GU standing eye height, 30 GU crouched eye height, and 18 GU step height.
-- Wall collision response removes velocity into a wall plane. Unity still handles the actual capsule sweep, slopes and step traversal.
+- Unity resolves the capsule sweep, wall sliding, slopes and step traversal. The controller carries the resolved horizontal displacement into the next movement frame, avoiding a manual wall clip that could cancel valid step-up movement.
 - A small downward velocity is applied only as a Unity CharacterController grounding aid; it is not a GoldSrc movement constant.
 
 ## Controls
