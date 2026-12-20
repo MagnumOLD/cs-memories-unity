@@ -149,7 +149,7 @@ for token in ("KeyValue", "IsTriggerOnlyBreakable", "GetValue", "GetInt", "GetFl
     if entityMetadata and token not in entityMetadata:
         errors.append(f"GoldSrc brush entity metadata is missing: {token}")
 dust2_builder = require("Assets/_Project/Editor/CSMDust2SceneBuilder.cs", "Dust2 reference scene builder")
-for token in ("CSMGoldSrcBrushEntityMetadata", "record.properties", "AttachStaticRaycastColliders", "breakableCount != 10", "breakableEntityColliderCount != 10", "func_illusionary must remain non-solid", "goldsrc_bounds", "TryBuildUnityBounds", "collisionWorld.RegisterEntityBounds", "bombTargetCount != 2"):
+for token in ("CSMGoldSrcBrushEntityMetadata", "record.properties", "AttachStaticRaycastColliders", "breakableCount != 10", "breakableEntityColliderCount != 10", "func_illusionary must remain non-solid", "goldsrc_bounds", "TryBuildUnityBounds", "collisionWorld.RegisterEntityBounds", "breakableTargetNames.SetEquals(bombTargetNames)", "bombTargetCount != 2"):
     if dust2_builder and token not in dust2_builder:
         errors.append(f"Dust2 scene builder is missing entity metadata validation: {token}")
 
