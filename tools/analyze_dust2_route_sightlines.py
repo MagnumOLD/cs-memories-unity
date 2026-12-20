@@ -32,7 +32,10 @@ class RenderBSP:
         self.planes = list(struct.iter_unpack("<3ffi", get_lump(raw, 1)))
         self.nodes = list(struct.iter_unpack("<i2h3h3h2H", get_lump(raw, 5)))
         self.leaves = list(struct.iter_unpack("<ii3h3h2H4B", get_lump(raw, 10)))
-        self.root = list(struct.iter_unpack("<9f7i", get_lump(raw, 14)))[0][9]
+        self.clipnodes = list(struct.iter_unpack("<i2h", get_lump(raw, 9)))
+        model = list(struct.iter_unpack("<9f7i", get_lump(raw, 14)))[0]
+        self.root = model[9]
+        self.standing_hull_root = model[10]
 
     def contents(self, point):
         node = self.root
@@ -46,6 +49,23 @@ class RenderBSP:
             node = front if side >= 0 else back
             depth += 1
         return self.leaves[-1 - node][0]
+
+    def ground_support_gap(self, point, max_drop=64, step=4):
+        for drop in range(step, max_drop + 1, step):
+            candidate = (point[0], point[1], point[2] - drop)
+            node = self.standing_hull_root
+            depth = 0
+            while node >= 0:
+                if depth > 128:
+                    raise ValueError("Standing clip-hull traversal exceeded safe depth")
+                plane_index, front, back = self.clipnodes[node]
+                nx, ny, nz, distance, _ = self.planes[plane_index]
+                side = candidate[0] * nx + candidate[1] * ny + candidate[2] * nz - distance
+                node = front if side >= 0 else back
+                depth += 1
+            if node == -2:
+                return drop
+        return None
 
     def trace_clear(self, start, end):
         def walk(node, a, b, depth=0):
@@ -147,17 +167,35 @@ def main():
             eye = (position[0], position[1], position[2] + 17)
             center_visible = bsp.trace_clear(eye, targets[0])
             visible_count = sum(bsp.trace_clear(eye, target) for target in targets)
+            support_gap = bsp.ground_support_gap(position)
+            grounded = support_gap is not None and support_gap <= 8
             checks.append({
                 "position": [round(value, 2) for value in position],
                 "visible": visible_count > 0,
                 "center_visible": center_visible,
+                "ground_support_gap_gu": support_gap,
+                "ground_supported": grounded,
             })
-        windows = visibility_windows(checks)
+        grounded_checks = [item for item in checks if item["ground_supported"]]
+        grounded_visible = [item for item in grounded_checks if item["visible"]]
+        grounded_windows = visibility_windows([
+            {
+                "visible": item["visible"] and item["ground_supported"],
+                "center_visible": item["center_visible"] and item["ground_supported"],
+                "position": item["position"],
+            }
+            for item in checks
+        ])
         results[route_key] = {
             "sample_count": len(checks),
+            "ground_supported_samples": len(grounded_checks),
+            "unsupported_or_airborne_samples": len(checks) - len(grounded_checks),
             "samples_with_any_site_sightline": sum(item["visible"] for item in checks),
+            "ground_supported_visible_samples": len(grounded_visible),
+            "airborne_or_unsupported_visible_samples": sum(item["visible"] and not item["ground_supported"] for item in checks),
             "samples_with_center_sightline": sum(item["center_visible"] for item in checks),
-            "visibility_windows": windows,
+            "ground_supported_center_visible_samples": sum(item["center_visible"] for item in grounded_checks),
+            "ground_supported_visibility_windows": grounded_windows,
         }
 
     output = {
@@ -168,6 +206,8 @@ def main():
             "trace": "Recursive segment traversal through original render BSP nodes/leaves; solid leaf contents block the ray.",
             "route_sample_spacing_gu": 32,
             "route_eye_offset_gu": 17,
+            "ground_support_tolerance_gu": 8,
+            "ground_support_probe_step_gu": 4,
             "site_target_eye_height": "bombsite floor +53 GU",
             "target_points_per_site": 5,
             "world_only": True,
@@ -175,7 +215,7 @@ def main():
         "limitations": [
             "Static world BSP only; transparent surfaces and dynamic brush entities are not separately modeled.",
             "Five target samples per site can miss narrow visible slivers.",
-            "Route centerlines are provisional graph paths, not verified player trajectories.",
+            "Route centerlines are provisional graph paths, not verified player trajectories; many samples are not ground-supported.",
             "This is a geometric ray test, not a rendered-image or player-to-player visibility test.",
         ],
         "summary": results,

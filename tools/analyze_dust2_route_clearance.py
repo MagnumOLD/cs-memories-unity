@@ -84,6 +84,14 @@ def contiguous_center_clearance(hull, point, perpendicular, sign, max_distance=2
     return clearance
 
 
+def ground_support_gap(standing_hull, point, max_drop=64, step=4):
+    for drop in range(step, max_drop + 1, step):
+        candidate = (point[0], point[1], point[2] - drop)
+        if not standing_hull.is_clear(candidate):
+            return drop
+    return None
+
+
 def vertical_headroom(standing_hull, point, max_rise=512, step=4):
     last_clear_rise = 0
     for rise in range(step, max_rise + 1, step):
@@ -123,9 +131,13 @@ def analyze_route(route, standing_hull, crouched_hull):
             "left_center_clearance_gu": left,
             "right_center_clearance_gu": right,
             "equivalent_corridor_width_gu": left + right + 32,
+            "ground_support_gap_gu": ground_support_gap(standing_hull, point) if standing_clear else None,
             "vertical_headroom_gu": vertical_headroom(standing_hull, point) if standing_clear else None,
         })
-    standing_samples = [item for item in measurements if item["standing_clear"]]
+    ground_supported = [item for item in measurements
+                        if item["standing_clear"] and item["ground_support_gap_gu"] is not None
+                        and item["ground_support_gap_gu"] <= 8]
+    standing_samples = ground_supported
     widths = sorted(item["equivalent_corridor_width_gu"] for item in standing_samples)
 
     def percentile(fraction):
@@ -139,6 +151,10 @@ def analyze_route(route, standing_hull, crouched_hull):
         "sample_count": len(measurements),
         "standing_clear_samples": sum(item["standing_clear"] for item in measurements),
         "crouched_clear_samples": sum(item["crouched_clear"] for item in measurements),
+        "ground_supported_samples": len(ground_supported),
+        "unsupported_or_airborne_samples": len(measurements) - len(ground_supported),
+        "ground_support_coverage": round(len(ground_supported) / len(measurements), 4) if measurements else 0.0,
+        "clearance_scope": "Ground-supported samples only; not a continuous grounded route measurement.",
         "equivalent_corridor_width_gu": {
             "min": min(widths) if widths else None,
             "p10": percentile(0.10),
@@ -178,6 +194,9 @@ def main():
             "maximum_lateral_probe_gu": 256,
             "vertical_probe_step_gu": 4,
             "maximum_vertical_probe_gu": 512,
+            "ground_support_probe_step_gu": 4,
+            "maximum_ground_support_probe_gu": 64,
+            "ground_support_tolerance_gu": 8,
             "standing_hull_height_gu": 72,
             "standing_player_hull": 1,
             "crouched_player_hull": 3,
@@ -187,6 +206,7 @@ def main():
         "limitations": [
             "Equivalent width is 32 GU standing-player hull width plus contiguous left/right travel available to the player-hull center; it is a sampled estimate, not a direct polygon-to-polygon measurement.",
             "Headroom is estimated by moving the standing hull upward in 4 GU increments from the route sample; the result is the last safe offset plus 72 GU hull height, not a direct ceiling-surface measurement.",
+            "Width and headroom summaries use only samples with standing-hull ground support within 8 GU; the provisional centerline itself is not a continuous grounded trajectory.",
             "Dynamic func_breakable models, jumps, ladders, floor-following corrections, and player movement are not simulated.",
             "Route centerlines are provisional median graph paths, not verified player trajectories.",
         ],
@@ -194,8 +214,10 @@ def main():
                    for key, value in route_data["routes"].items()},
     }
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({key: value["equivalent_corridor_width_gu"]
-                      for key, value in result["routes"].items()}, indent=2))
+    print(json.dumps({key: {
+        "ground_supported_samples": value["ground_supported_samples"],
+        "equivalent_corridor_width_gu": value["equivalent_corridor_width_gu"],
+    } for key, value in result["routes"].items()}, indent=2))
 
 
 if __name__ == "__main__":

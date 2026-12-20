@@ -111,6 +111,7 @@ assert set(routes["routes"]) == {
     "info_player_start_to_A", "info_player_start_to_B",
     "info_player_deathmatch_to_A", "info_player_deathmatch_to_B",
 }
+assert routes["waypoint_validation"]["waypoints_are_ground_following"] is False
 for route in routes["routes"].values():
     assert route["reachable_spawn_count"] == 20
     assert route["distance_range_m"][0] <= route["median_distance_m"] <= route["distance_range_m"][1]
@@ -133,6 +134,9 @@ for route_key, result in clearance["routes"].items():
     assert result["sample_count"] > 0
     assert result["standing_clear_samples"] == result["sample_count"]
     assert result["crouched_clear_samples"] == result["sample_count"]
+    assert 0 < result["ground_supported_samples"] < result["sample_count"]
+    assert result["unsupported_or_airborne_samples"] == result["sample_count"] - result["ground_supported_samples"]
+    assert result["ground_support_coverage"] == round(result["ground_supported_samples"] / result["sample_count"], 4)
     widths = result["equivalent_corridor_width_gu"]
     assert widths["min"] <= widths["p10"] <= widths["median"] <= widths["p90"]
     assert widths["min"] >= 32
@@ -172,9 +176,13 @@ assert sightlines["method"]["target_points_per_site"] == 5
 assert set(sightlines["summary"]) == set(routes["routes"])
 for route_key, result in sightlines["summary"].items():
     assert result["sample_count"] > 0
+    assert 0 < result["ground_supported_samples"] < result["sample_count"]
+    assert result["unsupported_or_airborne_samples"] == result["sample_count"] - result["ground_supported_samples"]
+    assert 0 <= result["ground_supported_visible_samples"] <= result["ground_supported_samples"]
+    assert result["airborne_or_unsupported_visible_samples"] >= 0
     assert 0 <= result["samples_with_center_sightline"] <= result["samples_with_any_site_sightline"] <= result["sample_count"]
-    windows = result["visibility_windows"]
-    assert sum(window["visible_sample_count"] for window in windows) == result["samples_with_any_site_sightline"]
+    windows = result["ground_supported_visibility_windows"]
+    assert sum(window["visible_sample_count"] for window in windows) == result["ground_supported_visible_samples"]
     for window in windows:
         assert window["first_sample_index"] <= window["last_sample_index"]
         assert len(window["first_position_goldsrc_gu"]) == 3
