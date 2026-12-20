@@ -66,20 +66,15 @@ Automated Python tests and CI static checks are permitted. Unity Editor compilat
 
 ## Local Unity scene assembly
 
-After the local reference package has been extracted into its matching Unity asset paths and imported, generate the source-bound lightmap and per-face mesh sidecar directly into the ignored local Unity reference folder:
+After the local reference textures have been extracted into the ignored Unity reference folder, run the single reproducible pipeline directly into that folder:
 
 ```bash
-LIGHTMAP_DIR="Assets/_Project/Art/Maps/de_dust2/ReferenceLocal/Lightmaps"
-mkdir -p "$LIGHTMAP_DIR"
-python tools/build_goldsrc_lightmap_atlas.py /local/path/de_dust2.bsp \
-  /local/path/de_dust2_lighting_reference.json \
-  --output-prefix "$LIGHTMAP_DIR/lightmap_atlas"
-python tools/build_dust2_unity_mesh_package.py \
-  /local/path/de_dust2.analysis.json "$LIGHTMAP_DIR/lightmap_atlas.json" \
-  --output "$LIGHTMAP_DIR/world_mesh.json"
+python tools/build_dust2_reference_pipeline.py /local/path/de_dust2.bsp \
+  --output Assets/_Project/Art/Maps/de_dust2/ReferenceLocal \
+  --texture-dir Assets/_Project/Art/Maps/de_dust2/ReferenceLocal/Textures
 ```
 
-This creates `lightmap_atlas.rgb`, `lightmap_atlas.json`, and `world_mesh.json`. All are local-only. The mesh package preserves each source face corner explicitly, including reversed winding, original texture UV0, and the matching lightmap UV2. The Unity Editor importer builds a mesh from this data instead of relying on Unity's OBJ importer vertex ordering.
+In addition to the analysis and OBJ/MTL references, this now creates `Lightmaps/lightmap_atlas.rgb`, `Lightmaps/lightmap_atlas.json`, and `Lightmaps/world_mesh.json`. The latter preserves every BSP face corner with matching original UV0 and source-derived UV2; the Unity Editor importer uses it rather than relying on OBJ importer vertex ordering. All generated files remain local-only.
 
 1. Run **Counter-Strike Memories → Build de_dust2 Local Reference Preview**.
 2. Run **Counter-Strike Memories → Validate de_dust2 Local Reference Preview** and resolve any missing model, collider, entity metadata, or texture assignment before continuing.

@@ -38,12 +38,14 @@ public static class CSMDust2LightmapMeshImporter {
   }
   List<Vector3> vs=new List<Vector3>(); List<Vector2> uv=new List<Vector2>(), uv2=new List<Vector2>();
   Dictionary<string,Bucket> buckets=new Dictionary<string,Bucket>(StringComparer.Ordinal); foreach(string n in names)buckets.Add(n,new Bucket());
-  int lit=0;
+  int lit=0,lastFace=-1;
   foreach(Face f in p.faces) {
+   if(f.face!=lastFace+1) throw new InvalidDataException("BSP face records are missing, duplicated, or out of order."); lastFace=f.face;
    int first=vs.Count;
    for(int i=0;i<f.vertices.Length;i++){V3 v=f.vertices[i]; V2 t=f.uv0[i], l=f.uv2[i]; if(!Finite(v.x)||!Finite(v.y)||!Finite(v.z)||!Finite(t.x)||!Finite(t.y)||!Finite(l.x)||!Finite(l.y))throw new InvalidDataException("Non-finite BSP face data."); vs.Add(new Vector3(v.x,v.y,v.z)); uv.Add(new Vector2(t.x,t.y)); uv2.Add(new Vector2(l.x,l.y));}
    Bucket b=buckets[f.material]; for(int i=1;i<f.vertices.Length-1;i++){b.indices.Add(first);b.indices.Add(first+i);b.indices.Add(first+i+1);} if(f.lightmapped)lit++;
   }
+  if(lit!=p.lightmapped_face_count) throw new InvalidDataException("Lightmapped face count does not match the mesh package header.");
   Mesh mesh=new Mesh{name="de_dust2_world_source_uv2",indexFormat=vs.Count>65535?IndexFormat.UInt32:IndexFormat.UInt16}; mesh.SetVertices(vs);mesh.SetUVs(0,uv);mesh.SetUVs(1,uv2);mesh.subMeshCount=names.Count;
   Material[] materials=new Material[names.Count]; int sub=0; foreach(string n in names){mesh.SetTriangles(buckets[n].indices,sub,false);materials[sub++]=mats[n];} mesh.RecalculateNormals();mesh.RecalculateBounds();
   Mesh existing=AssetDatabase.LoadAssetAtPath<Mesh>(MeshPath); if(existing==null)AssetDatabase.CreateAsset(mesh,MeshPath);else{EditorUtility.CopySerialized(mesh,existing);UnityEngine.Object.DestroyImmediate(mesh);mesh=existing;}

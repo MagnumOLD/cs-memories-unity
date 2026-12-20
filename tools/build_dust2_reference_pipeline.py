@@ -3,7 +3,7 @@
 
 The approved original BSP and extracted WAD textures remain local. This command
 creates analysis JSON, source-measured lighting/material audit, OBJ/MTL models,
-and a deterministic pipeline manifest. It never writes original assets to Git.
+face lightmap atlas, face-aligned Unity mesh/UV2 package, and a deterministic pipeline manifest. It never writes original assets to Git.
 """
 from __future__ import annotations
 import argparse
@@ -48,13 +48,18 @@ def main():
     report=json.loads(lighting.read_text(encoding="utf-8"))
     if report["summary"]["invalid_light_ranges"]:
         raise SystemExit("Lighting audit found out-of-range face light samples; inspect report before import.")
+    lightmaps=out/"Lightmaps"
+    atlas_prefix=lightmaps/"lightmap_atlas"
+    run([ROOT/"tools/build_goldsrc_lightmap_atlas.py",bsp,lighting,"--output-prefix",atlas_prefix])
+    mesh_package=lightmaps/"world_mesh.json"
+    run([ROOT/"tools/build_dust2_unity_mesh_package.py",analysis,atlas_prefix.with_suffix(".json"),"--output",mesh_package])
     manifest={
         "schema_version":1,"map":"de_dust2","source_sha256":actual,
-        "outputs":{p.name:sha(p) for p in (analysis,lighting,models/"entity_manifest.json")},
+        "outputs":{str(p.relative_to(out)):sha(p) for p in (analysis,lighting,models/"entity_manifest.json",atlas_prefix.with_suffix(".rgb"),atlas_prefix.with_suffix(".json"),mesh_package)},
         "model_count":len(list(models.glob("model_*.obj"))),
         "lighting_summary":report["summary"],
         "proprietary_source_policy":"All generated geometry, texture references and original-derived analysis are local-only; do not commit or redistribute.",
-        "unity_status":"Reference import only. Unity Editor scene build, compilation, visual review and Play Mode are separate owner-controlled steps."
+        "unity_status":"Source-bound mesh and UV2 package prepared. Unity Editor import/scene build, compilation, lightmap rendering, visual review and Play Mode remain separate checks."
     }
     (out/"pipeline_manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
     print(json.dumps(manifest,indent=2))
