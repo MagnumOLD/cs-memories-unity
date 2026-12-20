@@ -37,6 +37,8 @@ jobs:
         run: python tools/test_dust2_import_package.py
       - name: Test GoldSrc clipnode collision trace reference
         run: python tools/test_goldsrc_hull_trace.py
+      - name: Test GoldSrc collision data binary export
+        run: python tools/test_export_goldsrc_collision_hulls.py
       - name: Test combat source and reference calculations
         run: python tools/test_combat_reference.py
       - name: Test offline match and round rules
