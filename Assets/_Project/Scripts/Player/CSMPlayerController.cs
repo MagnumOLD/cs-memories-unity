@@ -8,6 +8,9 @@ namespace CounterStrikeMemories.Player
         private const float GroundContactSpeedMetersPerSecond = 2f;
         private const float EdgeFrictionMultiplier = 2f;
         private const float MaxMovementStepSeconds = 0.01f;
+        private const int MaximumSlideBumps = 4;
+        private const int MaximumClipPlanes = 5;
+        private const float CollisionStopEpsilon = 0.1f;
 
         [SerializeField] private Camera playerCamera;
 
@@ -39,6 +42,9 @@ namespace CounterStrikeMemories.Player
         [SerializeField] private float maximumPitch = 89f;
 
         private CharacterController character;
+        private CSMGoldSrcBspCollisionWorld goldSrcCollisionWorld;
+        private readonly Vector3[] collisionPlanes = new Vector3[MaximumClipPlanes];
+        private bool goldSrcGrounded;
         private Vector3 planarVelocity; // GoldSrc units per second.
         private float verticalVelocity; // GoldSrc units per second.
         private float staminaTimerMilliseconds;
@@ -88,6 +94,7 @@ namespace CounterStrikeMemories.Player
             }
 
             LockCursor(true);
+            TryBindGoldSrcCollisionWorld();
         }
 
         private void OnDisable()
@@ -97,6 +104,10 @@ namespace CounterStrikeMemories.Player
 
         private void Update()
         {
+            TryBindGoldSrcCollisionWorld();
+            if (goldSrcCollisionWorld != null)
+                RefreshActiveLadder();
+
             float deltaTime = Time.deltaTime;
             recoilPitchOffset = Mathf.MoveTowards(recoilPitchOffset, 0f, recoilRecoverySpeed * deltaTime);
             float previousYawOffset = recoilYawOffset;
@@ -184,7 +195,7 @@ namespace CounterStrikeMemories.Player
         private void UpdateCrouch(float deltaTime)
         {
             bool wantsCrouch = Input.GetKey(KeyCode.LeftControl);
-            bool grounded = character.isGrounded || (lastCollisionFlags & CollisionFlags.Below) != 0;
+            bool grounded = IsGrounded;
 
             if (wantsCrouch)
             {
@@ -274,6 +285,15 @@ namespace CounterStrikeMemories.Player
             Vector3 bottom = feet + Vector3.up * (character.radius + character.skinWidth + 0.01f);
             Vector3 top = feet + Vector3.up * (StandingHeightMeters - queryRadius);
 
+            if (goldSrcCollisionWorld != null)
+            {
+                Vector3 candidateFeet = transform.position;
+                if (preserveCenter)
+                    candidateFeet += Vector3.up * ((character.height - StandingHeightMeters) * 0.5f);
+                Vector3 candidateCenter = candidateFeet + Vector3.up * (StandingHeightMeters * 0.5f);
+                return goldSrcCollisionWorld.IsPlayerCenterSolid(candidateCenter, false, out bool isSolid) && !isSolid;
+            }
+
             Collider[] overlaps = Physics.OverlapCapsule(
                 bottom,
                 top,
@@ -355,7 +375,9 @@ namespace CounterStrikeMemories.Player
             if (grounded)
             {
                 // A small downward bias is only a Unity CharacterController grounding aid.
-                verticalVelocity = -GroundContactSpeedMetersPerSecond * GoldSrcMovementConstants.UnitsPerMeter;
+                verticalVelocity = goldSrcCollisionWorld != null
+                    ? 0f
+                    : -GroundContactSpeedMetersPerSecond * GoldSrcMovementConstants.UnitsPerMeter;
                 float frictionMultiplier = HasGroundAhead() ? 1f : EdgeFrictionMultiplier;
                 ApplyGroundFriction(deltaTime, frictionMultiplier);
                 ApplyGroundStaminaPenalty();
@@ -369,21 +391,35 @@ namespace CounterStrikeMemories.Player
                 AccelerateAir(wishDirection, wishSpeed, deltaTime);
             }
 
-            Vector3 velocityMeters = (planarVelocity + Vector3.up * verticalVelocity) *
-                                     GoldSrcMovementConstants.MetersPerUnit;
-            lastCollisionFlags = character.Move(velocityMeters * deltaTime);
+            if (goldSrcCollisionWorld != null)
+            {
+                Vector3 velocity = planarVelocity + Vector3.up * verticalVelocity;
+                MoveWithGoldSrcCollision(ref velocity, deltaTime, grounded);
+                planarVelocity = new Vector3(velocity.x, 0f, velocity.z);
+                verticalVelocity = velocity.y;
 
-            // Use the CharacterController's resolved displacement for the next frame.
-            // This preserves horizontal motion when stepping up and clips it when blocked.
-            Vector3 resolvedVelocity = character.velocity * GoldSrcMovementConstants.UnitsPerMeter;
-            planarVelocity = new Vector3(resolvedVelocity.x, 0f, resolvedVelocity.z);
+                goldSrcGrounded = CategorizeGoldSrcGround();
+                if (goldSrcGrounded && verticalVelocity < 0f)
+                    verticalVelocity = 0f;
+                else if (!goldSrcGrounded && !grounded)
+                    verticalVelocity -= gravity * deltaTime * 0.5f;
+            }
+            else
+            {
+                Vector3 velocityMeters = (planarVelocity + Vector3.up * verticalVelocity) *
+                                         GoldSrcMovementConstants.MetersPerUnit;
+                lastCollisionFlags = character.Move(velocityMeters * deltaTime);
 
-            if ((lastCollisionFlags & CollisionFlags.Above) != 0 && verticalVelocity > 0f)
-                verticalVelocity = 0f;
-            else if ((lastCollisionFlags & CollisionFlags.Below) != 0 && verticalVelocity < 0f)
-                verticalVelocity = 0f;
-            else if (!grounded)
-                verticalVelocity -= gravity * deltaTime * 0.5f;
+                Vector3 resolvedVelocity = character.velocity * GoldSrcMovementConstants.UnitsPerMeter;
+                planarVelocity = new Vector3(resolvedVelocity.x, 0f, resolvedVelocity.z);
+
+                if ((lastCollisionFlags & CollisionFlags.Above) != 0 && verticalVelocity > 0f)
+                    verticalVelocity = 0f;
+                else if ((lastCollisionFlags & CollisionFlags.Below) != 0 && verticalVelocity < 0f)
+                    verticalVelocity = 0f;
+                else if (!grounded)
+                    verticalVelocity -= gravity * deltaTime * 0.5f;
+            }
         }
 
         private void SimulateLadderMovement(Vector2 input, float deltaTime, bool jumpHeld, bool onFloor)
@@ -394,11 +430,20 @@ namespace CounterStrikeMemories.Player
             if (jumpHeld)
             {
                 Vector3 launchVelocity = normal * GoldSrcMovementConstants.LadderJumpOffVelocity;
-                lastCollisionFlags = character.Move(
-                    launchVelocity * GoldSrcMovementConstants.MetersPerUnit * deltaTime);
-                Vector3 resolvedLaunchVelocity = character.velocity * GoldSrcMovementConstants.UnitsPerMeter;
-                planarVelocity = new Vector3(resolvedLaunchVelocity.x, 0f, resolvedLaunchVelocity.z);
-                verticalVelocity = resolvedLaunchVelocity.y;
+                if (goldSrcCollisionWorld != null)
+                {
+                    MoveWithGoldSrcCollision(ref launchVelocity, deltaTime, false);
+                    planarVelocity = new Vector3(launchVelocity.x, 0f, launchVelocity.z);
+                    verticalVelocity = launchVelocity.y;
+                }
+                else
+                {
+                    lastCollisionFlags = character.Move(
+                        launchVelocity * GoldSrcMovementConstants.MetersPerUnit * deltaTime);
+                    Vector3 resolvedLaunchVelocity = character.velocity * GoldSrcMovementConstants.UnitsPerMeter;
+                    planarVelocity = new Vector3(resolvedLaunchVelocity.x, 0f, resolvedLaunchVelocity.z);
+                    verticalVelocity = resolvedLaunchVelocity.y;
+                }
                 activeLadder = null;
                 return;
             }
@@ -421,11 +466,258 @@ namespace CounterStrikeMemories.Player
             else if (onFloor && intoLadder > 0f)
                 ladderVelocity += normal * GoldSrcMovementConstants.LadderMaxClimbSpeed;
 
-            lastCollisionFlags = character.Move(
-                ladderVelocity * GoldSrcMovementConstants.MetersPerUnit * deltaTime);
-            Vector3 resolvedVelocity = character.velocity * GoldSrcMovementConstants.UnitsPerMeter;
-            planarVelocity = new Vector3(resolvedVelocity.x, 0f, resolvedVelocity.z);
-            verticalVelocity = resolvedVelocity.y;
+            if (goldSrcCollisionWorld != null)
+            {
+                MoveWithGoldSrcCollision(ref ladderVelocity, deltaTime, false);
+                planarVelocity = new Vector3(ladderVelocity.x, 0f, ladderVelocity.z);
+                verticalVelocity = ladderVelocity.y;
+                goldSrcGrounded = CategorizeGoldSrcGround();
+            }
+            else
+            {
+                lastCollisionFlags = character.Move(
+                    ladderVelocity * GoldSrcMovementConstants.MetersPerUnit * deltaTime);
+                Vector3 resolvedVelocity = character.velocity * GoldSrcMovementConstants.UnitsPerMeter;
+                planarVelocity = new Vector3(resolvedVelocity.x, 0f, resolvedVelocity.z);
+                verticalVelocity = resolvedVelocity.y;
+            }
+        }
+
+        private bool IsGrounded => goldSrcCollisionWorld != null
+            ? goldSrcGrounded
+            : character.isGrounded || (lastCollisionFlags & CollisionFlags.Below) != 0;
+
+        private void TryBindGoldSrcCollisionWorld()
+        {
+            if (goldSrcCollisionWorld != null || character == null)
+                return;
+
+            CSMGoldSrcBspCollisionWorld candidate = FindFirstObjectByType<CSMGoldSrcBspCollisionWorld>();
+            if (candidate == null || !candidate.Initialize())
+                return;
+
+            goldSrcCollisionWorld = candidate;
+            character.enabled = false;
+            goldSrcGrounded = CategorizeGoldSrcGround();
+        }
+
+        private void RefreshActiveLadder()
+        {
+            Vector3 feet = transform.position;
+            float radius = PlayerRadiusMeters;
+            Vector3 bottom = feet + Vector3.up * radius;
+            Vector3 top = feet + Vector3.up * Mathf.Max(radius, character.height - radius);
+            Collider[] overlaps = Physics.OverlapCapsule(
+                bottom, top, radius, collisionMask, QueryTriggerInteraction.Collide);
+
+            activeLadder = null;
+            for (int i = 0; i < overlaps.Length; i++)
+            {
+                CSMLadderVolume ladder = overlaps[i].GetComponentInParent<CSMLadderVolume>();
+                if (ladder != null)
+                {
+                    activeLadder = ladder;
+                    return;
+                }
+            }
+        }
+
+        private bool CategorizeGoldSrcGround()
+        {
+            if (goldSrcCollisionWorld == null || verticalVelocity > 180f)
+                return false;
+
+            Vector3 center = CollisionCenter;
+            Vector3 end = center - Vector3.up * GoldSrcMovementConstants.ToMeters(2f);
+            if (!goldSrcCollisionWorld.TryTracePlayerCenter(center, end, crouching, out CSMGoldSrcBspCollisionWorld.TraceResult trace))
+                return false;
+
+            if (trace.Fraction >= 1f || trace.StartSolid || trace.AllSolid ||
+                trace.PlaneNormal.y < GoldSrcMovementConstants.MinimumWalkableGroundNormal)
+                return false;
+
+            MovePlayerCenterTo(trace.EndPosition);
+            return true;
+        }
+
+        private void MoveWithGoldSrcCollision(ref Vector3 velocity, float deltaTime, bool grounded)
+        {
+            if (goldSrcCollisionWorld == null || deltaTime <= 0f)
+                return;
+
+            Vector3 start = CollisionCenter;
+            Vector3 end = start + velocity * (GoldSrcMovementConstants.MetersPerUnit * deltaTime);
+
+            if (grounded)
+            {
+                if (!goldSrcCollisionWorld.TryTracePlayerCenter(
+                    start, end, crouching, out CSMGoldSrcBspCollisionWorld.TraceResult directTrace))
+                    return;
+
+                if (!directTrace.AllSolid && directTrace.Fraction >= 1f)
+                {
+                    MovePlayerCenterTo(end);
+                    return;
+                }
+
+                Vector3 downPosition = start;
+                Vector3 downVelocity = velocity;
+                SlideMove(ref downPosition, ref downVelocity, deltaTime);
+
+                Vector3 upPosition = start;
+                Vector3 upVelocity = velocity;
+                Vector3 upEnd = start + Vector3.up * GoldSrcMovementConstants.ToMeters(stepHeight);
+                if (!goldSrcCollisionWorld.TryTracePlayerCenter(
+                    start, upEnd, crouching, out CSMGoldSrcBspCollisionWorld.TraceResult upTrace))
+                {
+                    MovePlayerCenterTo(downPosition);
+                    velocity = downVelocity;
+                    return;
+                }
+
+                if (!upTrace.StartSolid && !upTrace.AllSolid)
+                    upPosition = upTrace.EndPosition;
+
+                SlideMove(ref upPosition, ref upVelocity, deltaTime);
+
+                Vector3 downEnd = upPosition - Vector3.up * GoldSrcMovementConstants.ToMeters(stepHeight);
+                if (!goldSrcCollisionWorld.TryTracePlayerCenter(
+                    upPosition, downEnd, crouching, out CSMGoldSrcBspCollisionWorld.TraceResult downTrace) ||
+                    downTrace.PlaneNormal.y < GoldSrcMovementConstants.MinimumWalkableGroundNormal)
+                {
+                    MovePlayerCenterTo(downPosition);
+                    velocity = downVelocity;
+                    return;
+                }
+
+                if (!downTrace.StartSolid && !downTrace.AllSolid)
+                    upPosition = downTrace.EndPosition;
+
+                Vector3 downOffset = downPosition - start;
+                Vector3 upOffset = upPosition - start;
+                float downDistance = downOffset.x * downOffset.x + downOffset.z * downOffset.z;
+                float upDistance = upOffset.x * upOffset.x + upOffset.z * upOffset.z;
+
+                if (downDistance > upDistance)
+                {
+                    MovePlayerCenterTo(downPosition);
+                    velocity = downVelocity;
+                }
+                else
+                {
+                    MovePlayerCenterTo(upPosition);
+                    velocity.y = downVelocity.y;
+                }
+                return;
+            }
+
+            Vector3 airPosition = start;
+            SlideMove(ref airPosition, ref velocity, deltaTime);
+            MovePlayerCenterTo(airPosition);
+        }
+
+        private void SlideMove(ref Vector3 center, ref Vector3 velocity, float deltaTime)
+        {
+            Vector3 originalVelocity = velocity;
+            float timeLeft = deltaTime;
+            int planeCount = 0;
+
+            for (int bump = 0; bump < MaximumSlideBumps; bump++)
+            {
+                if (velocity.sqrMagnitude < 0.000001f || timeLeft <= 0f)
+                    break;
+
+                Vector3 end = center + velocity * (GoldSrcMovementConstants.MetersPerUnit * timeLeft);
+                if (!goldSrcCollisionWorld.TryTracePlayerCenter(
+                    center, end, crouching, out CSMGoldSrcBspCollisionWorld.TraceResult trace))
+                    break;
+
+                if (trace.AllSolid)
+                {
+                    velocity = Vector3.zero;
+                    return;
+                }
+
+                if (trace.Fraction > 0f)
+                {
+                    center = trace.EndPosition;
+                    originalVelocity = velocity;
+                    planeCount = 0;
+                }
+
+                if (trace.Fraction >= 1f)
+                    break;
+
+                timeLeft -= timeLeft * trace.Fraction;
+                if (planeCount >= MaximumClipPlanes)
+                {
+                    velocity = Vector3.zero;
+                    break;
+                }
+
+                collisionPlanes[planeCount++] = trace.PlaneNormal.normalized;
+
+                bool clipped = false;
+                for (int i = 0; i < planeCount; i++)
+                {
+                    if (Vector3.Dot(velocity, collisionPlanes[i]) >= CollisionStopEpsilon)
+                        continue;
+
+                    Vector3 candidate = ClipVelocity(originalVelocity, collisionPlanes[i]);
+                    for (int j = 0; j < planeCount; j++)
+                    {
+                        if (j == i || Vector3.Dot(candidate, collisionPlanes[j]) >= CollisionStopEpsilon)
+                            continue;
+
+                        candidate = ClipVelocity(candidate, collisionPlanes[j]);
+                        if (Vector3.Dot(candidate, collisionPlanes[i]) >= 0f)
+                            continue;
+
+                        Vector3 crease = Vector3.Cross(collisionPlanes[i], collisionPlanes[j]);
+                        if (crease.sqrMagnitude < 0.000001f)
+                        {
+                            candidate = Vector3.zero;
+                        }
+                        else
+                        {
+                            crease.Normalize();
+                            candidate = crease * Vector3.Dot(crease, originalVelocity);
+                        }
+
+                        for (int k = 0; k < planeCount; k++)
+                        {
+                            if (k == i || k == j)
+                                continue;
+                            if (Vector3.Dot(candidate, collisionPlanes[k]) < CollisionStopEpsilon)
+                            {
+                                candidate = Vector3.zero;
+                                break;
+                            }
+                        }
+                    }
+
+                    velocity = candidate;
+                    clipped = true;
+                    break;
+                }
+
+                if (!clipped && planeCount > 1)
+                    velocity = Vector3.zero;
+            }
+        }
+
+        private static Vector3 ClipVelocity(Vector3 input, Vector3 normal)
+        {
+            Vector3 output = input - normal * Vector3.Dot(input, normal);
+            if (Mathf.Abs(output.x) < CollisionStopEpsilon) output.x = 0f;
+            if (Mathf.Abs(output.y) < CollisionStopEpsilon) output.y = 0f;
+            if (Mathf.Abs(output.z) < CollisionStopEpsilon) output.z = 0f;
+            return output;
+        }
+
+        private void MovePlayerCenterTo(Vector3 center)
+        {
+            transform.position += center - CollisionCenter;
         }
 
         private bool HasGroundAhead()
