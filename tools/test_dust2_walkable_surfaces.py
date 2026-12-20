@@ -2,7 +2,8 @@
 """Unit checks for the local-only de_dust2 walkable-surface analyzer."""
 import importlib.util
 from pathlib import Path
-import tempfile\nfrom dust2_footprint_support import render_contents_with_normal, standing_hull_footprint_support, point_has_upward_support
+import tempfile
+from dust2_footprint_support import render_contents_with_normal, standing_hull_footprint_support, point_has_upward_support
 ROOT=Path(__file__).resolve().parents[1]
 TOOL=ROOT/"tools/analyze_dust2_walkable_surfaces.py"
 spec=importlib.util.spec_from_file_location("dust2_surfaces",TOOL)
@@ -29,7 +30,8 @@ wall_planes=[(1.0,0.0,0.0,0.0,0)]
 wall_nodes=[(0,-1,-2,0,0,0,0,0,0,0,0)]
 wall_leaves=[(-1,0,(0,0,0),(0,0,0),0,0,0,0,0,0,0,0),(-2,0,(0,0,0),(0,0,0),0,0,0,0,0,0,0,0)]
 assert point_has_upward_support(-1,0,0,wall_planes,wall_nodes,wall_leaves,0) is None
-\nramp_a={"face_index":1,"normal":[0.0,0.8,0.6],"center_goldsrc_gu":[0.0,0.0,0.0],
+
+ramp_a={"face_index":1,"normal":[0.0,0.8,0.6],"center_goldsrc_gu":[0.0,0.0,0.0],
          "bounds_goldsrc_gu":{"min":[0.0,0.0,0.0],"max":[16.0,16.0,8.0]},"standing_hull_center_supported":True}
 ramp_b={"face_index":2,"normal":[0.0,0.8,0.6],"center_goldsrc_gu":[24.0,0.0,0.0],
          "bounds_goldsrc_gu":{"min":[16.0,0.0,0.0],"max":[32.0,16.0,8.0]},"standing_hull_center_supported":True}
