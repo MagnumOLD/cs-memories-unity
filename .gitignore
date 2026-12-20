@@ -46,3 +46,5 @@ Thumbs.db
 # Extracted original-map geometry and temporary Unity reference preview (never distribute)
 /Assets/_Project/Art/Maps/de_dust2/ReferenceLocal/
 /Assets/_Project/Scenes/de_dust2_ReferencePreview.unity
+
+/Assets/_Project/Scenes/de_dust2.unity

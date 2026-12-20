@@ -1,0 +1,267 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using CounterStrikeMemories.Match;
+using CounterStrikeMemories.Maps;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace CounterStrikeMemories.Editor
+{
+    /// <summary>
+    /// Creates a local production scene by promoting the already validated,
+    /// local-only BSP reference preview and adding source-measured match entities.
+    /// No original-derived geometry or scene is committed to the public repository.
+    /// </summary>
+    public static class CSMDust2ProductionSceneBuilder
+    {
+        private const string PreviewScenePath = "Assets/_Project/Scenes/de_dust2_ReferencePreview.unity";
+        private const string ProductionScenePath = "Assets/_Project/Scenes/de_dust2.unity";
+        private const string PreviewRootName = "de_dust2_REFERENCE_PREVIEW";
+        private const string ProductionRootName = "de_dust2_MAP";
+        private const string GameplayRootName = "de_dust2_GAMEPLAY_ENTITIES";
+        private const string RulesFolder = "Assets/_Project/Data/Match";
+        private const string RulesPath = RulesFolder + "/CSMMatchRules.asset";
+
+        [MenuItem("Counter-Strike Memories/Build de_dust2 Production Scene")]
+        public static void BuildProductionScene()
+        {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ProductionScenePath) != null)
+            {
+                Debug.LogError("Refusing to overwrite the existing de_dust2 production scene. Review or back it up before replacing it.");
+                return;
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(PreviewScenePath) == null)
+            {
+                Debug.LogError("Build and validate the local BSP reference preview first. Missing: " + PreviewScenePath);
+                return;
+            }
+
+            CSMMatchRules rules = LoadOrCreateRules();
+            if (rules == null)
+            {
+                Debug.LogError("Could not load or create the CSMMatchRules asset.");
+                return;
+            }
+
+            Scene preview = SceneManager.GetSceneByPath(PreviewScenePath);
+            bool openedPreviewHere = !preview.IsValid() || !preview.isLoaded;
+            if (openedPreviewHere)
+                preview = EditorSceneManager.OpenScene(PreviewScenePath, OpenSceneMode.Additive);
+
+            Scene production = default;
+            try
+            {
+                GameObject sourceRoot = FindRoot(preview, PreviewRootName);
+                if (!ValidateReferenceRoot(sourceRoot))
+                    return;
+
+                production = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                SceneManager.SetActiveScene(production);
+
+                GameObject matchRoot = new GameObject("Match Systems");
+                SceneManager.MoveGameObjectToScene(matchRoot, production);
+                CSMMatchManager manager = matchRoot.AddComponent<CSMMatchManager>();
+                SerializedObject managerData = new SerializedObject(manager);
+                SerializedProperty rulesProperty = managerData.FindProperty("rules");
+                if (rulesProperty == null)
+                {
+                    Debug.LogError("CSMMatchManager no longer exposes its expected serialized rules reference.");
+                    return;
+                }
+                rulesProperty.objectReferenceValue = rules;
+                managerData.ApplyModifiedPropertiesWithoutUndo();
+
+                GameObject mapRoot = Object.Instantiate(sourceRoot);
+                mapRoot.name = ProductionRootName;
+                SceneManager.MoveGameObjectToScene(mapRoot, production);
+                mapRoot.transform.SetParent(null, false);
+
+                EditorSceneManager.SaveScene(production, ProductionScenePath);
+                SceneManager.SetActiveScene(production);
+
+                // Reuse the established source-measured layout builder; it guards
+                // against duplicate entities and refuses to overwrite assigned references.
+                CSMDust2GameplayLayoutBuilder.BuildGameplayEntities();
+
+                if (!ValidateBuiltProduction(production, mapRoot, manager))
+                {
+                    Debug.LogError("de_dust2 production scene was created but failed structural validation. Do not treat it as ready.");
+                    EditorSceneManager.SaveScene(production, ProductionScenePath);
+                    return;
+                }
+
+                EditorSceneManager.SaveScene(production, ProductionScenePath);
+                AssetDatabase.SaveAssets();
+                Debug.Log(
+                    "Created local de_dust2 production scene with imported BSP world geometry, 42 inline brush entities, " +
+                    "source-hash-bound GoldSrc collision, 40 source-measured spawns, two bombsites, two buy zones, " +
+                    "C4 objective, and CSMMatchManager wiring. The scene and imported original-derived assets are local-only. " +
+                    "Unity compilation, visual review, lighting fidelity, and Play Mode gameplay remain unverified.");
+            }
+            finally
+            {
+                if (openedPreviewHere && preview.IsValid() && preview.isLoaded)
+                    EditorSceneManager.CloseScene(preview, true);
+                if (production.IsValid() && production.isLoaded)
+                    SceneManager.SetActiveScene(production);
+            }
+        }
+
+        [MenuItem("Counter-Strike Memories/Validate de_dust2 Production Scene")]
+        public static void ValidateProductionScene()
+        {
+            Scene scene = SceneManager.GetSceneByPath(ProductionScenePath);
+            bool openedHere = !scene.IsValid() || !scene.isLoaded;
+            if (openedHere)
+            {
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ProductionScenePath) == null)
+                {
+                    Debug.LogError("Missing local production scene: " + ProductionScenePath);
+                    return;
+                }
+                scene = EditorSceneManager.OpenScene(ProductionScenePath, OpenSceneMode.Additive);
+            }
+
+            Scene previousActive = SceneManager.GetActiveScene();
+            SceneManager.SetActiveScene(scene);
+            GameObject mapRoot = FindRoot(scene, ProductionRootName);
+            CSMMatchManager manager = FindMatchManager(scene);
+            bool valid = ValidateBuiltProduction(scene, mapRoot, manager);
+            if (valid)
+                Debug.Log("de_dust2 production scene structural validation passed. This does not validate Unity rendering, lighting fidelity, compilation outside the Editor, or runtime gameplay.");
+            if (openedHere)
+                EditorSceneManager.CloseScene(scene, true);
+            if (previousActive.IsValid() && previousActive.isLoaded)
+                SceneManager.SetActiveScene(previousActive);
+        }
+
+        private static CSMMatchRules LoadOrCreateRules()
+        {
+            CSMMatchRules rules = AssetDatabase.LoadAssetAtPath<CSMMatchRules>(RulesPath);
+            if (rules != null)
+                return rules;
+
+            EnsureFolder("Assets/_Project/Data");
+            EnsureFolder(RulesFolder);
+            rules = ScriptableObject.CreateInstance<CSMMatchRules>();
+            AssetDatabase.CreateAsset(rules, RulesPath);
+            AssetDatabase.SaveAssets();
+            return AssetDatabase.LoadAssetAtPath<CSMMatchRules>(RulesPath);
+        }
+
+        private static bool ValidateReferenceRoot(GameObject root)
+        {
+            if (root == null)
+            {
+                Debug.LogError("Reference preview is missing its expected map root.");
+                return false;
+            }
+
+            CSMGoldSrcBspCollisionWorld collision = root.GetComponent<CSMGoldSrcBspCollisionWorld>();
+            if (collision == null || !collision.Initialize())
+            {
+                Debug.LogError("Reference preview has no initialized source-hash-bound GoldSrc collision world: " +
+                    (collision == null ? "component missing" : collision.InitializationError));
+                return false;
+            }
+
+            Transform world = root.transform.Find("World Geometry");
+            if (world == null || world.GetComponentsInChildren<MeshFilter>(true).Length == 0)
+            {
+                Debug.LogError("Reference preview contains no imported BSP world geometry.");
+                return false;
+            }
+
+            Transform inline = root.transform.Find("Inline Brush Entities");
+            if (inline == null || inline.GetComponentsInChildren<CSMGoldSrcBrushEntityMetadata>(true).Length != 42)
+            {
+                Debug.LogError("Reference preview must contain all 42 source brush entities before production promotion.");
+                return false;
+            }
+
+            return true;
+        }
+
+        private static bool ValidateBuiltProduction(Scene scene, GameObject mapRoot, CSMMatchManager manager)
+        {
+            List<string> errors = new List<string>();
+            if (!scene.IsValid() || !scene.isLoaded)
+                errors.Add("Production scene is not loaded.");
+            if (mapRoot == null)
+                errors.Add("Production map root is missing.");
+            else
+            {
+                CSMGoldSrcBspCollisionWorld collision = mapRoot.GetComponent<CSMGoldSrcBspCollisionWorld>();
+                if (collision == null || !collision.Initialize())
+                    errors.Add("Production map has no initialized GoldSrc collision world.");
+                Transform world = mapRoot.transform.Find("World Geometry");
+                if (world == null || world.GetComponentsInChildren<MeshFilter>(true).Length == 0)
+                    errors.Add("Production map has no imported world mesh.");
+                Transform inline = mapRoot.transform.Find("Inline Brush Entities");
+                if (inline == null || inline.GetComponentsInChildren<CSMGoldSrcBrushEntityMetadata>(true).Length != 42)
+                    errors.Add("Production map does not preserve all 42 inline brush entities.");
+            }
+
+            if (manager == null || manager.Rules == null)
+                errors.Add("CSMMatchManager or its CSMMatchRules asset is missing.");
+
+            GameObject gameplayRoot = FindRoot(scene, GameplayRootName);
+            if (gameplayRoot == null)
+                errors.Add("Source-measured gameplay entity root is missing.");
+            else
+            {
+                if (gameplayRoot.GetComponentsInChildren<CSMSpawnPoint>(true).Length != 40)
+                    errors.Add("Production scene must contain 40 source-measured spawn points.");
+                if (gameplayRoot.GetComponentsInChildren<CSMBombSite>(true).Length != 2)
+                    errors.Add("Production scene must contain two bombsites.");
+                if (gameplayRoot.GetComponentsInChildren<CSMBuyZone>(true).Length != 2)
+                    errors.Add("Production scene must contain two buy zones.");
+                if (gameplayRoot.GetComponentInChildren<CSMBombObjective>(true) == null)
+                    errors.Add("Production scene must contain its C4 objective.");
+            }
+
+            if (errors.Count == 0)
+                return true;
+
+            foreach (string error in errors)
+                Debug.LogError(error);
+            return false;
+        }
+
+        private static CSMMatchManager FindMatchManager(Scene scene)
+        {
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                CSMMatchManager manager = root.GetComponentInChildren<CSMMatchManager>(true);
+                if (manager != null)
+                    return manager;
+            }
+            return null;
+        }
+
+        private static GameObject FindRoot(Scene scene, string name)
+        {
+            if (!scene.IsValid() || !scene.isLoaded)
+                return null;
+            foreach (GameObject root in scene.GetRootGameObjects())
+                if (root.name == name)
+                    return root;
+            return null;
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path))
+                return;
+            int separator = path.LastIndexOf('/');
+            string parent = path.Substring(0, separator);
+            string folder = path.Substring(separator + 1);
+            EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, folder);
+        }
+    }
+}
+#endif
