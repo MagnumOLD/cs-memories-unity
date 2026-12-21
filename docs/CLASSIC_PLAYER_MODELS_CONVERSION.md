@@ -131,6 +131,7 @@ The importer currently generates, per model:
 - A `CSMGoldSrcPlayerModelData` asset preserving sequence FPS/loop/activity, blend axis/range, source SMD names, event declarations, movement flags, attachments, hitboxes, bodygroups, bone controllers, and QC texture render-mode declarations.
 - A prefab with an Animator and a runtime sequence driver. When parented below a `CSMPlayerController`, the driver can select the basic idle/walk/run/crouch/jump sequences. Manual sequence playback is available through `PlaySequence`; call `ResumeLocomotion` when the action should return to movement-driven animation.
 - A `CSMPlayerModelPresenter` adapter that lets the player/match layer choose a model without hardcoding team-to-model policy, toggles bodygroups, plays sequences, and mounts a third-person weapon prefab through a QC hand attachment. `CSMGoldSrcPlayerModelInstance.GetAttachment` exposes the imported attachment transforms.
+- A `CSMPlayerModelLifecycle` adapter that plays one of the source `death1`–`death3` sequences when `CSMHealthArmor` reports death, then resumes movement-driven animation on respawn/round reset.
 
 The QC `XR` blend parameter is exposed as `CSM_BlendXR` and can be set through `CSMGoldSrcPlayerAnimationDriver.SetBlendXR`. It is deliberately not auto-mapped to horizontal movement direction: the source blend-axis semantics must be confirmed in Unity/reference playback before choosing its gameplay input.
 
