@@ -138,6 +138,9 @@ def main() -> int:
         "CSMHitbox",
         "SetAnimationClipSettings",
         "RegisterBodygroupOption",
+        "CSMGoldSrcSequenceEventBehaviour",
+        "eventBehaviour.Initialize",
+        "terminalTime",
     ]
     for feature in required_features:
         if feature not in importer:
