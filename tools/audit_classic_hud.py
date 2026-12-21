@@ -146,7 +146,7 @@ def main():
         hud_definitions = []
         hud_definition_errors = []
         for line_number, line in enumerate(base_hud_text.splitlines(), start=1):
-            parts = re.split(r"\\s+", line.strip())
+            parts = re.split(r"\s+", line.strip())
             if len(parts) < 7 or parts[0] == "400" or parts[1] != "640":
                 continue
             try:
