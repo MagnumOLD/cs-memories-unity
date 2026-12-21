@@ -1360,5 +1360,8 @@
       "trailing_bytes": 0
     }
   ],
-  "sprite_failures": []
+  "sprite_failures": [],
+  "hud_640_definition_count": 0,
+  "hud_640_definitions": [],
+  "hud_definition_errors": []
 }
