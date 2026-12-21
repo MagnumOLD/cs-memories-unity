@@ -160,7 +160,7 @@ def main() -> int:
         "CSMGoldSrcPlayerModelData.cs": ["TextureRenderModes", "textureRenderModes", "Hitboxes", "Bodygroups"],
         "CSMGoldSrcPlayerModelInstance.cs": ["GetAttachment", "RegisterAttachment", "SetBodygroup"],
         "CSMGoldSrcPlayerAnimationDriver.cs": ["PlaySequence", "ResumeLocomotion", "DispatchGoldSrcAnimationEvent", "BindMovementController", "SetBlendXR", "CSM_BlendXR"],
-        "CSMGoldSrcSequenceEventBehaviour.cs": ["OnStateEnter", "OnStateUpdate", "DispatchGoldSrcAnimationEvent"],
+        "CSMGoldSrcSequenceEventBehaviour.cs": ["OnStateEnter", "OnStateUpdate", "DispatchGoldSrcAnimationEvent", "CSMGoldSrcViewModelAnimator"],
         "CSMGoldSrcBoneController.cs": ["SetController", "Register"],
         "CSMPlayerModelPresenter.cs": ["SetModel", "MountThirdPersonWeapon", "SetBodygroup"],
         "CSMPlayerModelLifecycle.cs": ["OnDied", "OnRespawned", "death1", "SetAutomaticLocomotion"],
