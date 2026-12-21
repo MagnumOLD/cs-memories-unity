@@ -5,6 +5,7 @@ import html
 import io
 import json
 import pathlib
+import re
 import struct
 import zipfile
 
@@ -132,11 +133,47 @@ def main():
                 })
             except Exception as exc:
                 failures.append({"path": name, "error": str(exc)})
+        # Validate every 640-scale HUD rectangle against the decoded source atlas.
+        base_hud_item = next(item for item in txt_reports if item["path"] == "Main Files/sprites/hud.txt")
+        base_hud_text = (OUT / base_hud_item["output"]).read_text(encoding="utf-8")
+        atlas_sizes = {}
+        for sprite in sprites:
+            if sprite["path"].startswith("Main Files/sprites/"):
+                atlas_sizes[pathlib.Path(sprite["path"]).stem] = (
+                    sprite["header_width"], sprite["header_height"])
+        atlas_sizes["radar640"] = atlas_sizes["UNUSED-radar640"]
+        atlas_sizes["radaropaque640"] = atlas_sizes["UNUSED-radaropaque640"]
+        hud_definitions = []
+        hud_definition_errors = []
+        for line_number, line in enumerate(base_hud_text.splitlines(), start=1):
+            parts = re.split(r"\\s+", line.strip())
+            if len(parts) < 7 or parts[0] == "400" or parts[1] != "640":
+                continue
+            try:
+                x, y, width, height = map(int, parts[3:7])
+            except ValueError:
+                hud_definition_errors.append(f"line {line_number}: invalid rectangle: {line}")
+                continue
+            atlas = parts[2]
+            size = atlas_sizes.get(atlas)
+            if size is None:
+                hud_definition_errors.append(f"line {line_number}: missing atlas {atlas}")
+                continue
+            if x < 0 or y < 0 or width <= 0 or height <= 0 or x + width > size[0] or y + height > size[1]:
+                hud_definition_errors.append(f"line {line_number}: out-of-bounds {parts[0]} in {atlas}")
+                continue
+            hud_definitions.append({"id": parts[0], "atlas": atlas, "x": x, "y": y,
+                                    "width": width, "height": height})
+        if hud_definition_errors:
+            raise SystemExit("HUD definition validation failed: " + "; ".join(hud_definition_errors))
         report = {
             "archive": str(ARCHIVE), "inner_archive": inner_name,
             "inner_file_count": len(names), "txt_files": txt_reports,
             "sprite_count": len(sprites), "sprites": sprites,
-            "sprite_failures": failures
+            "sprite_failures": failures,
+            "hud_640_definition_count": len(hud_definitions),
+            "hud_640_definitions": hud_definitions,
+            "hud_definition_errors": hud_definition_errors
         }
         (OUT / "hud-audit.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
         rows = []
@@ -177,6 +214,8 @@ def main():
         print(f"TXT files extracted: {len(txt_reports)}")
         print(f"SPR files decoded: {len(sprites)}")
         print(f"SPR failures: {len(failures)}")
+        print(f"Validated 640-scale HUD definitions: {len(hud_definitions)}")
+        print(f"HUD definition errors: {len(hud_definition_errors)}")
         for s in sprites:
             print(f"SPR {s['path']}: {s['header_width']}x{s['header_height']}, {s['decoded_frames']} frame(s)")
         for f in failures:
