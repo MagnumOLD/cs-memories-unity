@@ -85,6 +85,7 @@ Verified from the successful conversion artifact:
 - The `backpack` bodygroup has a blank option and the `defuse.smd` option.
 - Two texture files: `GIGN_DMBASE2.bmp` and `Backpack2.BMP`.
 - The exported reference and idle animation root rotations retain the same near -90-degree Z convention. No AK-47-specific animation root correction is to be applied.
+- The GIGN reference mesh source bounds are approximately 72.72 GU wide, 14.92 GU deep, and 69.28 GU high (about 1.847 × 0.379 × 1.760 metres at the project's 0.0254 m/GU scale). These are T-pose mesh bounds, not the player collision hull or a claim about exact in-game hitbox dimensions.
 
 The audit checks the GIGN source files and every animation SMD reference against the generated manifest. It is a regression/data-integrity check only. It does not create a Unity prefab, prove visual fidelity, validate runtime animation blending, or replace Unity Editor inspection.
 
