@@ -1,0 +1,47 @@
+name: Build FWGS GoldSrc model decompiler
+run-name: Build FWGS mdldec toolchain
+
+on:
+  push:
+    paths:
+      - '.github/workflows/build-mdldec-toolchain.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gcc-multilib g++-multilib git python3
+
+      - name: Build FWGS GoldSrc MDL decompiler
+        run: |
+          git clone --depth 1 https://github.com/FWGS/xash3d-fwgs.git /tmp/xash3d-fwgs
+          cd /tmp/xash3d-fwgs
+          git submodule update --init --recursive
+          ./waf configure --dedicated --enable-utils --disable-werror
+          ./waf build --targets=mdldec -j2
+          test -x build/utils/mdldec/mdldec
+          build/utils/mdldec/mdldec -v || test "$?" -eq 2
+
+      - name: Package portable decompiler toolchain
+        run: |
+          mkdir -p /tmp/mdldec-toolchain
+          cp /tmp/xash3d-fwgs/build/utils/mdldec/mdldec /tmp/mdldec-toolchain/mdldec
+          cp -a /tmp/xash3d-fwgs/utils/mdldec/res /tmp/mdldec-toolchain/res
+          chmod +x /tmp/mdldec-toolchain/mdldec
+          tar -czf /tmp/mdldec-toolchain.tar.gz -C /tmp mdldec-toolchain
+          sha256sum /tmp/mdldec-toolchain.tar.gz
+
+      - name: Upload mdldec toolchain
+        uses: actions/upload-artifact@v4
+        with:
+          name: fwgs-mdldec-linux-x64
+          path: /tmp/mdldec-toolchain.tar.gz
+          retention-days: 7
+          compression-level: 1
