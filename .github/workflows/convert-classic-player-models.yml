@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout project assets
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Install build tools
         run: |
