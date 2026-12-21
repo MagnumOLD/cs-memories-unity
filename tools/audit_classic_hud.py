@@ -167,3 +167,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Trigger the first repository-side audit run after workflow registration.
