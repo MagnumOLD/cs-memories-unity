@@ -82,9 +82,9 @@ namespace CounterStrikeMemories.Combat
         public void PlayIdle()
         {
             if (modelData == null) return;
+            if (PlayBest(new[] { "idle", "idle1", "idle2", "idle3" }, false)) return;
             if (!string.IsNullOrEmpty(modelData.IdleSequenceName) && PlaySequence(modelData.IdleSequenceName)) return;
-            if (!PlayBest(new[] { "idle", "idle1", "idle2", "idle3" }, false))
-                currentSequence = null;
+            currentSequence = null;
         }
 
         public bool HasSequence(string name) => modelData != null && modelData.FindSequence(name) != null;
