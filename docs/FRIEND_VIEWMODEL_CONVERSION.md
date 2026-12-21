@@ -6,6 +6,10 @@ The 15 supplied friend-made first-person weapon models are the preferred viewmod
 
 The conversion package was produced from `smoothed-default-weapons.zip` using FWGS `mdldec`. It contains the original QC/SMD/BMP-derived data and `viewmodel_import_manifest.json`.
 
+Source archive SHA-256: `2092d10cd13b5ccb85e17401f349c8df35c29bedbf117a4e4dc7e2e1f7c47960`.
+
+Converted package SHA-256: `ad5beff1894e916b049d3ae956886c27aeea2952f955579dd86c5fde9d9be51e`.
+
 ## Included models
 
 - `v_ak47`
