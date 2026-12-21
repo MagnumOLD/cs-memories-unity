@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace CounterStrikeMemories.Combat
@@ -21,7 +22,10 @@ namespace CounterStrikeMemories.Combat
 
         private GameObject viewModelInstance;
         private Animator viewModelAnimator;
+        private CSMGoldSrcViewModelAnimator viewModelSequenceDriver;
         private bool hasStarted;
+
+        public event Action<int, string> GoldSrcAnimationEvent;
 
         private void Awake()
         {
@@ -89,8 +93,14 @@ namespace CounterStrikeMemories.Combat
             modelTransform.localScale = definition.ViewModelLocalScale;
 
             viewModelAnimator = viewModelInstance.GetComponentInChildren<Animator>();
+            viewModelSequenceDriver = viewModelInstance.GetComponentInChildren<CSMGoldSrcViewModelAnimator>();
+            if (viewModelSequenceDriver != null)
+            {
+                viewModelSequenceDriver.GoldSrcAnimationEvent += OnGoldSrcAnimationEvent;
+                if (!viewModelSequenceDriver.PlayDraw()) Trigger(drawTrigger);
+            }
+            else Trigger(drawTrigger);
             PlayAudio(definition.DrawAudio);
-            Trigger(drawTrigger);
         }
 
         private void OnWeaponFired(CSMWeaponDefinition definition)
@@ -98,7 +108,8 @@ namespace CounterStrikeMemories.Combat
             if (definition == null)
                 return;
 
-            Trigger(fireTrigger);
+            if (viewModelSequenceDriver == null || !viewModelSequenceDriver.PlayFire())
+                Trigger(fireTrigger);
             PlayAudio(definition.FireAudio);
         }
 
@@ -107,21 +118,31 @@ namespace CounterStrikeMemories.Combat
             if (definition == null)
                 return;
 
-            Trigger(reloadTrigger);
+            if (viewModelSequenceDriver == null || !viewModelSequenceDriver.PlayReload())
+                Trigger(reloadTrigger);
             PlayAudio(definition.ReloadAudio);
         }
 
         private void OnReloadFinished(CSMWeaponDefinition definition)
         {
             if (definition != null && definition == weaponController.ActiveWeaponDefinition)
-                Trigger(reloadFinishedTrigger);
+            {
+                if (viewModelSequenceDriver != null) viewModelSequenceDriver.PlayReloadFinished();
+                else Trigger(reloadFinishedTrigger);
+            }
         }
 
         private void OnReloadCancelled(CSMWeaponDefinition definition)
         {
             if (definition != null)
-                Trigger(reloadCancelledTrigger);
+            {
+                if (viewModelSequenceDriver != null) viewModelSequenceDriver.PlayReloadCancelled();
+                else Trigger(reloadCancelledTrigger);
+            }
         }
+
+        private void OnGoldSrcAnimationEvent(int eventId, string options) =>
+            GoldSrcAnimationEvent?.Invoke(eventId, options);
 
         private void Trigger(string triggerName)
         {
@@ -140,8 +161,11 @@ namespace CounterStrikeMemories.Combat
             if (viewModelInstance != null)
                 Destroy(viewModelInstance);
 
+            if (viewModelSequenceDriver != null)
+                viewModelSequenceDriver.GoldSrcAnimationEvent -= OnGoldSrcAnimationEvent;
             viewModelInstance = null;
             viewModelAnimator = null;
+            viewModelSequenceDriver = null;
         }
     }
 }
