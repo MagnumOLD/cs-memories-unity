@@ -6,7 +6,7 @@ The local-player builder adds one offline Counter-Terrorist player to the alread
 
 During the first `Counter-Strike Memories > Build de_dust2 Production Scene` operation, the production-scene builder creates the local player automatically after map/gameplay-entity validation. It also imports the bundled original AK-47 and GIGN conversion packages into fixed project folders when those assets are absent. For an existing production scene, open it and run `Counter-Strike Memories > Build de_dust2 Local Player`; this also repairs the bindings on an existing local player instead of creating a duplicate.
 
-The builder creates the CS 1.6 weapon reference presets without overwriting existing assets, assigns the AK-47 primary definition, creates the GoldSrc-scaled player controller and camera, and wires match, health, combat, viewmodel, and HUD components. It assigns GIGN and the AK-47 first-person prefab automatically when those assets have already been imported.
+The builder creates the CS 1.6 weapon reference presets without overwriting existing assets, imports the committed original AK-47 and GIGN conversion packages when needed, assigns the AK-47 primary definition, creates the GoldSrc-scaled player controller and camera, and wires match, health, combat, viewmodel, and HUD components. It saves the generated production scene automatically. If a local player already exists, the builder repairs the imported asset bindings and validates that player instead of creating a duplicate.
 
 ## Asset binding
 

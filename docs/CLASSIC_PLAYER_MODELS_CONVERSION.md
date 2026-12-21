@@ -16,7 +16,7 @@ The conversion is based on the nine classic player models from the supplied `mod
 - Urban
 - VIP
 
-The original MDL archive remains unchanged. Converted files are derived working assets and are kept in the workflow artifact rather than committed as generated binaries.
+The original MDL archive remains unchanged. The full nine-model conversion stays in the workflow artifact; a compact GIGN-only subset is also committed at Assets/SourceAssets/Converted/classic-gign-conversion.zip because GIGN is the first runtime reference model.
 
 ## Conversion output
 
@@ -117,7 +117,7 @@ Menu entries in Unity 6000.6.12f1:
 - `Counter-Strike Memories > Import Classic Player Model (Urban)...`
 - `Counter-Strike Memories > Import All Classic Player Models...`
 
-The first two entries support the approved GIGN → Urban reference sequence. The all-model entry imports the remaining seven after the two reference models have been reviewed.
+The first two entries support the approved GIGN → Urban reference sequence. The all-model entry imports the remaining seven after the two reference models have been reviewed. The de_dust2 local-player builder can import the bundled GIGN-only package automatically into Assets/_Project/Art/PlayerModels/GIGN, so initial production-scene setup does not require the user to locate or extract the conversion artifact.
 
 The importer currently generates, per model:
 

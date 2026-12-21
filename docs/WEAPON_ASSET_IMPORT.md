@@ -85,17 +85,17 @@ The project retains one authoritative combat system:
 
 The presentation adapter now plays exact WAV paths supplied by GoldSrc QC animation events from `Resources/Sounds`. It caches loaded clips and avoids duplicating static draw/reload/fire audio when the corresponding animation sequence has a loadable source WAV event. Existing static audio remains the fallback when the source animation does not provide a usable WAV path.
 
-The new Unity Editor menu entry is:
+The production-scene/local-player builder automatically imports the committed package from:
 
-`Counter-Strike Memories > Import modcs AK-47 ViewModel from Package...`
+Assets/SourceAssets/Converted/modcs-weapon-conversion.zip
 
-After the package importer creates `v_ak47/v_ak47.prefab`, the de_dust2 local-player builder searches the imported Assets tree for that exact prefab name and assigns it to the existing `Weapon_AK47.asset` definition. This binding can also be run independently through:
+It generates the AK-47 first-person prefab under Assets/_Project/Art/Weapons/AK47, stages the archive WAVs under Resources/Sounds, and binds the exact prefab and both original firing variants to Weapon_AK47.asset. The two fire samples ak47-1.wav and ak47-2.wav are selected randomly, matching the classic client event behavior. The QC frame dispatcher plays the original reload sounds at their declared animation frames.
 
-`Counter-Strike Memories > Bind Imported AK-47 ViewModel`
+The manual Unity menu remains available as a fallback:
 
-The binding intentionally leaves camera-relative position, rotation, and scale unchanged. Those values must not be guessed from source-side metadata; final placement requires inspection in Unity. QC animation-event WAV paths continue to resolve from the imported `Resources/Sounds` folder.
+Counter-Strike Memories > Import modcs AK-47 ViewModel from Package...
 
-It extracts the committed conversion package under `Library/CSM/ModcsWeaponConversion`, stages the archive WAVs under `Resources/Sounds`, and invokes the shared `CSMGoldSrcViewModelImporter` to generate the AK-47 first-person assets.
+The binding deliberately does not guess camera-relative position, rotation, or scale. Those still require visual inspection in Unity. The automatic import is source-driven; it does not claim that Unity Editor compilation, model alignment, animation playback, or Play Mode have already been verified.
 
 The existing `CSMAk47SmdImporter` targets a different local SMD/BMP package and is not the direct importer for this archive.
 
