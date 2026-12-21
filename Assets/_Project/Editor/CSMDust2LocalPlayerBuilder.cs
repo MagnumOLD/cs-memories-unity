@@ -24,6 +24,11 @@ namespace CounterStrikeMemories.Editor
         [MenuItem("Counter-Strike Memories/Bind Imported GIGN Model to Local Player")]
         public static void BindImportedGignModel()
         {
+            BindImportedGignModel(null);
+        }
+
+        public static void BindImportedGignModel(string importedPrefabPath)
+        {
             Scene scene = SceneManager.GetActiveScene();
             if (!scene.IsValid() || scene.path != ProductionScenePath)
             {
@@ -40,10 +45,10 @@ namespace CounterStrikeMemories.Editor
                 return;
             }
 
-            GameObject gignPrefab = FindClassicModelPrefab("GIGN");
+            GameObject gignPrefab = LoadImportedPrefab(importedPrefabPath, "GIGN");
             if (gignPrefab == null)
             {
-                Debug.LogWarning("No imported GIGN.prefab was found under Assets. Import the original classic GIGN player model first.");
+                Debug.LogWarning("The exact imported GIGN.prefab was not found. Expected path: " + importedPrefabPath);
                 return;
             }
 
@@ -74,6 +79,11 @@ namespace CounterStrikeMemories.Editor
         [MenuItem("Counter-Strike Memories/Bind Imported AK-47 ViewModel")]
         public static void BindImportedAk47ViewModel()
         {
+            BindImportedAk47ViewModel(null);
+        }
+
+        public static void BindImportedAk47ViewModel(string importedPrefabPath)
+        {
             CSMWeaponDefinition ak47 = AssetDatabase.LoadAssetAtPath<CSMWeaponDefinition>(Ak47DefinitionPath);
             if (ak47 == null)
             {
@@ -81,22 +91,30 @@ namespace CounterStrikeMemories.Editor
                 return;
             }
 
-            if (TryBindImportedAk47ViewModel(ak47, out string prefabPath))
+            GameObject prefab = LoadImportedPrefab(importedPrefabPath, "v_ak47");
+            if (prefab == null)
             {
-                AssetDatabase.SaveAssets();
-                Debug.Log("Original archive AK-47 first-person prefab bound to Weapon_AK47: " + prefabPath +
-                    ". GoldSrc QC animation events resolve their exact WAV paths through Resources/Sounds. Camera alignment still requires Unity visual verification.");
+                Debug.LogWarning("The exact imported v_ak47.prefab was not found. Expected path: " + importedPrefabPath);
+                return;
             }
-            else
-            {
-                Debug.LogWarning("No imported v_ak47.prefab was found under Assets. Import the converted modcs AK-47 viewmodel package first.");
-            }
+
+            SerializedObject data = new SerializedObject(ak47);
+            SerializedProperty prefabProperty = data.FindProperty("viewModelPrefab");
+            if (prefabProperty == null)
+                throw new System.InvalidOperationException("Weapon definition has no viewModelPrefab field.");
+            prefabProperty.objectReferenceValue = prefab;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(ak47);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Original archive AK-47 first-person prefab bound to Weapon_AK47: " +
+                AssetDatabase.GetAssetPath(prefab) + ". Camera alignment still requires Unity visual verification.");
         }
 
         private static bool TryBindImportedAk47ViewModel(CSMWeaponDefinition definition, out string prefabPath)
         {
             prefabPath = null;
-            GameObject prefab = FindClassicWeaponViewModelPrefab("v_ak47", out prefabPath);
+            GameObject prefab = LoadImportedPrefab(null, "v_ak47");
+            prefabPath = prefab != null ? AssetDatabase.GetAssetPath(prefab) : null;
             if (prefab == null)
                 return false;
 
@@ -111,6 +129,33 @@ namespace CounterStrikeMemories.Editor
                 EditorUtility.SetDirty(definition);
             }
             return true;
+        }
+
+        private static GameObject LoadImportedPrefab(string assetPath, string prefabName)
+        {
+            if (string.IsNullOrEmpty(assetPath))
+            {
+                string[] guids = AssetDatabase.FindAssets(prefabName + " t:Prefab", new[] { "Assets" });
+                string match = null;
+                foreach (string guid in guids)
+                {
+                    string candidate = AssetDatabase.GUIDToAssetPath(guid);
+                    if (!string.Equals(System.IO.Path.GetFileName(candidate), prefabName + ".prefab", System.StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (match != null)
+                    {
+                        Debug.LogError("Multiple " + prefabName + ".prefab assets exist. Refusing ambiguous automatic binding.");
+                        return null;
+                    }
+                    match = candidate;
+                }
+                assetPath = match;
+            }
+
+            if (string.IsNullOrEmpty(assetPath) ||
+                !string.Equals(System.IO.Path.GetFileName(assetPath), prefabName + ".prefab", System.StringComparison.OrdinalIgnoreCase))
+                return null;
+            return AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
         }
 
         private static GameObject FindClassicWeaponViewModelPrefab(string modelName, out string assetPath)
@@ -221,7 +266,7 @@ namespace CounterStrikeMemories.Editor
 
             SerializedObject modelData = new SerializedObject(modelPresenter);
             modelData.FindProperty("localViewCamera").objectReferenceValue = camera;
-            GameObject gignPrefab = FindClassicModelPrefab("GIGN");
+            GameObject gignPrefab = LoadImportedPrefab(null, "GIGN");
             SerializedProperty modelPrefabProperty = modelData.FindProperty("initialModelPrefab");
             if (modelPrefabProperty != null)
                 modelPrefabProperty.objectReferenceValue = gignPrefab;
