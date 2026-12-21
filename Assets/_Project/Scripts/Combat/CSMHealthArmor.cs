@@ -14,6 +14,7 @@ namespace CounterStrikeMemories.Combat {
   float health, armor; Vector3 spawnPosition; Quaternion spawnRotation; bool dead;
   CharacterController character; CSMPlayerController movement; CSMWeaponController weapons;
   public event Action<CSMHealthArmor,CSMMatchPlayer> Died;
+  public event Action<CSMHealthArmor> Respawned;
   public float Health=>health; public float Armor=>armor; public bool IsAlive=>!dead; public bool HasHelmet=>hasHelmet;
   void Awake() {
    health=maximumHealth; armor=maximumArmor; spawnPosition=transform.position; spawnRotation=transform.rotation;
@@ -46,7 +47,7 @@ namespace CounterStrikeMemories.Combat {
    if(character!=null)character.enabled=true;
    if(movement!=null)movement.enabled=true;
    if(weapons!=null)weapons.enabled=true;
-   onRespawn?.Invoke();
+   onRespawn?.Invoke(); Respawned?.Invoke(this);
   }
   public void Respawn(){if(dead){StopAllCoroutines();StartCoroutine(RespawnRoutine());}}
   public void SetArmor(float value,bool helmet){armor=Mathf.Clamp(value,0f,maximumArmor);hasHelmet=helmet;}
