@@ -68,7 +68,7 @@ jobs:
             dst="/tmp/csm-player-conversion/$name"
             mkdir -p "$dst"
             echo "=== $name ===" | tee -a /tmp/csm-player-conversion/results.txt
-            /tmp/xash3d-fwgs/build/utils/mdldec/mdldec -a -t -m "$src" "$dst" 2>&1 | tee -a /tmp/csm-player-conversion/results.txt
+            MDLDEC_ACT_PATH="/tmp/xash3d-fwgs/utils/mdldec/res/" /tmp/xash3d-fwgs/build/utils/mdldec/mdldec -a -t -m "$src" "$dst" 2>&1 | tee -a /tmp/csm-player-conversion/results.txt
             code=${PIPESTATUS[0]}
             if [ "$code" -ne 0 ]; then
               echo "RESULT: FAIL ($code)" | tee -a /tmp/csm-player-conversion/results.txt
