@@ -141,6 +141,8 @@ def main() -> int:
         "CSMGoldSrcSequenceEventBehaviour",
         "eventBehaviour.Initialize",
         "terminalTime",
+        "CreateOrReplaceAsset",
+        "File.Copy(file, destination, true)",
     ]
     for feature in required_features:
         if feature not in importer:
