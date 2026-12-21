@@ -70,3 +70,20 @@ The player SMDs use their own observed root-pose convention: the reference root 
 ## Validation boundary
 
 The conversion workflow and Python validator run outside Unity. They do not compile C# scripts, create Unity prefabs, execute Animator Controllers, or perform Play Mode checks. Those checks require the Unity Editor and remain a separate milestone.
+
+## Approved reference model: GIGN
+
+GIGN is the first reference model for the Unity player-import pipeline; Urban is the second, independent compatibility check. The GIGN baseline is now guarded by `tools/audit_gign_reference_model.py` in the conversion workflow.
+
+Verified from the successful conversion artifact:
+
+- 632 SMD files, including the reference mesh, optional `defuse.smd` bodygroup mesh, and all animation variants.
+- 53 bones in the reference skeleton.
+- 111 QC sequences: 66 nine-source directional blends on axis `XR` over -90..90, plus 45 single-source sequences.
+- 24 animation event declarations.
+- Two attachments, 21 hitboxes, and the `Mouth` bone controller.
+- The `backpack` bodygroup has a blank option and the `defuse.smd` option.
+- Two texture files: `GIGN_DMBASE2.bmp` and `Backpack2.BMP`.
+- The exported reference and idle animation root rotations retain the same near -90-degree Z convention. No AK-47-specific animation root correction is to be applied.
+
+The audit checks the GIGN source files and every animation SMD reference against the generated manifest. It is a regression/data-integrity check only. It does not create a Unity prefab, prove visual fidelity, validate runtime animation blending, or replace Unity Editor inspection.
