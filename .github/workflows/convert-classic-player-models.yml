@@ -45,9 +45,11 @@ jobs:
       - name: Build FWGS GoldSrc MDL decompiler
         run: |
           git clone --depth 1 https://github.com/FWGS/xash3d-fwgs.git /tmp/xash3d-fwgs
-          make -C /tmp/xash3d-fwgs/utils/mdldec -j2
-          test -x /tmp/xash3d-fwgs/utils/mdldec/mdldec
-          /tmp/xash3d-fwgs/utils/mdldec/mdldec -v || test "$?" -eq 2
+          cd /tmp/xash3d-fwgs
+          ./waf configure --enable-utils --disable-werror
+          ./waf build --targets=mdldec -j2
+          test -x build/mdldec
+          build/mdldec -v || test "$?" -eq 2
 
       - name: Decompile all nine classic player models
         id: decompile
@@ -62,7 +64,7 @@ jobs:
             dst="/tmp/csm-player-conversion/$name"
             mkdir -p "$dst"
             echo "=== $name ===" | tee -a /tmp/csm-player-conversion/results.txt
-            /tmp/xash3d-fwgs/utils/mdldec/mdldec -a -t -m "$src" "$dst" 2>&1 | tee -a /tmp/csm-player-conversion/results.txt
+            /tmp/xash3d-fwgs/build/mdldec -a -t -m "$src" "$dst" 2>&1 | tee -a /tmp/csm-player-conversion/results.txt
             code=${PIPESTATUS[0]}
             if [ "$code" -ne 0 ]; then
               echo "RESULT: FAIL ($code)" | tee -a /tmp/csm-player-conversion/results.txt
