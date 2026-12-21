@@ -15,6 +15,12 @@ namespace CounterStrikeMemories.Editor
     {
         private const string BundledPackageAssetPath = "Assets/SourceAssets/Converted/modcs-weapon-conversion.zip";
         private const string BundledOutputAssetPath = "Assets/_Project/Art/Weapons/AK47";
+        private const string HeldModelOutputAssetPath = BundledOutputAssetPath + "/Held";
+        private const string WorldModelOutputAssetPath = BundledOutputAssetPath + "/World";
+        private const string HeldModelPrefabAssetPath = HeldModelOutputAssetPath + "/p_ak47.prefab";
+        private const string WorldModelPrefabAssetPath = WorldModelOutputAssetPath + "/w_ak47.prefab";
+        private const string PickupPrefabAssetPath = BundledOutputAssetPath + "/AK47_Pickup.prefab";
+        private const string Ak47DefinitionAssetPath = "Assets/_Project/Data/Weapons/Weapon_AK47.asset";
 
         [MenuItem("Counter-Strike Memories/Import modcs AK-47 ViewModel from Package...")]
         private static void ImportAk47()
@@ -51,6 +57,9 @@ namespace CounterStrikeMemories.Editor
             try
             {
                 bool complete = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null &&
+                    AssetDatabase.LoadAssetAtPath<GameObject>(HeldModelPrefabAssetPath) != null &&
+                    AssetDatabase.LoadAssetAtPath<GameObject>(WorldModelPrefabAssetPath) != null &&
+                    AssetDatabase.LoadAssetAtPath<CSMWeaponPickup>(PickupPrefabAssetPath) != null &&
                     AssetDatabase.LoadAssetAtPath<AudioClip>(firstSoundPath) != null &&
                     AssetDatabase.LoadAssetAtPath<AudioClip>(secondSoundPath) != null;
                 if (!complete)
@@ -61,12 +70,13 @@ namespace CounterStrikeMemories.Editor
                         return false;
                     }
                     string output = Path.Combine(projectRoot, BundledOutputAssetPath.Replace('/', Path.DirectorySeparatorChar));
-                    ImportPackage(package, output);
+                    ImportPackage(package, output, true);
                 }
                 else
                 {
                     CSMDust2LocalPlayerBuilder.BindImportedAk47ViewModel(prefabPath);
                     CSMDust2LocalPlayerBuilder.BindImportedAk47Audio(firstSoundPath, secondSoundPath);
+                    BindAk47PickupPrefab();
                 }
 
                 return AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null;
@@ -78,7 +88,7 @@ namespace CounterStrikeMemories.Editor
             }
         }
 
-        private static void ImportPackage(string package, string output)
+        private static void ImportPackage(string package, string output, bool importAdditionalAk47Roles = false)
         {
             string extractionRoot = ExtractPackage(package);
             string modelsRoot = Path.Combine(extractionRoot, "modcs", "models");
@@ -97,10 +107,115 @@ namespace CounterStrikeMemories.Editor
             CopySounds(soundsFolder, Path.Combine(output, "Resources", "Sounds"));
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             CSMGoldSrcViewModelImporter.ImportModel(modelFolder, assetPath);
+
+            if (importAdditionalAk47Roles)
+            {
+                string heldModelFolder = Path.Combine(modelsRoot, "p_ak47");
+                string worldModelFolder = Path.Combine(modelsRoot, "w_ak47");
+                if (!Directory.Exists(heldModelFolder) || !Directory.Exists(worldModelFolder))
+                    throw new DirectoryNotFoundException("The converted package is missing the original p_ak47 or w_ak47 model folder.");
+
+                CSMGoldSrcViewModelImporter.ImportModel(heldModelFolder, HeldModelOutputAssetPath);
+                CSMGoldSrcViewModelImporter.ImportModel(worldModelFolder, WorldModelOutputAssetPath);
+                CreateAk47PickupPrefab();
+            }
+
             CSMDust2LocalPlayerBuilder.BindImportedAk47ViewModel(assetPath + "/v_ak47.prefab");
             CSMDust2LocalPlayerBuilder.BindImportedAk47Audio(
                 assetPath + "/Resources/Sounds/weapons/ak47-1.wav",
                 assetPath + "/Resources/Sounds/weapons/ak47-2.wav");
+            if (importAdditionalAk47Roles)
+                BindAk47PickupPrefab();
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void CreateAk47PickupPrefab()
+        {
+            CSMWeaponDefinition definition = AssetDatabase.LoadAssetAtPath<CSMWeaponDefinition>(Ak47DefinitionAssetPath);
+            GameObject worldModelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(WorldModelPrefabAssetPath);
+            if (definition == null || worldModelPrefab == null)
+                throw new InvalidOperationException("AK-47 definition or imported original w_ak47 prefab is missing.");
+
+            GameObject root = new GameObject("AK47_Pickup");
+            try
+            {
+                GameObject model = PrefabUtility.InstantiatePrefab(worldModelPrefab) as GameObject;
+                if (model == null)
+                    throw new InvalidOperationException("Unity could not instantiate the imported original w_ak47 prefab.");
+                model.transform.SetParent(root.transform, false);
+
+                bool hasBounds = false;
+                Bounds combinedBounds = default;
+                foreach (Renderer renderer in model.GetComponentsInChildren<Renderer>(true))
+                {
+                    Bounds localBounds = renderer.localBounds;
+                    Matrix4x4 toRoot = root.transform.worldToLocalMatrix * renderer.transform.localToWorldMatrix;
+                    for (int x = -1; x <= 1; x += 2)
+                    for (int y = -1; y <= 1; y += 2)
+                    for (int z = -1; z <= 1; z += 2)
+                    {
+                        Vector3 corner = localBounds.center + Vector3.Scale(localBounds.extents, new Vector3(x, y, z));
+                        Vector3 point = toRoot.MultiplyPoint3x4(corner);
+                        if (!hasBounds)
+                        {
+                            combinedBounds = new Bounds(point, Vector3.zero);
+                            hasBounds = true;
+                        }
+                        else
+                            combinedBounds.Encapsulate(point);
+                    }
+                }
+
+                if (!hasBounds || combinedBounds.size.sqrMagnitude < 0.0001f)
+                    throw new InvalidOperationException("The imported original w_ak47 prefab has no usable renderer bounds.");
+
+                combinedBounds.Expand(new Vector3(0.06f, 0.06f, 0.06f));
+                BoxCollider pickupTrigger = root.AddComponent<BoxCollider>();
+                pickupTrigger.center = combinedBounds.center;
+                pickupTrigger.size = combinedBounds.size;
+                pickupTrigger.isTrigger = true;
+
+                GameObject solidColliderObject = new GameObject("Ground Collision");
+                solidColliderObject.transform.SetParent(root.transform, false);
+                BoxCollider groundCollider = solidColliderObject.AddComponent<BoxCollider>();
+                groundCollider.center = combinedBounds.center;
+                groundCollider.size = combinedBounds.size;
+
+                Rigidbody body = root.AddComponent<Rigidbody>();
+                body.mass = 2f;
+                body.useGravity = true;
+                body.interpolation = RigidbodyInterpolation.Interpolate;
+                body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+
+                CSMWeaponPickup pickup = root.AddComponent<CSMWeaponPickup>();
+                SerializedObject pickupData = new SerializedObject(pickup);
+                pickupData.FindProperty("definition").objectReferenceValue = definition;
+                pickupData.FindProperty("magazineAmmo").intValue = -1;
+                pickupData.FindProperty("reserveAmmo").intValue = -1;
+                pickupData.ApplyModifiedPropertiesWithoutUndo();
+
+                PrefabUtility.SaveAsPrefabAsset(root, PickupPrefabAssetPath);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void BindAk47PickupPrefab()
+        {
+            CSMWeaponDefinition definition = AssetDatabase.LoadAssetAtPath<CSMWeaponDefinition>(Ak47DefinitionAssetPath);
+            CSMWeaponPickup pickup = AssetDatabase.LoadAssetAtPath<CSMWeaponPickup>(PickupPrefabAssetPath);
+            if (definition == null || pickup == null)
+                throw new InvalidOperationException("The AK-47 pickup prefab or weapon definition is missing.");
+
+            SerializedObject data = new SerializedObject(definition);
+            SerializedProperty property = data.FindProperty("pickupPrefab");
+            if (property == null)
+                throw new InvalidOperationException("Weapon definition has no pickupPrefab field.");
+            property.objectReferenceValue = pickup;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(definition);
             AssetDatabase.SaveAssets();
         }
 

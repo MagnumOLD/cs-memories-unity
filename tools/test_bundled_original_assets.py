@@ -17,6 +17,14 @@ def main() -> int:
         "Assets/SourceAssets/Converted/modcs-weapon-conversion.zip",
         "ImportBundledAk47IfNeeded()",
         'BindImportedAk47Audio(firstSoundPath, secondSoundPath)',
+        "ImportModel(heldModelFolder, HeldModelOutputAssetPath)",
+        "ImportModel(worldModelFolder, WorldModelOutputAssetPath)",
+        "CreateAk47PickupPrefab()",
+        "BindAk47PickupPrefab()",
+        "Rigidbody",
+        "pickupTrigger.isTrigger = true",
+        "groundCollider.size = combinedBounds.size",
+        "FindProperty(\"pickupPrefab\")",
     ]
     missing = [item for item in required if item not in weapon]
     if "Assets/_Project/Art/Weapons/AK47/v_ak47.prefab" not in builder:
@@ -73,6 +81,8 @@ def main() -> int:
             names = set(archive.namelist())
             for relative in (
                 "modcs/models/v_ak47/v_ak47.qc",
+                "modcs/models/p_ak47/p_ak47.qc",
+                "modcs/models/w_ak47/w_ak47.qc",
                 "modcs/sound/weapons/ak47-1.wav",
                 "modcs/sound/weapons/ak47-2.wav",
                 "modcs/sound/weapons/ak47_clipout.wav",

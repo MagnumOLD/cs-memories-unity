@@ -89,7 +89,7 @@ The production-scene/local-player builder automatically imports the committed pa
 
 Assets/SourceAssets/Converted/modcs-weapon-conversion.zip
 
-It generates the AK-47 first-person prefab under Assets/_Project/Art/Weapons/AK47, stages the archive WAVs under Resources/Sounds, and binds the exact prefab and both original firing variants to Weapon_AK47.asset. The two fire samples ak47-1.wav and ak47-2.wav are selected randomly, matching the classic client event behavior. The QC frame dispatcher plays the original reload sounds at their declared animation frames.
+It generates the original AK-47 first-person prefab under Assets/_Project/Art/Weapons/AK47, the player-held p_ak47 prefab under the Held folder, and the world/drop w_ak47 prefab under the World folder. It stages the archive WAVs under Resources/Sounds and binds the first-person prefab, both original firing variants, and a generated physics-enabled world pickup prefab to Weapon_AK47.asset. The pickup prefab uses a trigger for raycast interaction and a separate solid collider plus Rigidbody so dropped weapons settle on the map. The two fire samples ak47-1.wav and ak47-2.wav are selected randomly, matching the classic client event behavior. The QC frame dispatcher plays the original reload sounds at their declared animation frames.
 
 The manual Unity menu remains available as a fallback:
 
@@ -117,7 +117,7 @@ The existing `CSMAk47SmdImporter` targets a different local SMD/BMP package and 
 
 ### Phase D — remaining arsenal
 
-**Source conversion completed; Unity integration pending.** All 31 first-person, 31 player-held, and 34 world models are converted and audited. Do not bulk-import or wire the remaining arsenal until the AK-47 reference prefab has passed Unity visual verification. The current Unity menu intentionally imports only the AK-47 first-person model.
+**Source conversion completed; Unity integration pending.** All 31 first-person, 31 player-held, and 34 world models are converted and audited. Do not bulk-import or wire the remaining arsenal until the AK-47 reference prefab has passed Unity visual verification. The current Unity menu imports the AK-47 first-person, player-held, and world model roles only. The p_ak47 prefab is prepared for third-person presentation, but it is not mounted to the GIGN hand until its exact attachment alignment is visually verified in Unity.
 
 ### Phase E — audio and final validation
 

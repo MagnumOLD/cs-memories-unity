@@ -36,6 +36,9 @@ def main() -> int:
         missing.append("exact-path automatic binding after package import")
     if 'assetRoot + "/" + model.model + ".prefab"' not in importer:
         missing.append("deterministic imported prefab path")
+    for token in ("p_ak47.prefab", "w_ak47.prefab", "AK47_Pickup.prefab", "ImportModel(heldModelFolder", "ImportModel(worldModelFolder", "CreateAk47PickupPrefab", "pickupPrefab"):
+        if token not in import_menu:
+            missing.append("original AK-47 held/world/pickup import: " + token)
     if "fireAudioAlternate" not in definition or "FireAudioAlternate" not in definition:
         missing.append("alternate AK-47 fire sound field")
     if "UnityEngine.Random.value >= 0.5f" not in viewmodel:
