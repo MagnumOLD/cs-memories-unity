@@ -104,10 +104,11 @@ The importer currently generates, per model:
 
 - A skinned reference mesh with the model's own hierarchy, UVs, normals, bone weights, bind poses, and material-separated submeshes.
 - Optional QC bodygroup meshes, with blank/body options exposed through `CSMGoldSrcPlayerModelInstance.SetBodygroup`.
-- One AnimationClip for each unique SMD animation source.
+- One AnimationClip for each unique SMD animation source, with clip duration extended to the full declared frame count rather than ending one frame early.
 - One Animator state for each of the 111 QC sequences.
 - A 1D Animator BlendTree for each nine-source `blend XR` sequence, using the exact QC thresholds and a `CSM_DirectionXR` float parameter.
 - The two QC attachment transforms, 21 hitbox colliders and their CS hit-region mapping, and the declared bone controller.
+- A state-machine event dispatcher that fires the original QC event IDs/options at their declared frame positions, including events on directional blend states.
 - A `CSMGoldSrcPlayerModelData` asset preserving sequence FPS/loop/activity, blend axis/range, source SMD names, event declarations, movement flags, attachments, hitboxes, bodygroups, and controller metadata.
 - A prefab with an Animator and a runtime sequence driver. When parented below a `CSMPlayerController`, the driver can select the basic idle/walk/run/crouch/jump sequences. Manual sequence playback is available through `PlaySequence`; call `ResumeLocomotion` when the action should return to movement-driven animation.
 
