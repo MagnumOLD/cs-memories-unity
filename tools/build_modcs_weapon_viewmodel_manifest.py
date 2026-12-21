@@ -53,8 +53,6 @@ def parse_model(folder: Path) -> dict:
         for a in attachments if not a["valid"]]
     if internal and model_name and internal.group(1).lower() != model_name.group(1).lower():
         warnings.append(f"MDL internal name differs from QC model name: {internal.group(1)} vs {model_name.group(1)}")
-    if folder.name.lower() == "v_ak47":
-        warnings.append("Sequence ak_de_cu_e_rola is preserved but not assigned as idle; use the reference-pose idle until its role is verified.")
     return {
         "model": folder.name, "model_name": model_name.group(1) if model_name else folder.name + ".mdl",
         "original_internal_name": internal.group(1) if internal else None,
