@@ -187,3 +187,5 @@ if __name__ == "__main__":
     main()
 
 # Trigger the first repository-side audit run after workflow registration.
+
+# Generated Unity atlas/config export is performed by the audit workflow.
