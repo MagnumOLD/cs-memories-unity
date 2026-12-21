@@ -46,7 +46,7 @@ The generated prefabs include `CSMGoldSrcViewModelAnimator`. `CSMWeaponViewModel
 - `v_p228` declares an internal template name `f_glock18_template`; this is retained as source metadata and is not treated as proof that the geometry is incorrect.
 - `v_m4a1` has one attachment with an extreme invalid coordinate. It is preserved in metadata/warnings but omitted from the runtime prefab. Other valid attachments are imported.
 - `v_xm1014` uses `start_reload`, `insert`, and `after_reload`; the runtime driver repeats the insert animation while reload remains active and plays the after-reload sequence when the weapon controller completes/cancels reload.
-- Silenced/unsilenced sequence variants are retained. The runtime driver exposes `SetModeSuffix("_unsil")`; the weapon selection/gameplay layer must choose the actual mode rather than the importer guessing it.
+- Silenced/unsilenced sequence variants are retained. Each `CSMWeaponDefinition` has a `ViewModelModeSuffix` field (empty by default; `_unsil` selects unsilenced variants) so the weapon/gameplay layer chooses the actual mode rather than the importer guessing it. Runtime code can also call `CSMWeaponViewModel.SetViewModelModeSuffix`.
 
 ## Audio and event policy
 
