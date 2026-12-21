@@ -33,6 +33,8 @@ jobs:
           git add Assets/_Project/Art/HUD/Source
           if ! git diff --cached --quiet; then
             git commit -m "Import generated classic HUD source atlases"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           fi
       - name: Upload decoded HUD previews and report
