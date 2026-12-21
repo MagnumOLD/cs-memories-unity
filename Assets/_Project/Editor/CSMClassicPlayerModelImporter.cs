@@ -7,6 +7,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using CounterStrikeMemories.Combat;
 using CounterStrikeMemories.Player;
 
@@ -116,6 +117,8 @@ namespace CounterStrikeMemories.Editor
             try
             {
                 ImportModel(modelFolder, ToAssetPath(output));
+                if (model == "gign" && SceneManager.GetActiveScene().path == "Assets/_Project/Scenes/de_dust2.unity")
+                    CSMDust2LocalPlayerBuilder.BindImportedGignModel();
                 EditorUtility.DisplayDialog(model.ToUpperInvariant() + " import", "Meshes, textures, skeleton, sequence clips, blend trees, QC metadata and prefab generated. Visual and Play Mode validation remain necessary.", "OK");
             }
             catch (Exception ex)

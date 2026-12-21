@@ -13,6 +13,7 @@ def main() -> int:
     definition = DEFINITION.read_text(encoding="utf-8")
     viewmodel = VIEWMODEL.read_text(encoding="utf-8")
     importer = IMPORTER.read_text(encoding="utf-8")
+    import_menu = (ROOT / "Assets/_Project/Editor/CSMModcsWeaponViewModelImportMenu.cs").read_text(encoding="utf-8")
     required = [
         '[MenuItem("Counter-Strike Memories/Bind Imported AK-47 ViewModel")]',
         'FindClassicWeaponViewModelPrefab("v_ak47"',
@@ -31,6 +32,8 @@ def main() -> int:
         missing.append("importer-generated prefab output")
     if "CreateAttachments(bones, model.attachments, driver, model.scale)" not in importer:
         missing.append("QC attachment import")
+    if "CSMDust2LocalPlayerBuilder.BindImportedAk47ViewModel();" not in import_menu:
+        missing.append("automatic binding after package import")
     if missing:
         print("AK-47 viewmodel binding checks failed:")
         for item in missing:
