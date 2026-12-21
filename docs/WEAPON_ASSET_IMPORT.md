@@ -28,7 +28,7 @@ The nested archive has SHA-256 `36d5464164f16103747026eb2472a8a97066228cd802e7fd
 
 The weapon conversion pipeline is now implemented and its generated package is committed at `Assets/SourceAssets/Converted/modcs-weapon-conversion.zip`. Every one of the 96 weapon MDLs has a recorded source SHA-256 and QC-derived metadata. The package contains the converted SMD/QC/BMP files, manifests, structural audit, and all 165 original WAV files.
 
-<badge color="success">Source conversion audit passed</badge>
+**Source conversion audit passed.**
 
 | Audit item | Result |
 |---|---:|
