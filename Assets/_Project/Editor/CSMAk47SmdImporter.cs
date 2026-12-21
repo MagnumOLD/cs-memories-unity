@@ -321,7 +321,7 @@ namespace CounterStrikeMemories.Editor
         {
             string manifest = File.ReadAllText(Path.Combine(source, "conversion_manifest.json"));
             string escaped = Regex.Escape(sequenceName);
-            Match match = Regex.Match(manifest, "\"name\"\\s*:\\s*\"" + escaped + "\"\\s*,\\s*\"fps\"\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)");
+            System.Text.RegularExpressions.Match match = Regex.Match(manifest, "\"name\"\\s*:\\s*\"" + escaped + "\"\\s*,\\s*\"fps\"\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)");
             if (!match.Success) throw new InvalidDataException("Sequence FPS missing from conversion_manifest.json: " + sequenceName);
             return F(match.Groups[1].Value);
         }
