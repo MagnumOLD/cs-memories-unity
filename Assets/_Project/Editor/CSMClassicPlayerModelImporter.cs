@@ -222,7 +222,7 @@ namespace CounterStrikeMemories.Editor
                             clip = BuildClip(model.model + "_" + Path.GetFileName(key), animation, bones, prefabRoot.transform, sequence.fps, sequence.loop);
                             string clipPath = assetRoot + "/Animations/" + SanitizeAssetName(key) + ".anim";
                             EnsureAssetDirectory(clipPath);
-                            AssetDatabase.CreateAsset(clip, clipPath);
+                            CreateOrReplaceAsset(clip, clipPath);
                             clips.Add(key, clip);
                         }
                         sources[i] = clip;
@@ -240,7 +240,7 @@ namespace CounterStrikeMemories.Editor
                     ToRuntimeControllers(model.bone_controllers), ToRuntimeBodygroups(model.bodygroups));
                 string dataPath = assetRoot + "/" + model.model.ToUpperInvariant() + "_ModelData.asset";
                 EnsureAssetDirectory(dataPath);
-                AssetDatabase.CreateAsset(modelData, dataPath);
+                CreateOrReplaceAsset(modelData, dataPath);
                 bodygroupRuntime.SetModelData(modelData);
                 var animationDriver = prefabRoot.AddComponent<CSMGoldSrcPlayerAnimationDriver>();
                 animationDriver.Initialize(animator, modelData);
@@ -280,8 +280,15 @@ namespace CounterStrikeMemories.Editor
                 .Where(x => x.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase)))
             {
                 string destination = Path.Combine(output, Path.GetFileName(file));
-                if (!File.Exists(destination)) File.Copy(file, destination);
+                File.Copy(file, destination, true);
             }
+        }
+
+        private static void CreateOrReplaceAsset(UnityEngine.Object asset, string assetPath)
+        {
+            if (AssetDatabase.LoadMainAssetAtPath(assetPath) != null)
+                AssetDatabase.DeleteAsset(assetPath);
+            AssetDatabase.CreateAsset(asset, assetPath);
         }
 
         private static void EnsureAssetDirectory(string assetPath)
@@ -454,7 +461,7 @@ namespace CounterStrikeMemories.Editor
 
             string meshPath = assetRoot + "/Meshes/" + SanitizeAssetName(name) + ".asset";
             EnsureAssetDirectory(meshPath);
-            AssetDatabase.CreateAsset(mesh, meshPath);
+            CreateOrReplaceAsset(mesh, meshPath);
             var go = new GameObject(name);
             go.transform.SetParent(rig, false);
             var renderer = go.AddComponent<SkinnedMeshRenderer>();
@@ -478,8 +485,10 @@ namespace CounterStrikeMemories.Editor
                     if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
                     if (shader == null) throw new InvalidOperationException("No compatible Lit shader found for imported player materials.");
                     mat = new Material(shader) { name = Path.GetFileNameWithoutExtension(fileName), mainTexture = texture };
-                    AssetDatabase.CreateAsset(mat, matPath);
+                    CreateOrReplaceAsset(mat, matPath);
                 }
+                mat.mainTexture = texture;
+                EditorUtility.SetDirty(mat);
                 materials.Add(mat);
             }
             renderer.sharedMaterials = materials.ToArray();
@@ -600,6 +609,8 @@ namespace CounterStrikeMemories.Editor
         {
             string controllerPath = assetRoot + "/" + "Player.controller";
             EnsureAssetDirectory(controllerPath);
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath) != null)
+                AssetDatabase.DeleteAsset(controllerPath);
             AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
             controller.AddParameter("CSM_DirectionXR", AnimatorControllerParameterType.Float);
             AnimatorStateMachine machine = controller.layers[0].stateMachine;
@@ -622,7 +633,7 @@ namespace CounterStrikeMemories.Editor
                     for (int i = 0; i < sourceClips.Length; i++) tree.AddChild(sourceClips[i], sequence.blend.thresholds[i]);
                     string treePath = assetRoot + "/BlendTrees/" + SanitizeAssetName(sequence.name) + ".asset";
                     EnsureAssetDirectory(treePath);
-                    AssetDatabase.CreateAsset(tree, treePath);
+                    CreateOrReplaceAsset(tree, treePath);
                     motion = tree;
                 }
                 else
