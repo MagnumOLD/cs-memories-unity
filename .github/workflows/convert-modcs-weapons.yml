@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'Assets/SourceAssets/Archives/modcs.zip'
+      - 'tools/build_modcs_weapon_viewmodel_manifest.py'
       - '.github/workflows/convert-modcs-weapons.yml'
 
 concurrency:
@@ -120,6 +121,13 @@ jobs:
           if errors:
               raise SystemExit("\\n".join(errors))
           PY
+
+      - name: Build and validate AK-47-first-person import manifest
+        run: |
+          python3 tools/build_modcs_weapon_viewmodel_manifest.py \
+            --input /tmp/modcs-weapons/converted/modcs/models \
+            --sound-root /tmp/modcs-weapons/source/modcs/sound \
+            --output /tmp/modcs-weapons/converted/modcs/models/viewmodel_import_manifest.json
 
       - name: Upload converted weapon models
         if: always()
