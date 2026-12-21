@@ -46,6 +46,11 @@ namespace CounterStrikeMemories.Player
             public string name;
             public string[] options;
         }
+        [Serializable] public sealed class TextureRenderMode
+        {
+            public string texture;
+            public string mode;
+        }
 
         [SerializeField] private string modelName;
         [SerializeField] private string sourceModelName;
@@ -54,6 +59,7 @@ namespace CounterStrikeMemories.Player
         [SerializeField] private Hitbox[] hitboxes = Array.Empty<Hitbox>();
         [SerializeField] private BoneController[] boneControllers = Array.Empty<BoneController>();
         [SerializeField] private Bodygroup[] bodygroups = Array.Empty<Bodygroup>();
+        [SerializeField] private TextureRenderMode[] textureRenderModes = Array.Empty<TextureRenderMode>();
 
         public string ModelName => modelName;
         public string SourceModelName => sourceModelName;
@@ -62,9 +68,11 @@ namespace CounterStrikeMemories.Player
         public Hitbox[] Hitboxes => hitboxes;
         public BoneController[] BoneControllers => boneControllers;
         public Bodygroup[] Bodygroups => bodygroups;
+        public TextureRenderMode[] TextureRenderModes => textureRenderModes;
 
         public void Initialize(string model, string sourceName, Sequence[] sequenceData,
-            Attachment[] attachmentData, Hitbox[] hitboxData, BoneController[] controllerData, Bodygroup[] bodygroupData)
+            Attachment[] attachmentData, Hitbox[] hitboxData, BoneController[] controllerData, Bodygroup[] bodygroupData,
+            TextureRenderMode[] textureModeData)
         {
             modelName = model;
             sourceModelName = sourceName;
@@ -73,6 +81,7 @@ namespace CounterStrikeMemories.Player
             hitboxes = hitboxData ?? Array.Empty<Hitbox>();
             boneControllers = controllerData ?? Array.Empty<BoneController>();
             bodygroups = bodygroupData ?? Array.Empty<Bodygroup>();
+            textureRenderModes = textureModeData ?? Array.Empty<TextureRenderMode>();
         }
 
         public Sequence FindSequence(string sequenceName)
