@@ -2,6 +2,10 @@ name: Convert classic player models
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'Assets/SourceAssets/Archives/modcs.zip'
+      - '.github/workflows/convert-classic-player-models.yml'
 
 permissions:
   contents: read
