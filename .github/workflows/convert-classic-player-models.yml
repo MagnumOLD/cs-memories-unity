@@ -95,6 +95,12 @@ jobs:
           PY
           test "$failures" -eq 0
 
+      - name: Validate SMD, QC, skeletons and texture references
+        run: |
+          python3 tools/validate_classic_player_models.py \\
+            --input /tmp/csm-player-conversion \\
+            --output /tmp/csm-player-conversion/structural_validation.json
+
       - name: Upload conversion results
         if: always()
         uses: actions/upload-artifact@v4
