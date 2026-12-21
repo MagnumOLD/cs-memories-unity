@@ -14,6 +14,8 @@ namespace CounterStrikeMemories.Combat
         [SerializeField] private float transitionSeconds = 0.045f;
         [SerializeField] private string modeSuffix = "";
 
+        [Serializable] private sealed class AttachmentBinding { public int index; public Transform transform; }
+        [SerializeField] private AttachmentBinding[] serializedAttachments = Array.Empty<AttachmentBinding>();
         private readonly Dictionary<int, Transform> attachments = new Dictionary<int, Transform>();
         private string currentSequence;
         private bool reloadInProgress;
@@ -28,11 +30,27 @@ namespace CounterStrikeMemories.Combat
             modelData = data;
         }
 
-        public void RegisterAttachment(int index, Transform attachment) => attachments[index] = attachment;
+        public void RegisterAttachment(int index, Transform attachment)
+        {
+            if (attachment == null) return;
+            attachments[index] = attachment;
+            int existing = Array.FindIndex(serializedAttachments, x => x.index == index);
+            var binding = new AttachmentBinding { index = index, transform = attachment };
+            if (existing >= 0) serializedAttachments[existing] = binding;
+            else
+            {
+                var list = new List<AttachmentBinding>(serializedAttachments) { binding };
+                serializedAttachments = list.ToArray();
+            }
+        }
         public Transform GetAttachment(int index) => attachments.TryGetValue(index, out Transform value) ? value : null;
         public void DispatchGoldSrcAnimationEvent(int eventId, string options) => GoldSrcAnimationEvent?.Invoke(eventId, options);
 
-        public void SetModeSuffix(string suffix) => modeSuffix = suffix ?? "";
+        public void SetModeSuffix(string suffix)
+        {
+            modeSuffix = suffix ?? "";
+            PlayIdle();
+        }
 
         public bool PlaySequence(string name, float blendSeconds = -1f)
         {
@@ -63,8 +81,11 @@ namespace CounterStrikeMemories.Combat
         public bool PlayReload()
         {
             reloadInProgress = true;
-            if (HasSequence("start_reload")) return PlaySequence("start_reload");
-            return PlayBest(new[] { "reload", "reload1", "reload2" }, true);
+            bool started = HasSequence("start_reload")
+                ? PlaySequence("start_reload")
+                : PlayBest(new[] { "reload", "reload1", "reload2" }, true);
+            if (!started) reloadInProgress = false;
+            return started;
         }
 
         public void PlayReloadFinished()
@@ -119,6 +140,9 @@ namespace CounterStrikeMemories.Combat
         private void Awake()
         {
             if (animator == null) animator = GetComponent<Animator>();
+            attachments.Clear();
+            foreach (AttachmentBinding attachment in serializedAttachments)
+                if (attachment.transform != null) attachments[attachment.index] = attachment.transform;
             if (modelData != null) PlayIdle();
         }
 
