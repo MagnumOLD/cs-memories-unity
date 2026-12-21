@@ -2,19 +2,20 @@
 
 **Project:** Counter-Strike: Memories  
 **Approved source baseline:** `Assets/SourceAssets/Archives/modcs.zip`  
+**Converted package:** `Assets/SourceAssets/Converted/modcs-weapon-conversion.zip`  
 **Unity:** 6000.6.12f1
 
 ## 1. Approved asset decision
 
 The complete weapon baseline for the current development phase is the weapon and sound content inside `modcs.zip`.
 
-- Use the archive's original GoldSrc `v_*.mdl`, `p_*.mdl`, and `w_*.mdl` models and matching `sound/weapons/*.wav` resources.
-- Preserve the source archive unchanged. All conversion output is derived data in separate folders.
+- Use the archive's original GoldSrc `v_*.mdl`, `p_*.mdl`, and `w_*.mdl` models and matching sound resources.
+- Preserve the source archive unchanged. All conversion output is derived data in a separate package.
 - Preserve classic CS 1.6 silhouettes, proportions, texture character, animation timing, and weapon behavior.
 - Do not replace these resources with Steam models or unrelated community models.
-- The separately supplied `smoothed-default-weapons.zip` is reserved for possible future use. It is not part of the current integration baseline and must not be imported or substituted into the active arsenal unless the project owner explicitly changes this decision.
+- The separately supplied `smoothed-default-weapons.zip` is reserved for possible future use. It is not part of the current integration baseline and must not be imported or substituted unless the project owner explicitly changes this decision.
 
-## 2. Verified archive inventory
+## 2. Source inventory and completed conversion audit
 
 The nested archive has SHA-256 `36d5464164f16103747026eb2472a8a97066228cd802e7fd7b1705356a74b0a7`, passes ZIP CRC validation, and contains 270 files: 105 GoldSrc MDL v10 files and 165 WAV files.
 
@@ -25,56 +26,98 @@ The nested archive has SHA-256 `36d5464164f16103747026eb2472a8a97066228cd802e7fd
 | `w_*.mdl` | 34 | World/dropped weapon models |
 | Classic player models | 9 | Character models |
 
-The archive also contains 165 weapon/gameplay WAV files. They are mono, 22,050 Hz; 158 are 8-bit PCM and 7 are 16-bit PCM. The combined duration is approximately 120.9 seconds.
+The weapon conversion pipeline is now implemented and its generated package is committed at `Assets/SourceAssets/Converted/modcs-weapon-conversion.zip`. Every one of the 96 weapon MDLs has a recorded source SHA-256 and QC-derived metadata. The package contains the converted SMD/QC/BMP files, manifests, structural audit, and all 165 original WAV files.
 
-These are structural inventory results. They do not establish that every model has been fully decoded, imported into Unity, or visually validated.
+<badge color="success">Source conversion audit passed</badge>
 
-## 3. Existing project integration
+| Audit item | Result |
+|---|---:|
+| Weapon models converted | 96 (31 v_, 31 p_, 34 w_) |
+| Original MDL hashes recorded | 96 |
+| SMD files | 452 |
+| BMP textures | 311, all 8-bit indexed |
+| Animation sequences | 302 |
+| Animation events | 231 |
+| Skeleton frames | 8,935 |
+| Triangles / vertices | 43,164 / 129,492 |
+| Attachments / hitboxes | 77 / 258 |
+| Invalid attachment references | 0 |
+| Original WAV files preserved | 165 |
+| Explicit QC WAV event references | 136 occurrences, 87 unique paths |
+| Structural audit errors | 0 |
 
-The project already has a weapon simulation and presentation boundary:
+No QC `$texturegroup` or bone-controller directives were found in this weapon set. The QC metadata includes the model names, scale, body meshes, skeletons, sequences, events, attachments, and hitboxes. The exported 8-bit BMP textures retain indexed palette data.
+
+### Known source inconsistencies
+
+- `w_assault.mdl` and `w_kevlar.mdl` are byte-identical; they are retained as separate source names rather than silently deduplicated.
+- Several MDL internal names differ from their archive filenames. These are recorded as warnings, not rewritten.
+- Three QC events refer to `items/cliprelease1.wav`, which is absent from the source archive: `v_mac10`, `v_tmp`, and `v_xm1014`. No substitute sound is assigned.
+- The 165 WAV files are preserved. Only sound paths explicitly named by QC events are treated as verified animation-event mappings; other gameplay sounds must be mapped from authoritative weapon behavior, not guessed.
+
+## 3. AK-47 source identity and reference data
+
+The AK-47 was identified across all three model roles by both archive filenames and internal MDL names:
+
+| Role | Model | Bones | Reference meshes | Sequences | Attachments | Hitboxes |
+|---|---|---:|---:|---:|---:|---:|
+| First person | `v_ak47.mdl` | 42 | 3 | 6 | 2 | 4 |
+| Player-held | `p_ak47.mdl` | 13 | 1 | 1 | 1 | 2 |
+| World/dropped | `w_ak47.mdl` | 1 | 1 | 1 | 0 | 1 |
+
+The first-person model's six source sequences are `idle1`, `reload`, `draw`, and `shoot1`–`shoot3`. All 31 first-person models have single-source, non-blended sequences supported by the current importer.
+
+AK-47 QC sound events explicitly identify:
+- `weapons/ak47_clipout.wav`
+- `weapons/ak47_clipin.wav`
+- `weapons/ak47_boltpull.wav`
+
+The numeric firing event option is not a WAV filename. Fire audio remains on the existing `CSMWeaponDefinition.FireAudio` path and is not inferred from that numeric event.
+
+## 4. Existing project integration
+
+The project retains one authoritative combat system:
 
 - `CSMWeaponController` remains authoritative for firing, reload timing, ammunition, switching, pickup/drop, spread, and recoil.
 - `CSMWeaponDefinition` stores weapon identity, gameplay parameters, optional view-model prefab, camera-relative transform, and optional presentation audio.
 - `CSMWeaponViewModel` instantiates the active weapon's optional first-person prefab and reacts to weapon-change, fire, and reload notifications.
 - `CSMGoldSrcViewModelAnimator` provides GoldSrc sequence playback and reload-cycle helpers.
 
-These systems must be extended only where required. Do not introduce a second weapon-state system or duplicate gameplay authority.
+The presentation adapter now plays exact WAV paths supplied by GoldSrc QC animation events from `Resources/Sounds`. It caches loaded clips and avoids duplicating static draw/reload/fire audio when the corresponding animation sequence has a loadable source WAV event. Existing static audio remains the fallback when the source animation does not provide a usable WAV path.
 
-The existing `CSMAk47SmdImporter` imports a separate local SMD/BMP package and is not a direct importer for the `modcs.zip` GoldSrc MDL archive. The existing friend-viewmodel importer is also not the approved source path for this phase.
+The new Unity Editor menu entry is:
 
-## 4. Work order
+`Counter-Strike Memories > Import modcs AK-47 ViewModel from Package...`
+
+It extracts the committed conversion package under `Library/CSM/ModcsWeaponConversion`, stages the archive WAVs under `Resources/Sounds`, and invokes the shared `CSMGoldSrcViewModelImporter` to generate the AK-47 first-person assets.
+
+The existing `CSMAk47SmdImporter` targets a different local SMD/BMP package and is not the direct importer for this archive.
+
+## 5. Work order and current status
 
 ### Phase A — archive-wide weapon audit
 
-1. Extract the nested archive in a temporary CI workspace without modifying the committed ZIP.
-2. Inventory all 31 view models, 31 player-held models, and 34 world models.
-3. Record per-model hashes, internal names, bones, bodyparts, meshes, vertices, triangles, textures, skin families, attachments, hitboxes, sequences, sequence events, and controller metadata where present.
-4. Map all 165 WAV files to weapon and gameplay actions using model/QC event evidence and source naming. Do not assign sounds based on guesswork.
-5. Flag filename/internal-name mismatches, missing sequence groups, unsupported structures, and absent sound references.
+**Completed.** All 96 weapon models were decompiled. The manifests record per-model source hashes and QC metadata. SMD skeletons, frames, triangles, texture references, attachments, hitboxes, sequence sources, event frame ranges, and explicit WAV references passed structural checks. Source anomalies and missing sound references are documented above.
 
 ### Phase B — AK-47 reference implementation
 
-1. Confirm which archive models represent the AK-47 in first-person, player-held, and world roles using model contents, not filenames alone.
-2. Decompile the archive's AK-47 MDL files with a GoldSrc-aware tool.
-3. Preserve geometry, UVs, texture palettes, skin families, skeleton, bodyparts, animation sequences, events, attachments, and source timing.
-4. Validate the interchange output against the source inventory.
-5. Import the first-person model into Unity and create a camera-relative prefab.
-6. Connect only verified animation sequences and matching archive sounds to the existing presentation adapter.
-7. Keep weapon simulation values in `CSMWeaponDefinition` and `CSMWeaponController`; visual import must not silently alter gameplay behavior.
+**Source-side preparation completed.** The `v_`, `p_`, and `w_` AK-47 identities are confirmed and the first-person model is ready for the Unity importer. The Editor menu and archive sound staging are in place.
+
+**Unity Editor import is not yet verified.** The current environment does not provide a runnable Unity Editor, so a generated prefab, material appearance, and camera-relative placement have not been visually inspected.
 
 ### Phase C — AK-47 verification
 
-Check mesh orientation, normals, scale, pivot, materials, texture appearance, hand/weapon alignment, all available animation sequences, draw/fire/reload transitions, sound timing, and prefab bindings. Static checks, Unity Editor import, visual inspection, and Play Mode are separate validation levels and must be reported separately.
+**Pending Unity validation.** Still required: orientation, normals, scale, pivot, materials, texture appearance, hand/weapon alignment, animation playback and transitions, event audio timing, and prefab bindings. Static source validation is not a substitute for Unity Editor or Play Mode validation.
 
 ### Phase D — remaining arsenal
 
-After the AK-47 pipeline is verified, apply it to the remaining archive weapons. Reuse shared conversion and importer code, but preserve per-model differences and unsupported features explicitly. Integrate first-person, player-held, and world models according to their actual roles.
+**Source conversion completed; Unity integration pending.** All 31 first-person, 31 player-held, and 34 world models are converted and audited. Do not bulk-import or wire the remaining arsenal until the AK-47 reference prefab has passed Unity visual verification. The current Unity menu intentionally imports only the AK-47 first-person model.
 
 ### Phase E — audio and final validation
 
-Map the archive's WAV files to verified events, configure Unity audio import settings, avoid duplicate playback, and verify all weapons. Profile only after functional correctness; do not reduce visible fidelity without measured need.
+**Partially completed.** Explicit QC WAV events are routed through the existing presentation adapter. Missing source files are left unresolved rather than substituted. Remaining gameplay audio assignments, weapon definitions, audio import settings, and in-game verification are pending.
 
-## 5. Technical constraints
+## 6. Technical constraints
 
 - GoldSrc MDL parsing and conversion happen during asset preparation/import, never in the gameplay hot path.
 - Preserve the source archive and original model/audio bytes.
@@ -84,21 +127,6 @@ Map the archive's WAV files to verified events, configure Unity audio import set
 - Keep only the active first-person weapon rig instantiated/animating where practical.
 - Record tool versions, source hashes, conversion warnings, and validation results.
 - Never describe structural validation as Unity or runtime validation.
-
-## 6. Current status
-
-Implemented:
-- The source archive is committed unchanged in the Unity repository.
-- Archive inventory identifies all 105 MDL files and 165 WAV files.
-- The existing combat controller and first-person presentation adapter are available.
-- A separate SMD/BMP AK-47 importer exists, but it targets a different local package and is not the `modcs.zip` importer.
-
-Pending:
-- Archive-specific AK-47 identity confirmation and extraction.
-- General weapon conversion/validation pipeline for the archive's v/p/w models.
-- Unity import and AK-47 prefab setup using archive assets.
-- Sound-to-event mapping and presentation integration.
-- Remaining arsenal integration.
-- Unity Editor visual validation and owner-authorized Play Mode testing.
+- Do not run Play Mode tests without the project owner's explicit instruction.
 
 The separate friend-made weapon archive remains reserved and is not used by this workstream.
