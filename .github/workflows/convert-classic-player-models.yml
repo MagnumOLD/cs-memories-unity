@@ -23,6 +23,7 @@ on:
       - 'tools/validate_classic_player_models.py'
       - 'tools/audit_gign_reference_model.py'
       - 'tools/test_classic_player_importer.py'
+      - 'tools/validate_goldsrc_importer_csharp_syntax.py'
       - 'tools/build_friend_weapon_viewmodel_manifest.py'
       - 'tools/validate_friend_weapon_viewmodels.py'
       - '.github/workflows/convert-classic-player-models.yml'
@@ -48,6 +49,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential gcc-multilib g++-multilib git python3
+
+      - name: Validate importer C# syntax
+        run: |
+          python3 -m pip install --disable-pip-version-check tree-sitter tree-sitter-c-sharp
+          python3 tools/validate_goldsrc_importer_csharp_syntax.py
 
       - name: Extract nested source archive
         run: |
