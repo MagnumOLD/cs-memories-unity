@@ -97,9 +97,7 @@ jobs:
 
       - name: Validate SMD, QC, skeletons and texture references
         run: |
-          python3 tools/validate_classic_player_models.py \\
-            --input /tmp/csm-player-conversion \\
-            --output /tmp/csm-player-conversion/structural_validation.json
+          python3 tools/validate_classic_player_models.py --input /tmp/csm-player-conversion --output /tmp/csm-player-conversion/structural_validation.json
 
       - name: Upload conversion results
         if: always()
