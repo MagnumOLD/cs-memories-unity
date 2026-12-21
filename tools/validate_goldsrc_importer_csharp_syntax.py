@@ -9,6 +9,7 @@ import tree_sitter_c_sharp
 FILES = [
     "Assets/_Project/Editor/CSMClassicPlayerModelImporter.cs",
     "Assets/_Project/Editor/CSMGoldSrcViewModelImporter.cs",
+    "Assets/_Project/Editor/CSMModcsWeaponViewModelImportMenu.cs",
     "Assets/_Project/Scripts/Player/CSMGoldSrcPlayerModelData.cs",
     "Assets/_Project/Scripts/Player/CSMGoldSrcPlayerModelInstance.cs",
     "Assets/_Project/Scripts/Player/CSMGoldSrcPlayerAnimationDriver.cs",
