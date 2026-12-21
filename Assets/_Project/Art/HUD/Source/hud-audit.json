@@ -1361,7 +1361,824 @@
     }
   ],
   "sprite_failures": [],
-  "hud_640_definition_count": 0,
-  "hud_640_definitions": [],
+  "hud_640_definition_count": 102,
+  "hud_640_definitions": [
+    {
+      "id": "selection",
+      "atlas": "640hud3",
+      "x": 0,
+      "y": 360,
+      "width": 340,
+      "height": 90
+    },
+    {
+      "id": "bucket1",
+      "atlas": "640hud7",
+      "x": 336,
+      "y": 144,
+      "width": 40,
+      "height": 40
+    },
+    {
+      "id": "bucket2",
+      "atlas": "640hud7",
+      "x": 376,
+      "y": 144,
+      "width": 40,
+      "height": 40
+    },
+    {
+      "id": "bucket3",
+      "atlas": "640hud7",
+      "x": 416,
+      "y": 144,
+      "width": 40,
+      "height": 40
+    },
+    {
+      "id": "bucket4",
+      "atlas": "640hud7",
+      "x": 336,
+      "y": 184,
+      "width": 40,
+      "height": 40
+    },
+    {
+      "id": "bucket5",
+      "atlas": "640hud7",
+      "x": 376,
+      "y": 184,
+      "width": 40,
+      "height": 40
+    },
+    {
+      "id": "bucket0",
+      "atlas": "640hud7",
+      "x": 416,
+      "y": 184,
+      "width": 40,
+      "height": 40
+    },
+    {
+      "id": "dmg_poison",
+      "atlas": "640hud8",
+      "x": 256,
+      "y": 0,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "dmg_bio",
+      "atlas": "640hud8",
+      "x": 256,
+      "y": 0,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "dmg_chem",
+      "atlas": "640hud8",
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "dmg_drown",
+      "atlas": "640hud8",
+      "x": 128,
+      "y": 0,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "dmg_gas",
+      "atlas": "640hud9",
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "dmg_cold",
+      "atlas": "640hud9",
+      "x": 128,
+      "y": 0,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "dmg_heat",
+      "atlas": "640hud9",
+      "x": 256,
+      "y": 0,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "dmg_rad",
+      "atlas": "640hud9",
+      "x": 384,
+      "y": 0,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "dmg_shock",
+      "atlas": "640hud8",
+      "x": 384,
+      "y": 0,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "number_0",
+      "atlas": "640hud7",
+      "x": 0,
+      "y": 0,
+      "width": 40,
+      "height": 50
+    },
+    {
+      "id": "number_1",
+      "atlas": "640hud7",
+      "x": 46,
+      "y": 0,
+      "width": 40,
+      "height": 50
+    },
+    {
+      "id": "number_2",
+      "atlas": "640hud7",
+      "x": 94,
+      "y": 0,
+      "width": 40,
+      "height": 50
+    },
+    {
+      "id": "number_3",
+      "atlas": "640hud7",
+      "x": 140,
+      "y": 0,
+      "width": 40,
+      "height": 50
+    },
+    {
+      "id": "number_4",
+      "atlas": "640hud7",
+      "x": 190,
+      "y": 0,
+      "width": 40,
+      "height": 50
+    },
+    {
+      "id": "number_5",
+      "atlas": "640hud7",
+      "x": 238,
+      "y": 0,
+      "width": 40,
+      "height": 50
+    },
+    {
+      "id": "number_6",
+      "atlas": "640hud7",
+      "x": 288,
+      "y": 0,
+      "width": 40,
+      "height": 50
+    },
+    {
+      "id": "number_7",
+      "atlas": "640hud7",
+      "x": 338,
+      "y": 0,
+      "width": 40,
+      "height": 50
+    },
+    {
+      "id": "number_8",
+      "atlas": "640hud7",
+      "x": 384,
+      "y": 0,
+      "width": 40,
+      "height": 50
+    },
+    {
+      "id": "number_9",
+      "atlas": "640hud7",
+      "x": 432,
+      "y": 0,
+      "width": 40,
+      "height": 50
+    },
+    {
+      "id": "divider",
+      "atlas": "640hud7",
+      "x": 480,
+      "y": 0,
+      "width": 4,
+      "height": 80
+    },
+    {
+      "id": "cross",
+      "atlas": "640hud7",
+      "x": 96,
+      "y": 50,
+      "width": 48,
+      "height": 48
+    },
+    {
+      "id": "dollar",
+      "atlas": "640hud7",
+      "x": 384,
+      "y": 50,
+      "width": 36,
+      "height": 50
+    },
+    {
+      "id": "minus",
+      "atlas": "640hud7",
+      "x": 420,
+      "y": 50,
+      "width": 26,
+      "height": 46
+    },
+    {
+      "id": "plus",
+      "atlas": "640hud7",
+      "x": 446,
+      "y": 50,
+      "width": 34,
+      "height": 46
+    },
+    {
+      "id": "c4",
+      "atlas": "640hud7",
+      "x": 0,
+      "y": 296,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "defuser",
+      "atlas": "640hud7",
+      "x": 64,
+      "y": 296,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "stopwatch",
+      "atlas": "640hud7",
+      "x": 288,
+      "y": 144,
+      "width": 48,
+      "height": 48
+    },
+    {
+      "id": "smallskull",
+      "atlas": "640hud7",
+      "x": 144,
+      "y": 50,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "smallc4",
+      "atlas": "640hud7",
+      "x": 168,
+      "y": 50,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "smallvip",
+      "atlas": "640hud7",
+      "x": 192,
+      "y": 50,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "buyzone",
+      "atlas": "640hud7",
+      "x": 192,
+      "y": 296,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "rescue",
+      "atlas": "640hud7",
+      "x": 128,
+      "y": 296,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "escape",
+      "atlas": "640hud7",
+      "x": 256,
+      "y": 296,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "vipsafety",
+      "atlas": "640hud7",
+      "x": 320,
+      "y": 296,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "suit_full",
+      "atlas": "640hud7",
+      "x": 0,
+      "y": 50,
+      "width": 48,
+      "height": 48
+    },
+    {
+      "id": "suit_empty",
+      "atlas": "640hud7",
+      "x": 48,
+      "y": 50,
+      "width": 48,
+      "height": 48
+    },
+    {
+      "id": "suithelmet_full",
+      "atlas": "640hud7",
+      "x": 0,
+      "y": 248,
+      "width": 48,
+      "height": 48
+    },
+    {
+      "id": "suithelmet_empty",
+      "atlas": "640hud7",
+      "x": 48,
+      "y": 248,
+      "width": 48,
+      "height": 48
+    },
+    {
+      "id": "flash_full",
+      "atlas": "640hud7",
+      "x": 320,
+      "y": 50,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "flash_empty",
+      "atlas": "640hud7",
+      "x": 224,
+      "y": 50,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "flash_beam",
+      "atlas": "640hud7",
+      "x": 288,
+      "y": 50,
+      "width": 32,
+      "height": 64
+    },
+    {
+      "id": "train_back",
+      "atlas": "640hud5",
+      "x": 340,
+      "y": 0,
+      "width": 144,
+      "height": 144
+    },
+    {
+      "id": "train_stop",
+      "atlas": "640hud5",
+      "x": 340,
+      "y": 144,
+      "width": 144,
+      "height": 144
+    },
+    {
+      "id": "train_forward1",
+      "atlas": "640hud5",
+      "x": 340,
+      "y": 288,
+      "width": 144,
+      "height": 144
+    },
+    {
+      "id": "train_forward2",
+      "atlas": "640hud6",
+      "x": 340,
+      "y": 0,
+      "width": 144,
+      "height": 144
+    },
+    {
+      "id": "train_forward3",
+      "atlas": "640hud6",
+      "x": 340,
+      "y": 144,
+      "width": 144,
+      "height": 144
+    },
+    {
+      "id": "autoaim_c",
+      "atlas": "crosshairs",
+      "x": 192,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    {
+      "id": "title_half",
+      "atlas": "640hud4",
+      "x": 0,
+      "y": 452,
+      "width": 512,
+      "height": 60
+    },
+    {
+      "id": "title_life",
+      "atlas": "640hud5",
+      "x": 0,
+      "y": 452,
+      "width": 440,
+      "height": 60
+    },
+    {
+      "id": "d_knife",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 0,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_ak47",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 160,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_awp",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 256,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_deagle",
+      "atlas": "640hud1",
+      "x": 448,
+      "y": 32,
+      "width": 64,
+      "height": 32
+    },
+    {
+      "id": "d_famas",
+      "atlas": "640hud2",
+      "x": 384,
+      "y": 288,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_fiveseven",
+      "atlas": "640hud16",
+      "x": 384,
+      "y": 0,
+      "width": 64,
+      "height": 32
+    },
+    {
+      "id": "d_flashbang",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 384,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_g3sg1",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 288,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_galil",
+      "atlas": "640hud2",
+      "x": 384,
+      "y": 320,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_glock18",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 32,
+      "width": 64,
+      "height": 32
+    },
+    {
+      "id": "d_grenade",
+      "atlas": "640hud1",
+      "x": 448,
+      "y": 384,
+      "width": 64,
+      "height": 32
+    },
+    {
+      "id": "d_m249",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 320,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_m3",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 96,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_m4a1",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 192,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_mp5navy",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 128,
+      "width": 64,
+      "height": 32
+    },
+    {
+      "id": "d_p228",
+      "atlas": "640hud1",
+      "x": 448,
+      "y": 64,
+      "width": 64,
+      "height": 32
+    },
+    {
+      "id": "d_p90",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 352,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_scout",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 416,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_sg550",
+      "atlas": "640hud16",
+      "x": 384,
+      "y": 96,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_sg552",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 224,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_ump45",
+      "atlas": "640hud16",
+      "x": 384,
+      "y": 160,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_usp",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 64,
+      "width": 64,
+      "height": 32
+    },
+    {
+      "id": "d_tmp",
+      "atlas": "640hud1",
+      "x": 448,
+      "y": 128,
+      "width": 64,
+      "height": 32
+    },
+    {
+      "id": "d_xm1014",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 448,
+      "width": 96,
+      "height": 32
+    },
+    {
+      "id": "d_skull",
+      "atlas": "640hud1",
+      "x": 448,
+      "y": 480,
+      "width": 64,
+      "height": 32
+    },
+    {
+      "id": "d_tracktrain",
+      "atlas": "640hud1",
+      "x": 384,
+      "y": 480,
+      "width": 64,
+      "height": 32
+    },
+    {
+      "id": "d_aug",
+      "atlas": "640hud1",
+      "x": 296,
+      "y": 480,
+      "width": 88,
+      "height": 32
+    },
+    {
+      "id": "d_mac10",
+      "atlas": "640hud1",
+      "x": 218,
+      "y": 480,
+      "width": 68,
+      "height": 32
+    },
+    {
+      "id": "d_elite",
+      "atlas": "640hud1",
+      "x": 104,
+      "y": 480,
+      "width": 114,
+      "height": 32
+    },
+    {
+      "id": "d_headshot",
+      "atlas": "640hud1",
+      "x": 0,
+      "y": 480,
+      "width": 72,
+      "height": 32
+    },
+    {
+      "id": "item_battery",
+      "atlas": "640hud2",
+      "x": 352,
+      "y": 0,
+      "width": 88,
+      "height": 88
+    },
+    {
+      "id": "item_healthkit",
+      "atlas": "640hud2",
+      "x": 352,
+      "y": 96,
+      "width": 88,
+      "height": 88
+    },
+    {
+      "id": "item_longjump",
+      "atlas": "640hud2",
+      "x": 352,
+      "y": 192,
+      "width": 88,
+      "height": 88
+    },
+    {
+      "id": "radar",
+      "atlas": "radar640",
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "id": "hostage",
+      "atlas": "640hud7",
+      "x": 0,
+      "y": 360,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "bombticking1",
+      "atlas": "640hud7",
+      "x": 384,
+      "y": 296,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "bombticking",
+      "atlas": "640hud7",
+      "x": 448,
+      "y": 296,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "hostage4a",
+      "atlas": "640hud7",
+      "x": 64,
+      "y": 360,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "hostage3a",
+      "atlas": "640hud7",
+      "x": 128,
+      "y": 360,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "hostage2a",
+      "atlas": "640hud7",
+      "x": 192,
+      "y": 360,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "hostage1a",
+      "atlas": "640hud7",
+      "x": 256,
+      "y": 360,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "hostage4",
+      "atlas": "640hud7",
+      "x": 0,
+      "y": 426,
+      "width": 96,
+      "height": 50
+    },
+    {
+      "id": "hostage3",
+      "atlas": "640hud7",
+      "x": 96,
+      "y": 426,
+      "width": 96,
+      "height": 50
+    },
+    {
+      "id": "hostage2",
+      "atlas": "640hud7",
+      "x": 192,
+      "y": 426,
+      "width": 96,
+      "height": 50
+    },
+    {
+      "id": "hostage1",
+      "atlas": "640hud7",
+      "x": 288,
+      "y": 426,
+      "width": 96,
+      "height": 50
+    },
+    {
+      "id": "radaropaque",
+      "atlas": "radaropaque640",
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 128
+    }
+  ],
   "hud_definition_errors": []
 }
