@@ -13,6 +13,10 @@ namespace CounterStrikeMemories.Combat
             public float fps;
             public bool loop;
             public string[] sourceSmd;
+            public string activity;
+            public string blendAxis;
+            public float blendMinimum;
+            public float blendMaximum;
             public Event[] events;
         }
         [Serializable] public sealed class Attachment
@@ -30,6 +34,14 @@ namespace CounterStrikeMemories.Combat
             public Vector3 maximum;
         }
         [Serializable] public sealed class TextureRenderMode { public string texture; public string mode; }
+        [Serializable] public sealed class BoneController
+        {
+            public int index;
+            public string bone;
+            public string type;
+            public float minimum;
+            public float maximum;
+        }
 
         [SerializeField] private string modelName;
         [SerializeField] private string originalInternalName;
@@ -39,6 +51,7 @@ namespace CounterStrikeMemories.Combat
         [SerializeField] private Hitbox[] hitboxes = Array.Empty<Hitbox>();
         [SerializeField] private string[] warnings = Array.Empty<string>();
         [SerializeField] private TextureRenderMode[] textureRenderModes = Array.Empty<TextureRenderMode>();
+        [SerializeField] private BoneController[] boneControllers = Array.Empty<BoneController>();
 
         public string ModelName => modelName;
         public string OriginalInternalName => originalInternalName;
@@ -48,9 +61,11 @@ namespace CounterStrikeMemories.Combat
         public Hitbox[] Hitboxes => hitboxes;
         public string[] Warnings => warnings;
         public TextureRenderMode[] TextureRenderModes => textureRenderModes;
+        public BoneController[] BoneControllers => boneControllers;
 
         public void Initialize(string model, string internalName, string idleName, Sequence[] sequenceData,
-            Attachment[] attachmentData, Hitbox[] hitboxData, string[] warningData, TextureRenderMode[] textureModes)
+            Attachment[] attachmentData, Hitbox[] hitboxData, string[] warningData, TextureRenderMode[] textureModes,
+            BoneController[] controllerData)
         {
             modelName = model;
             originalInternalName = internalName;
@@ -60,6 +75,7 @@ namespace CounterStrikeMemories.Combat
             hitboxes = hitboxData ?? Array.Empty<Hitbox>();
             warnings = warningData ?? Array.Empty<string>();
             textureRenderModes = textureModes ?? Array.Empty<TextureRenderMode>();
+            boneControllers = controllerData ?? Array.Empty<BoneController>();
         }
 
         public Sequence FindSequence(string name)
