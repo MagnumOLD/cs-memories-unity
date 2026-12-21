@@ -155,6 +155,8 @@ jobs:
                       archive.write(path, path.relative_to(source.parent).as_posix())
           print(f"Packaged {package.stat().st_size} bytes")
           PY
+          git fetch origin main
+          git checkout -B main origin/main
           mkdir -p Assets/SourceAssets/Converted
           cp /tmp/modcs-weapon-conversion.zip Assets/SourceAssets/Converted/modcs-weapon-conversion.zip
           git config user.name "github-actions[bot]"
@@ -164,7 +166,7 @@ jobs:
             echo "Converted source package is unchanged."
           else
             git commit -m "Add converted modcs weapon source package"
-            git push origin HEAD:main
+            git push origin main
           fi
 
       - name: Upload converted weapon models
