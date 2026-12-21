@@ -22,6 +22,8 @@ on:
       - 'tools/validate_classic_player_models.py'
       - 'tools/audit_gign_reference_model.py'
       - 'tools/test_classic_player_importer.py'
+      - 'tools/build_friend_weapon_viewmodel_manifest.py'
+      - 'tools/validate_friend_weapon_viewmodels.py'
       - '.github/workflows/convert-classic-player-models.yml'
 
 concurrency:
