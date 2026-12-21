@@ -31,6 +31,7 @@ namespace CounterStrikeMemories.Editor
             public BodyRecord[] reference_bodies;
             public AttachmentRecord[] attachments;
             public HitboxRecord[] hitboxes;
+            public ControllerRecord[] bone_controllers;
             public string[] textures;
             public TextureModeRecord[] texture_render_modes;
             public SequenceRecord[] sequences;
@@ -39,6 +40,7 @@ namespace CounterStrikeMemories.Editor
         [Serializable] private sealed class BodyRecord { public string name; public string smd; }
         [Serializable] private sealed class AttachmentRecord { public int index; public string bone; public float[] position_goldsrc; public bool valid; }
         [Serializable] private sealed class HitboxRecord { public int group; public string bone; public float[] minimum_goldsrc; public float[] maximum_goldsrc; }
+        [Serializable] private sealed class ControllerRecord { public int index; public string bone; public string type; public float minimum; public float maximum; }
         [Serializable] private sealed class TextureModeRecord { public string texture; public string mode; }
         [Serializable] private sealed class SequenceRecord
         {
@@ -218,7 +220,8 @@ namespace CounterStrikeMemories.Editor
                 var data = ScriptableObject.CreateInstance<CSMGoldSrcWeaponViewModelData>();
                 data.Initialize(model.model, model.original_internal_name, idleName, runtimeSequences.ToArray(),
                     ToRuntimeAttachments(model.attachments, model.scale), ToRuntimeHitboxes(model.hitboxes, model.scale),
-                    model.warnings ?? Array.Empty<string>(), ToRuntimeTextureModes(model.texture_render_modes));
+                    model.warnings ?? Array.Empty<string>(), ToRuntimeTextureModes(model.texture_render_modes),
+                    ToRuntimeControllers(model.bone_controllers));
                 string dataPath = assetRoot + "/" + model.model + "_ViewModelData.asset";
                 EnsureAssetDirectory(dataPath);
                 CreateOrReplaceAsset(data, dataPath);
@@ -595,6 +598,10 @@ namespace CounterStrikeMemories.Editor
             new CSMGoldSrcWeaponViewModelData.Sequence {
                 name = source.name, fps = source.fps, loop = source.loop,
                 sourceSmd = source.source_smd,
+                activity = source.activity != null ? source.activity.name : string.Empty,
+                blendAxis = source.blend != null ? source.blend.axis : string.Empty,
+                blendMinimum = source.blend != null ? source.blend.minimum : 0f,
+                blendMaximum = source.blend != null ? source.blend.maximum : 0f,
                 events = source.events == null ? Array.Empty<CSMGoldSrcWeaponViewModelData.Event>() :
                     source.events.Select(x => new CSMGoldSrcWeaponViewModelData.Event { id = x.id, frame = x.frame, options = x.options }).ToArray()
             };
@@ -615,6 +622,14 @@ namespace CounterStrikeMemories.Editor
                 group = x.group, bone = x.bone,
                 minimum = ConvertPosition(new Vector3(x.minimum_goldsrc[0], x.minimum_goldsrc[1], x.minimum_goldsrc[2]), modelScale),
                 maximum = ConvertPosition(new Vector3(x.maximum_goldsrc[0], x.maximum_goldsrc[1], x.maximum_goldsrc[2]), modelScale)
+            }).ToArray();
+        }
+
+        private static CSMGoldSrcWeaponViewModelData.BoneController[] ToRuntimeControllers(ControllerRecord[] source)
+        {
+            if (source == null) return Array.Empty<CSMGoldSrcWeaponViewModelData.BoneController>();
+            return source.Select(x => new CSMGoldSrcWeaponViewModelData.BoneController {
+                index = x.index, bone = x.bone, type = x.type, minimum = x.minimum, maximum = x.maximum
             }).ToArray();
         }
 
