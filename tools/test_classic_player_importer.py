@@ -17,6 +17,8 @@ def main() -> int:
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--importer", type=Path, default=Path("Assets/_Project/Editor/CSMClassicPlayerModelImporter.cs"))
     parser.add_argument("--runtime-player-dir", type=Path, default=Path("Assets/_Project/Scripts/Player"))
+    parser.add_argument("--viewmodel-importer", type=Path, default=Path("Assets/_Project/Editor/CSMGoldSrcViewModelImporter.cs"))
+    parser.add_argument("--runtime-combat-dir", type=Path, default=Path("Assets/_Project/Scripts/Combat"))
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
 
@@ -167,6 +169,28 @@ def main() -> int:
         path = args.runtime_player_dir / file_name
         if not path.is_file():
             fail(f"Missing player runtime integration file: {path}", failures)
+            continue
+        source = path.read_text(encoding="utf-8")
+        for feature in features:
+            if feature not in source:
+                fail(f"{file_name} is missing runtime feature: {feature}", failures)
+
+    viewmodel_importer = args.viewmodel_importer.read_text(encoding="utf-8") if args.viewmodel_importer.is_file() else ""
+    if not viewmodel_importer:
+        fail(f"Missing friend weapon viewmodel importer: {args.viewmodel_importer}", failures)
+    for feature in ["CSMGoldSrcWeaponViewModelData", "CSMGoldSrcSequenceEventBehaviour", "CreateAttachments(", "CreateSkinnedPart(", "__reference_idle", "model.warnings"]:
+        if feature not in viewmodel_importer:
+            fail(f"Weapon viewmodel importer is missing feature: {feature}", failures)
+
+    combat_contracts = {
+        "CSMGoldSrcWeaponViewModelData.cs": ["TextureRenderModes", "BoneControllers", "Hitboxes", "Attachments"],
+        "CSMGoldSrcViewModelAnimator.cs": ["PlayDraw", "PlayFire", "PlayReload", "PlayReloadFinished", "PlayReloadCancelled", "SetModeSuffix", "GetAttachment", "DispatchGoldSrcAnimationEvent"],
+        "CSMWeaponViewModel.cs": ["PlayViewModelSequence", "SetViewModelModeSuffix", "GetViewModelAttachment", "GoldSrcAnimationEvent"],
+    }
+    for file_name, features in combat_contracts.items():
+        path = args.runtime_combat_dir / file_name
+        if not path.is_file():
+            fail(f"Missing weapon viewmodel runtime file: {path}", failures)
             continue
         source = path.read_text(encoding="utf-8")
         for feature in features:
