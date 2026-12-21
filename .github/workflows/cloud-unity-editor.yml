@@ -31,7 +31,7 @@ jobs:
           [[ -n "$UNITY_EMAIL" ]] || missing+=("UNITY_EMAIL")
           [[ -n "$UNITY_PASSWORD" ]] || missing+=("UNITY_PASSWORD")
           if (( ${#missing[@]} )); then
-            printf 'Missing required GitHub Actions secrets: %s\\n' "${missing[*]}"
+            printf 'Missing required GitHub Actions secrets: %s\n' "${missing[*]}"
             echo "See docs/CLOUD_UNITY_EDITOR.md for the one-time license setup."
             exit 1
           fi
