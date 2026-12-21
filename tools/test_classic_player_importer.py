@@ -157,7 +157,7 @@ def main() -> int:
     runtime_contracts = {
         "CSMGoldSrcPlayerModelData.cs": ["TextureRenderModes", "textureRenderModes", "Hitboxes", "Bodygroups"],
         "CSMGoldSrcPlayerModelInstance.cs": ["GetAttachment", "RegisterAttachment", "SetBodygroup"],
-        "CSMGoldSrcPlayerAnimationDriver.cs": ["PlaySequence", "ResumeLocomotion", "DispatchGoldSrcAnimationEvent", "BindMovementController"],
+        "CSMGoldSrcPlayerAnimationDriver.cs": ["PlaySequence", "ResumeLocomotion", "DispatchGoldSrcAnimationEvent", "BindMovementController", "SetBlendXR", "CSM_BlendXR"],
         "CSMGoldSrcSequenceEventBehaviour.cs": ["OnStateEnter", "OnStateUpdate", "DispatchGoldSrcAnimationEvent"],
         "CSMGoldSrcBoneController.cs": ["SetController", "Register"],
         "CSMPlayerModelPresenter.cs": ["SetModel", "MountThirdPersonWeapon", "SetBodygroup"],
