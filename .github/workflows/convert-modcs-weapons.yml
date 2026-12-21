@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   convert:
@@ -141,6 +141,31 @@ jobs:
             --output /tmp/modcs-weapons/converted/modcs/models/structural_audit.json
           mkdir -p /tmp/modcs-weapons/converted/modcs/sound
           cp -a /tmp/modcs-weapons/source/modcs/sound/. /tmp/modcs-weapons/converted/modcs/sound/
+
+      - name: Commit reproducible converted source package
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+          source = Path("/tmp/modcs-weapons/converted/modcs")
+          package = Path("/tmp/modcs-weapon-conversion.zip")
+          with ZipFile(package, "w", compression=ZIP_DEFLATED, compresslevel=6) as archive:
+              for path in sorted(source.rglob("*")):
+                  if path.is_file():
+                      archive.write(path, path.relative_to(source.parent).as_posix())
+          print(f"Packaged {package.stat().st_size} bytes")
+          PY
+          mkdir -p Assets/SourceAssets/Converted
+          cp /tmp/modcs-weapon-conversion.zip Assets/SourceAssets/Converted/modcs-weapon-conversion.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Assets/SourceAssets/Converted/modcs-weapon-conversion.zip
+          if git diff --cached --quiet; then
+            echo "Converted source package is unchanged."
+          else
+            git commit -m "Add converted modcs weapon source package"
+            git push origin HEAD:main
+          fi
 
       - name: Upload converted weapon models
         if: always()
