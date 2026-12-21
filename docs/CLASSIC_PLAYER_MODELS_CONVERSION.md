@@ -65,6 +65,8 @@ The player importer must:
 
 The importer should expose the sequence catalogue to the character animation controller. It must not invent gameplay transitions or silently map GoldSrc activity names to different animations.
 
+The player SMDs use their own observed root-pose convention: the reference root and ordinary animation roots are both near the same -90-degree Z orientation in the exported SMD data. Do not copy the AK-47 importer’s animation-only +90-degree root correction into this importer; that workaround is specific to the weapon export and would rotate player animation roots inconsistently.
+
 ## Validation boundary
 
 The conversion workflow and Python validator run outside Unity. They do not compile C# scripts, create Unity prefabs, execute Animator Controllers, or perform Play Mode checks. Those checks require the Unity Editor and remain a separate milestone.
