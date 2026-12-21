@@ -44,7 +44,7 @@ namespace CounterStrikeMemories.Editor {
    if(AssetDatabase.LoadAssetAtPath<CSMWeaponDefinition>(path)!=null)return;
    CSMWeaponDefinition asset=ScriptableObject.CreateInstance<CSMWeaponDefinition>();
    SerializedObject so=new SerializedObject(asset);
-   Set(so,"weaponId","weapon_"+id.ToLowerInvariant());Set(so,"slot",(int)slot);Set(so,"automatic",automatic);
+   so.FindProperty("weaponId").stringValue="weapon_"+id.ToLowerInvariant();Set(so,"slot",(int)slot);Set(so,"automatic",automatic);
    Set(so,"roundsPerMinute",rpm);Set(so,"damage",damage);Set(so,"rangeGoldSrcUnits",8192f);
    Set(so,"rangeModifier",rangeModifier);Set(so,"maximumPlayerSpeed",maxSpeed);
    Set(so,"accuracyModel",(int)accuracyModel);Set(so,"spreadAccuracyMode",(int)spreadMode);
