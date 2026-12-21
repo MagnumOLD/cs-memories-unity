@@ -20,7 +20,7 @@ namespace CounterStrikeMemories.Editor
     {
         private const float GoldSrcToMeters = 0.0254f;
         private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
-        private static readonly string[] ModelNames = { "arctic", "gign", "gsg9", "guerilla", "leet", "sas", "terror", "urban", "vip" };
+        private static readonly string[] ModelNames = { "gign", "urban", "arctic", "gsg9", "guerilla", "leet", "sas", "terror", "vip" };
 
         [Serializable] private sealed class Manifest { public ModelRecord[] models; }
         [Serializable] private sealed class ModelRecord
