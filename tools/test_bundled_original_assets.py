@@ -15,14 +15,16 @@ def main() -> int:
     builder = PLAYER_BUILDER.read_text(encoding="utf-8")
     required = [
         "Assets/SourceAssets/Converted/modcs-weapon-conversion.zip",
-        "Assets/_Project/Art/Weapons/AK47/v_ak47.prefab",
         "ImportBundledAk47IfNeeded()",
         'BindImportedAk47Audio(firstSoundPath, secondSoundPath)',
     ]
     missing = [item for item in required if item not in weapon]
+    if "Assets/_Project/Art/Weapons/AK47/v_ak47.prefab" not in builder:
+        missing.append("fixed AK-47 prefab destination")
+    if "Assets/_Project/Art/PlayerModels/GIGN/GIGN.prefab" not in builder:
+        missing.append("fixed GIGN prefab destination")
     required = [
         "Assets/SourceAssets/Converted/classic-gign-conversion.zip",
-        "Assets/_Project/Art/PlayerModels/GIGN/GIGN.prefab",
         "ImportBundledGignIfNeeded()",
         "player_import_manifest.json",
         "ZipArchive",
