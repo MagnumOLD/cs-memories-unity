@@ -188,7 +188,8 @@ def main() -> int:
     combat_contracts = {
         "CSMGoldSrcWeaponViewModelData.cs": ["TextureRenderModes", "BoneControllers", "Hitboxes", "Attachments"],
         "CSMGoldSrcViewModelAnimator.cs": ["PlayDraw", "PlayFire", "PlayReload", "PlayReloadFinished", "PlayReloadCancelled", "SetModeSuffix", "GetAttachment", "DispatchGoldSrcAnimationEvent"],
-        "CSMWeaponViewModel.cs": ["PlayViewModelSequence", "SetViewModelModeSuffix", "GetViewModelAttachment", "GoldSrcAnimationEvent"],
+        "CSMWeaponViewModel.cs": ["PlayViewModelSequence", "SetViewModelModeSuffix", "GetViewModelAttachment", "GoldSrcAnimationEvent", "definition.ViewModelModeSuffix"],
+        "CSMWeaponDefinition.cs": ["ViewModelModeSuffix", "viewModelModeSuffix"],
     }
     for file_name, features in combat_contracts.items():
         path = args.runtime_combat_dir / file_name
