@@ -709,7 +709,6 @@ namespace CounterStrikeMemories.Editor
             return source.Select(x => new CSMGoldSrcWeaponViewModelData.TextureRenderMode { texture = x.texture, mode = x.mode }).ToArray();
         }
 
-        private static Vector3 ConvertPosition(Vector3 p, float scale) => new Vector3(p.x, p.z, p.y) * (GoldSrcMetersPerUnit * scale);
     }
 }
 #endif
