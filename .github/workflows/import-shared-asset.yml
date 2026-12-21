@@ -20,13 +20,21 @@ jobs:
           ref: main
           persist-credentials: true
 
-      - name: Download and validate archive
+      - name: Check whether archive already exists
+        id: archive
         shell: bash
         run: |
           if [ -f Assets/SourceAssets/Archives/modcs.zip ]; then
-            echo "Archive is already present; nothing to do."
-            exit 0
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "Archive is already present."
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Download and validate archive
+        if: steps.archive.outputs.present != 'true'
+        shell: bash
+        run: |
           python3 - <<'PY'
           import http.cookiejar, re, urllib.request, zipfile, hashlib, os
           page = "https://dropmefiles.com/we8BF"
@@ -37,7 +45,11 @@ jobs:
           m = re.search(r'data-downloadurl\s*=\s*["\']([^"\']+)["\']', html, re.I)
           if not m:
               raise SystemExit("DropMeFiles download URL was not found in page HTML")
-          url = m.group(1).replace("&amp;", "&")
+          raw = m.group(1).replace("&amp;", "&")
+          urls = re.findall(r"https?://[^\\s'\"]+", raw)
+          if not urls:
+              raise SystemExit(f"No HTTPS download URL in DropMeFiles value: {raw!r}")
+          url = urls[-1]
           req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0", "Referer":page})
           out = "modcs.zip"
           h = hashlib.sha256()
@@ -52,7 +64,8 @@ jobs:
           if not zipfile.is_zipfile(out):
               raise SystemExit("Downloaded payload is not a ZIP archive")
           with zipfile.ZipFile(out) as z:
-              bad = z.testzip(pwd=b"123")
+              z.setpassword(b"123")
+              bad = z.testzip()
               if bad:
                   raise SystemExit(f"ZIP integrity check failed at {bad}")
               names = z.namelist()
@@ -63,6 +76,7 @@ jobs:
           PY
 
       - name: Commit archive into public project repository
+        if: steps.archive.outputs.present != 'true'
         shell: bash
         run: |
           mkdir -p Assets/SourceAssets/Archives
