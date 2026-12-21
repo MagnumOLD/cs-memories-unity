@@ -461,7 +461,7 @@ namespace CounterStrikeMemories.Editor
             var renderer = go.AddComponent<SkinnedMeshRenderer>();
             renderer.sharedMesh = mesh;
             renderer.bones = bones;
-            renderer.rootBone = rig;
+            renderer.rootBone = bones.FirstOrDefault(x => x.parent == rig) ?? rig;
 
             var materials = new List<Material>();
             foreach (string materialName in geometry.Materials)
