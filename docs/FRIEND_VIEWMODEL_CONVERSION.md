@@ -35,7 +35,7 @@ In Unity 6000.6.12f1:
 3. Select the folder containing the 15 model folders and manifest.
 4. Choose an output folder below `Assets`.
 
-The importer creates skinned reference-body meshes, materials, animation clips, one Animator state per QC sequence, event dispatch behaviours, QC attachment transforms, a model-data asset, an Animator Controller, and a prefab for each model.
+The importer creates skinned reference-body meshes, materials, animation clips, one Animator state per QC sequence, event dispatch behaviours, QC attachment transforms, a model-data asset, a Generic Avatar, an Animator Controller, and a prefab for each model. Skinned meshes are bound to the actual skeleton root bone.
 
 The generated prefabs include `CSMGoldSrcViewModelAnimator`. `CSMWeaponViewModel` uses it for Draw/Fire/Reload/ReloadFinished/ReloadCancelled playback and forwards QC event IDs/options through `GoldSrcAnimationEvent`. The driver exposes `PlaySequence`, `SetModeSuffix`, and `GetAttachment` for weapon-specific behavior and muzzle/ejection effects.
 
