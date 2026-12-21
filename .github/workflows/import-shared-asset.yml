@@ -120,6 +120,23 @@ jobs:
                   if bad:
                       raise SystemExit("Password 123 failed or ZIP integrity error at: " + bad)
                   print("Password 123: accepted; ZIP integrity: OK")
+                  import io
+                  for item in files:
+                      if item.filename.lower().endswith(".zip"):
+                          nested_bytes = z.read(item.filename)
+                          with zipfile.ZipFile(io.BytesIO(nested_bytes)) as nested:
+                              nested_files = [entry for entry in nested.infolist() if not entry.is_dir()]
+                              nested_encrypted = [entry for entry in nested_files if entry.flag_bits & 1]
+                              print("NESTED ARCHIVE:", item.filename)
+                              print("Nested entries:", len(nested_files))
+                              for entry in nested_files:
+                                  print("NESTED FILE:", entry.filename, "| bytes:", entry.file_size)
+                              if nested_encrypted:
+                                  nested.setpassword(b"123")
+                                  nested_bad = nested.testzip()
+                                  if nested_bad:
+                                      raise SystemExit("Nested ZIP password 123 failed or integrity error at: " + nested_bad)
+                                  print("Nested ZIP password 123: accepted; integrity: OK")
               else:
                   bad = z.testzip()
                   if bad:
