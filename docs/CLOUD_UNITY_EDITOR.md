@@ -14,14 +14,18 @@
 
 ## Однократная настройка Unity Personal для GitHub Actions
 
-Для актуального GameCI CLI Unity Personal можно активировать непосредственно на облачном runner через Unity account. В этом режиме **не нужен файл `Unity_lic.ulf` и не нужен `UnityEntitlementLicense.xml`**. Workflow использует только два GitHub Actions secrets:
+Для Unity Personal в облачном GameCI workflow используем лицензию, созданную Unity Hub на компьютере владельца аккаунта. Одного входа по email и паролю оказалось недостаточно: Unity Licensing Client вернул `Found 0 entitlement groups and 0 free entitlements` для `com.unity.editor.headless`.
 
-1. Открой GitHub: **Settings → Secrets and variables → Actions → New repository secret**.
-2. Добавь:
-   - `UNITY_EMAIL` — email Unity account;
-   - `UNITY_PASSWORD` — пароль Unity account.
+1. Установи Unity Hub и войди в тот же Unity account, для которого созданы GitHub secrets.
+2. В Unity Hub открой **Settings/Preferences → Licenses → Add license → Get a free Personal license**. Если Personal уже отображается, всё равно проверь, что лицензия действительно активирована через Hub.
+3. На Windows файл обычно находится здесь: `C:\ProgramData\Unity\Unity_lic.ulf`.
+4. Открой файл обычным текстовым редактором и скопируй всё его содержимое.
+5. В GitHub открой **Settings → Secrets and variables → Actions → New repository secret** и создай:
+   - `UNITY_LICENSE` — полное содержимое `Unity_lic.ulf`;
+   - `UNITY_EMAIL` — email Unity account (уже настроен);
+   - `UNITY_PASSWORD` — пароль Unity account (уже настроен).
 
-Не добавляй лицензионные файлы в репозиторий и не отправляй пароль или файлы лицензии в чат. Workflow использует `game-ci/unity-builder@v6`, который устанавливает актуальный GameCI CLI; CLI выбирает Personal activation автоматически, когда заданы email и пароль, но не заданы `UNITY_LICENSE` или `UNITY_SERIAL`.
+Не отправляй лицензию или пароль в чат и не добавляй их в Git. Храни лицензию только в GitHub Actions secret. После копирования лицензии выйди из Unity Hub, чтобы освободить Personal seat для облачного runner. Workflow передаёт все три secrets в `game-ci/unity-builder@v6`.
 
 ### Важно о входе в Unity Hub
 
