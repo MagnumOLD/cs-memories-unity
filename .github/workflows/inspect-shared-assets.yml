@@ -1,0 +1,75 @@
+name: Inspect shared asset archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/inspect-shared-assets.yml
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Extract and inventory source archive
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, zipfile, wave, struct
+          source = pathlib.Path("Assets/SourceAssets/Archives/modcs.zip")
+          if not source.is_file():
+              raise SystemExit("Source archive is missing")
+          out = pathlib.Path("inspection/extracted")
+          out.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(source) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"Corrupt archive member: {bad}")
+              z.extractall(out, pwd=b"123")
+          rows = []
+          total = 0
+          for p in sorted(out.rglob("*")):
+              if not p.is_file(): continue
+              size = p.stat().st_size
+              total += size
+              if total > 2_000_000_000:
+                  raise SystemExit("Extracted data exceeds 2 GB safety limit")
+              data = p.read_bytes()
+              row = {"path": p.relative_to(out).as_posix(), "size": size,
+                     "sha256": hashlib.sha256(data).hexdigest(),
+                     "extension": p.suffix.lower()}
+              if p.suffix.lower() == ".mdl" and len(data) >= 244:
+                  row["studio_model"] = {
+                    "magic": data[:4].decode("ascii", "replace"),
+                    "version": struct.unpack_from("<i", data, 4)[0],
+                    "internal_name": data[8:72].split(b"\\0",1)[0].decode("ascii","replace")
+                  }
+              if p.suffix.lower() == ".wav":
+                  try:
+                    with wave.open(str(p), "rb") as w:
+                      row["wav"] = {"channels":w.getnchannels(),"sample_rate":w.getframerate(),
+                                    "sample_width_bytes":w.getsampwidth(),"frames":w.getnframes()}
+                  except Exception as e: row["wav_error"] = str(e)
+              rows.append(row)
+          report = {"source_archive": str(source), "source_size": source.stat().st_size,
+                    "files": len(rows), "extracted_bytes": total, "entries": rows}
+          pathlib.Path("inspection/manifest.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+          print(json.dumps({"files":len(rows),"extracted_bytes":total,
+                            "extensions":{e:sum(1 for r in rows if r["extension"]==e)
+                                          for e in sorted(set(r["extension"] for r in rows))}}, indent=2))
+          PY
+
+      - name: Upload extracted assets and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: modcs-inspection
+          path: inspection/
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 7
