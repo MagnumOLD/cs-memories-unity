@@ -52,8 +52,8 @@ jobs:
           git submodule update --init --recursive
           ./waf configure --dedicated --enable-utils --disable-werror
           ./waf build --targets=mdldec -j2
-          test -x build/mdldec
-          build/mdldec -v || test "$?" -eq 2
+          test -x build/utils/mdldec/mdldec
+          build/utils/mdldec/mdldec -v || test "$?" -eq 2
 
       - name: Decompile all nine classic player models
         id: decompile
@@ -68,7 +68,7 @@ jobs:
             dst="/tmp/csm-player-conversion/$name"
             mkdir -p "$dst"
             echo "=== $name ===" | tee -a /tmp/csm-player-conversion/results.txt
-            /tmp/xash3d-fwgs/build/mdldec -a -t -m "$src" "$dst" 2>&1 | tee -a /tmp/csm-player-conversion/results.txt
+            /tmp/xash3d-fwgs/build/utils/mdldec/mdldec -a -t -m "$src" "$dst" 2>&1 | tee -a /tmp/csm-player-conversion/results.txt
             code=${PIPESTATUS[0]}
             if [ "$code" -ne 0 ]; then
               echo "RESULT: FAIL ($code)" | tee -a /tmp/csm-player-conversion/results.txt
