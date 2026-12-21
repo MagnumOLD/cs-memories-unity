@@ -117,6 +117,7 @@ namespace CounterStrikeMemories.Player
         private void OnEnable()
         {
             SceneManager.sceneLoaded += HandleSceneLoaded;
+            LockCursor(true);
             if (character == null)
                 return;
 

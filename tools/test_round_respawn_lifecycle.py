@@ -46,6 +46,8 @@ def main() -> int:
         missing.append("re-disable CharacterController when GoldSrc collision remains authoritative")
     if "TryBindGoldSrcCollisionWorld()" not in on_enable:
         missing.append("bind GoldSrc collision when the movement component is enabled")
+    if "LockCursor(true)" not in on_enable:
+        missing.append("restore mouse capture when the player is re-enabled after death")
     if missing:
         print("Round respawn lifecycle checks failed:")
         for item in missing:
