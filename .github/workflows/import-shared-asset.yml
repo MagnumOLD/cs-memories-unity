@@ -86,3 +86,76 @@ jobs:
           git add Assets/SourceAssets/Archives/modcs.zip
           git commit -m "Add shared weapon, player and sound source archive [skip ci]"
           git push origin HEAD:main
+            import-hud:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Check whether HUD archive already exists
+        id: hud
+        shell: bash
+        run: |
+          if [ -f Assets/SourceAssets/Archives/cs16-hud-scale_14.zip ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "HUD archive is already present."
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download and validate HUD archive
+        if: steps.hud.outputs.present != 'true'
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import http.cookiejar, re, urllib.request, zipfile, hashlib, os
+          page = "https://dropmefiles.com/0cJp9"
+          jar = http.cookiejar.CookieJar()
+          opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+          req = urllib.request.Request(page, headers={"User-Agent":"Mozilla/5.0"})
+          html = opener.open(req, timeout=60).read().decode("utf-8", "replace")
+          m = re.search(r'data-downloadurl\s*=\s*["\']([^"\']+)["\']', html, re.I)
+          if not m:
+              raise SystemExit("DropMeFiles URL not found; link may have expired")
+          raw = m.group(1).replace("&amp;", "&")
+          urls = re.findall(r"https?://[^\s'\"]+", raw)
+          if not urls:
+              raise SystemExit("Direct download URL not found")
+          url = urls[-1]
+          req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0", "Referer":page})
+          out = "cs16-hud-scale_14.zip"
+          h = hashlib.sha256()
+          with opener.open(req, timeout=180) as src, open(out, "wb") as dst:
+              while True:
+                  chunk = src.read(1024 * 1024)
+                  if not chunk:
+                      break
+                  dst.write(chunk)
+                  h.update(chunk)
+          size = os.path.getsize(out)
+          if size < 1000 or not zipfile.is_zipfile(out):
+              raise SystemExit("Downloaded file is not a valid ZIP")
+          with zipfile.ZipFile(out) as z:
+              z.setpassword(b"123")
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity check failed: {bad}")
+              print("Entries:", len(z.namelist()))
+              print("Sample:", z.namelist()[:30])
+          print("Size:", size)
+          print("SHA256:", h.hexdigest())
+          PY
+
+      - name: Commit HUD archive
+        if: steps.hud.outputs.present != 'true'
+        shell: bash
+        run: |
+          mkdir -p Assets/SourceAssets/Archives
+          mv cs16-hud-scale_14.zip Assets/SourceAssets/Archives/cs16-hud-scale_14.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Assets/SourceAssets/Archives/cs16-hud-scale_14.zip
+          git commit -m "Add classic CS 1.6 HUD scale archive [skip ci]"
+          git push origin HEAD:main
