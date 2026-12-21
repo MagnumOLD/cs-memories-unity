@@ -16,7 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
       UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
     steps:
@@ -25,15 +24,14 @@ jobs:
         with:
           lfs: true
 
-      - name: Verify Unity license secrets are configured
+      - name: Verify Unity Personal credentials are configured
         shell: bash
         run: |
           missing=()
-          [[ -n "$UNITY_LICENSE" ]] || missing+=("UNITY_LICENSE")
           [[ -n "$UNITY_EMAIL" ]] || missing+=("UNITY_EMAIL")
           [[ -n "$UNITY_PASSWORD" ]] || missing+=("UNITY_PASSWORD")
           if (( ${#missing[@]} )); then
-            printf 'Missing required GitHub Actions secrets: %s\n' "${missing[*]}"
+            printf 'Missing required GitHub Actions secrets: %s\\n' "${missing[*]}"
             echo "See docs/CLOUD_UNITY_EDITOR.md for the one-time license setup."
             exit 1
           fi
