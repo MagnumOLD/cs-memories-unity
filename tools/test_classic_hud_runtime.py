@@ -23,6 +23,8 @@ def main() -> int:
         missing.append("cached runtime snapshot and GUI rendering")
     if "Mathf.CeilToInt(match.RemainingTime)" not in runtime:
         missing.append("rounded-up round clock")
+    if "DrawNumber(minutes, width * 0.5f - 44f, top, 2, true)" not in runtime:
+        missing.append("two-digit minute display")
     if missing:
         print("Classic HUD source checks failed:")
         for item in missing:

@@ -139,7 +139,7 @@ namespace CounterStrikeMemories.Presentation
             DrawSprite("stopwatch", width * 0.5f - 76f, top, 24f, 24f);
             int minutes = roundSeconds / 60;
             int seconds = roundSeconds % 60;
-            DrawNumber(minutes, width * 0.5f - 44f, top, 2, false);
+            DrawNumber(minutes, width * 0.5f - 44f, top, 2, true);
             DrawNumber(seconds, width * 0.5f + 4f, top, 2, true);
 
             DrawNumber(terroristScore, width * 0.5f - 104f, top + 2f, 1, false);
