@@ -13,6 +13,10 @@ on:
       - 'tools/test_classic_player_importer.py'
       - '.github/workflows/convert-classic-player-models.yml'
 
+concurrency:
+  group: classic-player-model-conversion
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
