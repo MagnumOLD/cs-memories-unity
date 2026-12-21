@@ -103,6 +103,10 @@ jobs:
         run: |
           python3 tools/build_classic_player_import_manifest.py --input /tmp/csm-player-conversion --output /tmp/csm-player-conversion/player_import_manifest.json
 
+      - name: Audit approved GIGN reference model
+        run: |
+          python3 tools/audit_gign_reference_model.py --input /tmp/csm-player-conversion --validation /tmp/csm-player-conversion/structural_validation.json --manifest /tmp/csm-player-conversion/player_import_manifest.json --output /tmp/csm-player-conversion/gign_reference_audit.json
+
       - name: Upload conversion results
         if: always()
         uses: actions/upload-artifact@v4
