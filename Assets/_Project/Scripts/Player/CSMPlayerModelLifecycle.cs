@@ -39,12 +39,13 @@ namespace CounterStrikeMemories.Player
         {
             CSMGoldSrcPlayerAnimationDriver driver = modelPresenter != null ? modelPresenter.AnimationDriver : null;
             if (driver == null) return;
-            driver.SetAutomaticLocomotion(false);
             var available = new List<string>();
             foreach (string sequence in DeathSequences)
                 if (driver.HasSequence(sequence)) available.Add(sequence);
             if (available.Count == 0) return;
-            driver.PlaySequence(available[Random.Range(0, available.Count)]);
+            driver.SetAutomaticLocomotion(false);
+            if (!driver.PlaySequence(available[Random.Range(0, available.Count)]))
+                driver.SetAutomaticLocomotion(true);
         }
 
         private void OnRespawned(CSMHealthArmor source)
