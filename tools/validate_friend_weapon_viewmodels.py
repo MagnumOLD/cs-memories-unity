@@ -107,6 +107,11 @@ def main() -> int:
             if not (folder / texture).is_file(): errors.append(f"{model['model']}: missing texture {texture}")
         totals["smd_files"] += model["smd_file_count"]
         totals["textures"] += model["texture_count"]
+    sound_files = manifest.get("sound_files", [])
+    for sound in sound_files:
+        if not (args.input / sound).is_file(): errors.append(f"Missing supplied WAV sound: {sound}")
+    if len(sound_files) != 12: errors.append(f"Expected 12 supplied WAV sounds, got {len(sound_files)}")
+    totals["wav_sounds"] = len(sound_files)
     if totals["smd_files"] != 147: errors.append(f"Expected 147 SMD files, got {totals['smd_files']}")
     if totals["textures"] != 133: errors.append(f"Expected 133 BMP textures, got {totals['textures']}")
     if totals["sequences"] != 126: errors.append(f"Expected 126 QC sequences, got {totals['sequences']}")
