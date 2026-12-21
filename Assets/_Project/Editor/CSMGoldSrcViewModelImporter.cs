@@ -141,6 +141,8 @@ namespace CounterStrikeMemories.Editor
             Manifest manifest = JsonUtility.FromJson<Manifest>(File.ReadAllText(manifestPath));
             ModelRecord model = manifest.models.FirstOrDefault(x => string.Equals(x.model, Path.GetFileName(source), StringComparison.OrdinalIgnoreCase));
             if (model == null) throw new InvalidDataException("Model is absent from viewmodel_import_manifest.json: " + source);
+            if (model.warnings != null)
+                foreach (string warning in model.warnings) Debug.LogWarning("[" + model.model + "] " + warning);
             if (model.reference_bodies == null || model.reference_bodies.Length == 0) throw new InvalidDataException("Viewmodel has no reference bodies: " + model.model);
 
             string output = Path.GetFullPath(Path.Combine(Application.dataPath, "..", outputAssetFolder));
