@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CounterStrikeMemories.Player
 {
-    /// <summary>Runtime access to imported GoldSrc player bodygroups and model metadata.</summary>
+    /// <summary>Runtime access to imported GoldSrc player bodygroups and QC metadata.</summary>
     public sealed class CSMGoldSrcPlayerModelInstance : MonoBehaviour
     {
         [Serializable]
@@ -25,14 +25,7 @@ namespace CounterStrikeMemories.Player
         public string ModelName => modelName;
         public CSMGoldSrcPlayerModelData ModelData => modelData;
 
-        public void InitializePrefabMetadata(string model, object[] groups, object[] attachments, object[] hitboxes, object[] controllers)
-        {
-            modelName = model;
-            // QC metadata is retained in the generated ModelData asset and hierarchy.
-            // The importer registers concrete optional body meshes through RegisterBodygroupOption.
-            bodygroupLookup.Clear();
-        }
-
+        public void InitializePrefabMetadata(string model) => modelName = model;
         public void SetModelData(CSMGoldSrcPlayerModelData data) => modelData = data;
 
         public void RegisterBodygroupOption(string groupName, string optionName, GameObject option)
@@ -48,7 +41,7 @@ namespace CounterStrikeMemories.Player
                 state.options[index] = option;
             }
             else state.options[index] = option;
-            option.SetActive(false);
+            if (option != null) option.SetActive(false);
         }
 
         public bool SetBodygroup(string groupName, string optionName)
