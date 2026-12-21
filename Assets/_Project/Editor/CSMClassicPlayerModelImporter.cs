@@ -264,8 +264,52 @@ namespace CounterStrikeMemories.Editor
                 PrefabUtility.SaveAsPrefabAsset(prefabRoot, prefabPath);
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
+                ValidateGeneratedPrefab(prefabPath, model, sequenceMetadata.Count);
             }
             finally { UnityEngine.Object.DestroyImmediate(prefabRoot); }
+        }
+
+        private static void ValidateGeneratedPrefab(string prefabPath, ModelRecord model, int expectedSequenceCount)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            if (prefab == null) throw new InvalidDataException("Generated player prefab could not be loaded: " + prefabPath);
+            Animator animator = prefab.GetComponent<Animator>();
+            if (animator == null || animator.avatar == null || !animator.avatar.isValid)
+                throw new InvalidDataException(model.model + ": generated prefab has no valid Generic Avatar.");
+            if (!(animator.runtimeAnimatorController is AnimatorController controller))
+                throw new InvalidDataException(model.model + ": generated prefab has no Animator Controller.");
+
+            var states = controller.layers[0].stateMachine.states;
+            if (states.Length < expectedSequenceCount)
+                throw new InvalidDataException(model.model + ": Animator state count is lower than the QC sequence count.");
+            foreach (SequenceRecord sequence in model.sequences)
+                if (!states.Any(x => string.Equals(x.state.name, sequence.name, StringComparison.OrdinalIgnoreCase)))
+                    throw new InvalidDataException(model.model + ": missing Animator state " + sequence.name);
+
+            SkinnedMeshRenderer[] renderers = prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            if (renderers.Length < model.reference_bodies.Length)
+                throw new InvalidDataException(model.model + ": one or more reference body meshes were not imported.");
+            foreach (SkinnedMeshRenderer renderer in renderers)
+            {
+                if (renderer.sharedMesh == null || renderer.rootBone == null ||
+                    renderer.bones == null || renderer.bones.Length != renderer.sharedMesh.bindposes.Length)
+                    throw new InvalidDataException(model.model + ": invalid skinned mesh binding on " + renderer.name);
+                if (renderer.sharedMaterials.Length != renderer.sharedMesh.subMeshCount)
+                    throw new InvalidDataException(model.model + ": material/submesh count mismatch on " + renderer.name);
+            }
+
+            CSMGoldSrcPlayerModelData data = prefab.GetComponent<CSMGoldSrcPlayerAnimationDriver>()?.ModelData;
+            if (data == null || data.Sequences.Length != expectedSequenceCount)
+                throw new InvalidDataException(model.model + ": runtime sequence metadata is missing or incomplete.");
+            CSMGoldSrcPlayerModelInstance instance = prefab.GetComponent<CSMGoldSrcPlayerModelInstance>();
+            if (instance == null) throw new InvalidDataException(model.model + ": runtime model instance component missing.");
+            int expectedHitboxes = model.hitboxes != null ? model.hitboxes.Length : 0;
+            if (prefab.GetComponentsInChildren<CSMHitbox>(true).Length != expectedHitboxes)
+                throw new InvalidDataException(model.model + ": imported hitbox count does not match QC.");
+            if (model.attachments != null)
+                foreach (AttachmentRecord attachment in model.attachments)
+                    if (instance.GetAttachment(attachment.index) == null)
+                        throw new InvalidDataException(model.model + ": imported attachment missing: " + attachment.index);
         }
 
         private static void ValidateReference(ModelRecord model, Smd reference)
