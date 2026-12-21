@@ -53,6 +53,9 @@ def main() -> int:
         for texture in model.get("textures", []):
             if Path(texture).name.lower() not in textures:
                 fail(f"{name}: missing texture {texture}", failures)
+        for mode in model.get("texture_render_modes", []):
+            if Path(mode["texture"]).name.lower() not in textures:
+                fail(f"{name}: texture render mode references missing texture {mode['texture']}", failures)
 
         reference = model.get("reference_bodies", [{}])[0].get("smd", "")
         reference_path = folder / reference
@@ -143,6 +146,8 @@ def main() -> int:
         "terminalTime",
         "CreateOrReplaceAsset",
         "File.Copy(file, destination, true)",
+        "texture_render_modes",
+        "ToRuntimeTextureModes",
     ]
     for feature in required_features:
         if feature not in importer:
