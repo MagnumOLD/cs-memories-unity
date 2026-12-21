@@ -1,0 +1,35 @@
+name: Audit classic CS 1.6 HUD archive
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/audit-classic-hud.yml
+      - tools/audit_classic_hud.py
+      - Assets/SourceAssets/Archives/cs16-hud-scale_14.zip
+
+permissions:
+  contents: read
+
+jobs:
+  audit-hud:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image decoder
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Decode and audit classic HUD archive
+        run: python tools/audit_classic_hud.py
+      - name: Upload decoded HUD previews and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: classic-hud-audit
+          path: artifacts/hud-audit/
+          if-no-files-found: error
+          retention-days: 14
