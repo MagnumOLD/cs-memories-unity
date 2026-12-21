@@ -84,6 +84,7 @@ namespace CounterStrikeMemories.Editor
             string outputAssetPath = ToAssetPath(output);
             try
             {
+                CopySounds(source, outputAssetPath);
                 for (int i = 0; i < ModelNames.Length; i++)
                 {
                     EditorUtility.DisplayProgressBar("GoldSrc viewmodel import", "Importing " + ModelNames[i], i / (float)ModelNames.Length);
@@ -114,7 +115,9 @@ namespace CounterStrikeMemories.Editor
             if (string.IsNullOrEmpty(output)) return;
             try
             {
-                ImportModel(Path.Combine(source, model), ToAssetPath(output));
+                string outputAssetPath = ToAssetPath(output);
+                CopySounds(source, outputAssetPath);
+                ImportModel(Path.Combine(source, model), outputAssetPath);
                 EditorUtility.DisplayDialog(model + " import", "Meshes, animations, QC events, attachments, Animator and prefab generated. Visual validation remains required.", "OK");
             }
             catch (Exception ex)
@@ -318,6 +321,22 @@ namespace CounterStrikeMemories.Editor
 
         private static string SanitizeAssetName(string name) =>
             string.Join("_", name.Split(new[] { '/', '\\' }, StringSplitOptions.RemoveEmptyEntries));
+
+        private static void CopySounds(string sourceRoot, string outputAssetFolder)
+        {
+            string sourceSounds = Path.Combine(sourceRoot, "sound");
+            if (!Directory.Exists(sourceSounds)) return;
+            string destinationRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "..", outputAssetFolder, "Sounds"));
+            Directory.CreateDirectory(destinationRoot);
+            foreach (string file in Directory.GetFiles(sourceSounds, "*.wav", SearchOption.AllDirectories))
+            {
+                string relative = file.Substring(sourceSounds.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                string destination = Path.Combine(destinationRoot, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                File.Copy(file, destination, true);
+            }
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        }
 
         private static void CopyTextures(string source, string output)
         {
