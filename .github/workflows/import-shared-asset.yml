@@ -95,6 +95,36 @@ jobs:
           ref: main
           persist-credentials: true
 
+      - name: Inspect existing HUD ZIP encryption and integrity
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import zipfile, os
+          p = "Assets/SourceAssets/Archives/cs16-hud-scale_14.zip"
+          if not os.path.isfile(p):
+              print("HUD archive is not present yet; validation will happen after download.")
+              raise SystemExit(0)
+          if not zipfile.is_zipfile(p):
+              raise SystemExit("HUD file is not a valid ZIP archive")
+          with zipfile.ZipFile(p) as z:
+              files = [i for i in z.infolist() if not i.is_dir()]
+              encrypted = [i.filename for i in files if i.flag_bits & 1]
+              print("Entries:", len(files))
+              print("Encrypted entries:", len(encrypted))
+              print("Encryption:", "password-protected" if encrypted else "NOT password-protected")
+              if encrypted:
+                  z.setpassword(b"123")
+                  bad = z.testzip()
+                  if bad:
+                      raise SystemExit("Password 123 failed or ZIP integrity error at: " + bad)
+                  print("Password 123: accepted; ZIP integrity: OK")
+              else:
+                  bad = z.testzip()
+                  if bad:
+                      raise SystemExit("ZIP integrity error at: " + bad)
+                  print("Password protection is absent; ZIP integrity: OK")
+          PY
+
       - name: Check whether HUD archive already exists
         id: hud
         shell: bash
