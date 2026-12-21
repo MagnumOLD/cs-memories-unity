@@ -127,6 +127,7 @@ jobs:
         run: |
           python3 tools/build_modcs_weapon_viewmodel_manifest.py \
             --input /tmp/modcs-weapons/converted/modcs/models \
+            --source-root /tmp/modcs-weapons/source/modcs/models \
             --sound-root /tmp/modcs-weapons/source/modcs/sound \
             --output /tmp/modcs-weapons/converted/modcs/models/viewmodel_import_manifest.json
 
