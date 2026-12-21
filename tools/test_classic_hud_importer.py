@@ -53,7 +53,7 @@ def main() -> int:
     importer = IMPORTER.read_text(encoding="utf-8")
     required = [
         "texture.height - definition.Y - definition.Height",
-        "640hud2_famaswithgrip11",
+        'AtlasRoot + "/famaswithgrip11/sprites/" + file',
         "UNUSED-radar640.png",
         "UNUSED-radaropaque640.png",
         "CSMClassicHudSpriteLibrary",
