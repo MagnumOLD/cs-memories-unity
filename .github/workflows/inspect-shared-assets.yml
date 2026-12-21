@@ -21,13 +21,14 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import hashlib, json, os, pathlib, zipfile, wave, struct
+          import hashlib, json, pathlib, zipfile, wave, struct
           source = pathlib.Path("Assets/SourceAssets/Archives/modcs.zip")
           if not source.is_file():
               raise SystemExit("Source archive is missing")
           out = pathlib.Path("inspection/extracted")
           out.mkdir(parents=True, exist_ok=True)
           with zipfile.ZipFile(source) as z:
+              z.setpassword(b"123")
               bad = z.testzip()
               if bad:
                   raise SystemExit(f"Corrupt archive member: {bad}")
@@ -48,7 +49,7 @@ jobs:
                   row["studio_model"] = {
                     "magic": data[:4].decode("ascii", "replace"),
                     "version": struct.unpack_from("<i", data, 4)[0],
-                    "internal_name": data[8:72].split(b"\\0",1)[0].decode("ascii","replace")
+                    "internal_name": data[8:72].split(bytes([0]),1)[0].decode("ascii","replace")
                   }
               if p.suffix.lower() == ".wav":
                   try:
