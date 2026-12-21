@@ -84,10 +84,13 @@ namespace CounterStrikeMemories.Editor
 
             if (AssetDatabase.IsValidFolder(GeneratedRoot))
                 AssetDatabase.DeleteAsset(GeneratedRoot);
+            if (File.Exists(LibraryPath))
+                AssetDatabase.DeleteAsset(LibraryPath);
 
             EnsureFolder("Assets/_Project/Art/HUD", "Generated");
             EnsureFolder(GeneratedRoot, "Sprites");
             EnsureFolder(GeneratedRoot + "/Sprites", "640");
+            EnsureFolder("Assets/_Project", "Resources");
             EnsureFolder("Assets/_Project/Resources", "ClassicHUD");
 
             var entries = new List<CSMClassicHudSpriteLibrary.Entry>();
