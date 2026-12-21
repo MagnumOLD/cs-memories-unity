@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVER = ROOT / "Assets/_Project/Scripts/Combat/CSMGoldSrcViewModelAnimator.cs"
-DATA = ROOT / "Assets/_Project/Scripts/Combat/CSMGoldSrcViewModelData.cs"
+DATA = ROOT / "Assets/_Project/Scripts/Combat/CSMGoldSrcWeaponViewModelData.cs"
 VIEWMODEL = ROOT / "Assets/_Project/Scripts/Combat/CSMWeaponViewModel.cs"
 
 def main() -> int:
