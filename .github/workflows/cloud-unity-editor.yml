@@ -1,0 +1,65 @@
+name: Cloud Unity Editor Validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/cloud-unity-editor.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-unity-editor-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unity-editor:
+    name: Unity Editor import and compilation
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Verify Unity license secrets are configured
+        shell: bash
+        run: |
+          missing=()
+          [[ -n "$UNITY_LICENSE" ]] || missing+=("UNITY_LICENSE")
+          [[ -n "$UNITY_EMAIL" ]] || missing+=("UNITY_EMAIL")
+          [[ -n "$UNITY_PASSWORD" ]] || missing+=("UNITY_PASSWORD")
+          if (( ${#missing[@]} )); then
+            printf 'Missing required GitHub Actions secrets: %s\n' "${missing[*]}"
+            echo "See docs/CLOUD_UNITY_EDITOR.md for the one-time license setup."
+            exit 1
+          fi
+
+      - name: Run real Unity Editor in batch mode
+        uses: game-ci/unity-builder@v6
+        with:
+          projectPath: .
+          unityVersion: 6000.6.12f1
+          targetPlatform: StandaloneWindows64
+          buildMethod: CounterStrikeMemories.Editor.CSMCloudUnityValidation.Run
+          buildsPath: build
+          allowDirtyBuild: true
+
+      - name: Upload Unity Editor validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-editor-validation
+          path: build/UnityEditorValidation/
+          if-no-files-found: ignore
+          retention-days: 14
