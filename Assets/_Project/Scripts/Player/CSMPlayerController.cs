@@ -42,6 +42,8 @@ namespace CounterStrikeMemories.Player
         [SerializeField, Min(0f)] private float mousePitch = GoldSrcMovementConstants.MousePitch;
         [SerializeField] private float minimumPitch = -89f;
         [SerializeField] private float maximumPitch = 89f;
+        [Header("GoldSrc camera")]
+        [SerializeField, Range(1f, 179f)] private float horizontalFieldOfView = 90f;
 
         private CharacterController character;
         private CSMGoldSrcBspCollisionWorld goldSrcCollisionWorld;
@@ -101,6 +103,7 @@ namespace CounterStrikeMemories.Player
 
             if (playerCamera != null)
             {
+                ApplyGoldSrcHorizontalFieldOfView();
                 Vector3 cameraPosition = playerCamera.transform.localPosition;
                 cameraPosition.y = GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.StandingViewOffset);
                 playerCamera.transform.localPosition = cameraPosition;
@@ -122,6 +125,23 @@ namespace CounterStrikeMemories.Player
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             LockCursor(false);
+        }
+
+        private void LateUpdate()
+        {
+            ApplyGoldSrcHorizontalFieldOfView();
+        }
+
+        private void ApplyGoldSrcHorizontalFieldOfView()
+        {
+            if (playerCamera == null || playerCamera.aspect <= 0f)
+                return;
+
+            float halfHorizontalRadians = horizontalFieldOfView * 0.5f * Mathf.Deg2Rad;
+            float verticalRadians = 2f * Mathf.Atan(Mathf.Tan(halfHorizontalRadians) / playerCamera.aspect);
+            float verticalDegrees = Mathf.Clamp(verticalRadians * Mathf.Rad2Deg, 1f, 179f);
+            if (!Mathf.Approximately(playerCamera.fieldOfView, verticalDegrees))
+                playerCamera.fieldOfView = verticalDegrees;
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)

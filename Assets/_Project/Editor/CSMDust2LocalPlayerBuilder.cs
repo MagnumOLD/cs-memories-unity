@@ -188,7 +188,7 @@ namespace CounterStrikeMemories.Editor
             cameraObject.transform.localPosition = Vector3.up * GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.StandingViewOffset);
             cameraObject.tag = "MainCamera";
             Camera camera = cameraObject.AddComponent<Camera>();
-            camera.fieldOfView = 74f;
+            // CSMPlayerController applies GoldSrc's 90-degree horizontal FOV for the active aspect ratio.
             camera.nearClipPlane = 0.01f;
             cameraObject.AddComponent<AudioListener>();
 

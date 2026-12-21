@@ -14,7 +14,7 @@ The builder creates the CS 1.6 weapon reference presets without overwriting exis
 - Import the approved original modcs AK-47 first-person package through `Counter-Strike Memories > Import modcs AK-47 ViewModel from Package...`. If it is imported after the player was built, run `Counter-Strike Memories > Bind Imported AK-47 ViewModel`.
 - Run `Counter-Strike Memories > Validate de_dust2 Local Player` after binding both assets.
 
-The builder searches for the exact generated prefab names `GIGN.prefab` and `v_ak47.prefab` under `Assets`. The AK-47 binding only assigns the prefab reference. It deliberately does not guess camera-relative position, rotation, or scale; those require visual inspection in Unity.
+The importers pass the exact generated prefab paths into the binding step (`GIGN.prefab` and `v_ak47.prefab`), so an unrelated duplicate asset cannot be selected accidentally. Manual binding searches only when exactly one matching prefab exists; ambiguous duplicates are rejected. The AK-47 binding only assigns the prefab reference. It deliberately does not guess camera-relative position, rotation, or scale; those require visual inspection in Unity.
 
 The local GIGN model is assigned to a dedicated layer excluded from the local first-person camera, so the body does not obstruct the view; other cameras retain visibility.
 

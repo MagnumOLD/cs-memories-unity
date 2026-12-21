@@ -97,6 +97,8 @@ namespace CounterStrikeMemories.Editor
                     EditorUtility.DisplayProgressBar("Classic player import", "Importing " + model, Array.IndexOf(ModelNames, model) / (float)ModelNames.Length);
                     ImportModel(Path.Combine(source, model), outputAssetPath + "/" + model.ToUpperInvariant());
                 }
+                if (SceneManager.GetActiveScene().path == "Assets/_Project/Scenes/de_dust2.unity")
+                    CSMDust2LocalPlayerBuilder.BindImportedGignModel(outputAssetPath + "/GIGN/GIGN.prefab");
                 EditorUtility.DisplayDialog("Classic player import", "All nine player model asset sets were generated. Visual fidelity, Animator playback and runtime integration still require Unity Editor inspection.", "OK");
             }
             catch (Exception ex)
@@ -118,7 +120,7 @@ namespace CounterStrikeMemories.Editor
             {
                 ImportModel(modelFolder, ToAssetPath(output));
                 if (model == "gign" && SceneManager.GetActiveScene().path == "Assets/_Project/Scenes/de_dust2.unity")
-                    CSMDust2LocalPlayerBuilder.BindImportedGignModel();
+                    CSMDust2LocalPlayerBuilder.BindImportedGignModel(ToAssetPath(output) + "/GIGN.prefab");
                 EditorUtility.DisplayDialog(model.ToUpperInvariant() + " import", "Meshes, textures, skeleton, sequence clips, blend trees, QC metadata and prefab generated. Visual and Play Mode validation remain necessary.", "OK");
             }
             catch (Exception ex)

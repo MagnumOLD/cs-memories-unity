@@ -16,8 +16,8 @@ def main() -> int:
     import_menu = (ROOT / "Assets/_Project/Editor/CSMModcsWeaponViewModelImportMenu.cs").read_text(encoding="utf-8")
     required = [
         '[MenuItem("Counter-Strike Memories/Bind Imported AK-47 ViewModel")]',
-        'FindClassicWeaponViewModelPrefab("v_ak47"',
-        'Path.GetFileName(path), modelName + ".prefab"',
+        'LoadImportedPrefab(importedPrefabPath, "v_ak47")',
+        'AssetDatabase.LoadAssetAtPath<GameObject>(assetPath)',
         'FindProperty("viewModelPrefab")',
         "TryBindImportedAk47ViewModel(ak47, out string ak47PrefabPath)",
         "AssetDatabase.SaveAssets()",
@@ -32,8 +32,10 @@ def main() -> int:
         missing.append("importer-generated prefab output")
     if "CreateAttachments(bones, model.attachments, driver, model.scale)" not in importer:
         missing.append("QC attachment import")
-    if "CSMDust2LocalPlayerBuilder.BindImportedAk47ViewModel();" not in import_menu:
-        missing.append("automatic binding after package import")
+    if 'CSMDust2LocalPlayerBuilder.BindImportedAk47ViewModel(assetPath + "/v_ak47.prefab");' not in import_menu:
+        missing.append("exact-path automatic binding after package import")
+    if 'assetRoot + "/" + model.model + ".prefab"' not in importer:
+        missing.append("deterministic imported prefab path")
     if missing:
         print("AK-47 viewmodel binding checks failed:")
         for item in missing:

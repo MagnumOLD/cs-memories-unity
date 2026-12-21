@@ -45,7 +45,7 @@ namespace CounterStrikeMemories.Editor
                 CopySounds(soundsFolder, Path.Combine(output, "Resources", "Sounds"));
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
                 CSMGoldSrcViewModelImporter.ImportModel(modelFolder, assetPath);
-                CSMDust2LocalPlayerBuilder.BindImportedAk47ViewModel();
+                CSMDust2LocalPlayerBuilder.BindImportedAk47ViewModel(assetPath + "/v_ak47.prefab");
                 EditorUtility.DisplayDialog(
                     "modcs AK-47 import",
                     "The original archive AK-47 model, animations, attachments, hitboxes, and WAV files were imported. " +
