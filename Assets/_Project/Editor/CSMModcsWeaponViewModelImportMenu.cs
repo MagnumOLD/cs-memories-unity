@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using UnityEditor;
 using UnityEngine;
+using CounterStrikeMemories.Combat;
 
 namespace CounterStrikeMemories.Editor
 {
