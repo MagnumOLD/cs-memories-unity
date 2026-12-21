@@ -23,7 +23,14 @@ namespace CounterStrikeMemories.Match {
    transform.SetPositionAndRotation(spawn.Position,spawn.Rotation);
    if(cc!=null)cc.enabled=!usesGoldSrcCollision;
   }
-  public void PrepareForRound(CSMSpawnPoint spawn){PlaceAt(spawn);if(health!=null)health.ResetForRound();if(weapons!=null)weapons.ResetForRound();SetBomb(false);SetFrozen(true);}
+  public void PrepareForRound(CSMSpawnPoint spawn){
+   PlaceAt(spawn);
+   if(health!=null)health.ResetForRound();
+   if(movement!=null)movement.ResetForSpawn();
+   if(weapons!=null)weapons.ResetForRound();
+   SetBomb(false);
+   SetFrozen(true);
+  }
   public bool TryBuyWeapon(CSMWeaponDefinition d,int price){if(d==null||price<0||money<price||match==null||!match.CanBuy(this)||weapons==null||!weapons.GiveWeapon(d))return false;Spend(price);return true;}
   public bool TryBuyArmor(int price,bool helmet){if(price<0||money<price||match==null||!match.CanBuy(this)||health==null)return false;health.SetArmor(100f,helmet);Spend(price);return true;}
   public bool TryBuyDefuseKit(int price){if(team!=CSMTeam.CounterTerrorists||price<0||money<price||match==null||!match.CanBuy(this))return false;match.SetDefuseKit(this,true);Spend(price);return true;}

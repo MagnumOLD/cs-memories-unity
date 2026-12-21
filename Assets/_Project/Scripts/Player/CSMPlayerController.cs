@@ -213,6 +213,39 @@ namespace CounterStrikeMemories.Player
             playerCamera.transform.localRotation = Quaternion.Euler(Mathf.Clamp(pitch - recoilPitchOffset, minimumPitch, maximumPitch), 0f, 0f);
         }
 
+        public void ResetForSpawn()
+        {
+            planarVelocity = Vector3.zero;
+            verticalVelocity = 0f;
+            staminaTimerMilliseconds = 0f;
+            recoilPitchOffset = 0f;
+            recoilYawOffset = 0f;
+            pitch = 0f;
+            jumpWasHeld = false;
+            crouching = false;
+            duckTransitionActive = false;
+            duckTransitionElapsed = 0f;
+            activeLadder = null;
+            goldSrcGrounded = false;
+            lastCollisionFlags = CollisionFlags.None;
+
+            if (character != null)
+            {
+                character.height = StandingHeightMeters;
+                character.center = Vector3.up * (StandingHeightMeters * 0.5f);
+            }
+
+            if (playerCamera != null)
+            {
+                Vector3 cameraPosition = playerCamera.transform.localPosition;
+                cameraPosition.y = GoldSrcMovementConstants.ToMeters(GoldSrcMovementConstants.StandingViewOffset);
+                playerCamera.transform.localPosition = cameraPosition;
+                playerCamera.transform.localRotation = Quaternion.identity;
+            }
+
+            LockCursor(true);
+        }
+
         public void SetMovementLocked(bool value){movementLocked=value;if(value){planarVelocity=Vector3.zero;verticalVelocity=0f;}}
 
         public void ApplyWeaponRecoil(float pitchImpulse, float yawImpulse, float maximumPitch, float maximumYaw, int yawDirection)

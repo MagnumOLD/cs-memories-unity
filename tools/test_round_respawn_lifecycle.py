@@ -64,6 +64,8 @@ def main() -> int:
         missing.append("restore only the appropriate collision backend on round reset and respawn")
     if "movement.UsesGoldSrcCollisionWorld" not in health_helper:
         missing.append("health lifecycle must not enable CharacterController when GoldSrc owns collision")
+    if "ResetForSpawn()" not in match_player or "ResetForSpawn" not in movement:
+        missing.append("reset movement, crouch hull, camera pitch and recoil when a new round spawns")
     if missing:
         print("Round respawn lifecycle checks failed:")
         for item in missing:
