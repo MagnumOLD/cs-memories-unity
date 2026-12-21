@@ -25,6 +25,8 @@ FILES = [
     "Assets/_Project/Scripts/Combat/CSMHealthArmor.cs",
     "Assets/_Project/Scripts/Presentation/CSMClassicHudSpriteLibrary.cs",
     "Assets/_Project/Editor/CSMClassicHudSpriteImporter.cs",
+    "Assets/_Project/Editor/CSMClassicHudInstaller.cs",
+    "Assets/_Project/Scripts/Presentation/CSMClassicHud.cs",
 ]
 
 def main() -> int:
