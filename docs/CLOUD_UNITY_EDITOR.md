@@ -33,7 +33,7 @@ Unity Personal seat может быть занят локальной сесси
 
 ## Запуск
 
-После добавления двух секретов workflow запускается вручную через **Actions → Cloud Unity Editor Validation → Run workflow**. Автоматический запуск на каждый push включим после первого успешного облачного открытия проекта и проверки лицензии.
+Workflow можно запустить вручную через **Actions → Cloud Unity Editor Validation → Run workflow**. Также он автоматически запускается при каждом push в ветку `main`. Это позволяет проверять Unity Editor после каждого изменения проекта. Для запуска используются repository secrets `UNITY_EMAIL` и `UNITY_PASSWORD`.
 
 ## Ограничения текущего состояния репозитория
 
