@@ -118,7 +118,7 @@ def main() -> int:
     actual = {model["model"] for model in models}
     if len(actual) != 31: errors.append(f"Expected 31 archive first-person viewmodels, got {len(actual)}")
     sound_root = args.sound_root if args.sound_root else args.input / "sound"
-    sound_files = sorted(path.relative_to(args.input).as_posix() for path in sound_root.rglob("*.wav")) if sound_root.is_dir() else []
+    sound_files = sorted(path.relative_to(sound_root).as_posix() for path in sound_root.rglob("*.wav")) if sound_root.is_dir() else []
     report = {
         "source_archive": "Assets/SourceAssets/Archives/modcs.zip",
         "sound_files": sound_files,
