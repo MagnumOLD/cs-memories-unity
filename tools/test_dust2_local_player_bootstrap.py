@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Source-level checks for the de_dust2 offline local-player bootstrap."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILDER = ROOT / "Assets/_Project/Editor/CSMDust2LocalPlayerBuilder.cs"
+PRESENTER = ROOT / "Assets/_Project/Scripts/Player/CSMPlayerModelPresenter.cs"
+
+def main() -> int:
+    builder = BUILDER.read_text(encoding="utf-8")
+    presenter = PRESENTER.read_text(encoding="utf-8")
+    required = [
+        "Assets/_Project/Scenes/de_dust2.unity",
+        "CSMMatchManager", "CSMSpawnPoint", "CSMTeam.CounterTerrorists",
+        "CSMWeaponReferencePresetBuilder.CreatePresets()",
+        "Weapon_AK47.asset", "CharacterController", "CSMPlayerController",
+        "CSMHealthArmor", "CSMWeaponController", "CSMMatchPlayer",
+        "CSMWeaponViewModel", "CSMClassicHud", "CSMPlayerModelLifecycle",
+        "localViewCamera", "initialModelPrefab", "MarkSceneDirty",
+        "Refusing to duplicate or overwrite it",
+    ]
+    missing = [value for value in required if value not in builder]
+    if "SetModel(initialModelPrefab)" not in presenter:
+        missing.append("initial classic player model setup")
+    if "SetLayerRecursively(modelObject, firstPersonHiddenLayer)" not in presenter:
+        missing.append("local first-person model camera exclusion")
+    if missing:
+        print("Local player bootstrap checks failed:")
+        for value in missing:
+            print(" - " + value)
+        return 1
+    print("Local player bootstrap checks passed: source-validated scene guard, spawn selection, AK-47, camera, movement, combat, model and HUD wiring.")
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

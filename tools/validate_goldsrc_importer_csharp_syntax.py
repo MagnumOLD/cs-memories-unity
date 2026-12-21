@@ -16,6 +16,7 @@ FILES = [
     "Assets/_Project/Scripts/Player/CSMGoldSrcSequenceEventBehaviour.cs",
     "Assets/_Project/Scripts/Player/CSMGoldSrcBoneController.cs",
     "Assets/_Project/Scripts/Player/CSMPlayerModelPresenter.cs",
+    "Assets/_Project/Editor/CSMDust2LocalPlayerBuilder.cs",
     "Assets/_Project/Scripts/Player/CSMPlayerModelLifecycle.cs",
     "Assets/_Project/Scripts/Combat/CSMGoldSrcWeaponViewModelData.cs",
     "Assets/_Project/Scripts/Combat/CSMGoldSrcViewModelAnimator.cs",

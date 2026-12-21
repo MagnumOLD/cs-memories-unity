@@ -10,6 +10,9 @@ namespace CounterStrikeMemories.Player
     public sealed class CSMPlayerModelPresenter : MonoBehaviour
     {
         [SerializeField] private Transform modelParent;
+        [SerializeField] private GameObject initialModelPrefab;
+        [SerializeField] private Camera localViewCamera;
+        [SerializeField, Range(0, 31)] private int firstPersonHiddenLayer = 8;
         [SerializeField] private CSMPlayerController movementController;
         [SerializeField] private int rightHandAttachmentIndex;
         [SerializeField] private Vector3 weaponLocalPosition;
@@ -27,6 +30,7 @@ namespace CounterStrikeMemories.Player
         {
             if (modelParent == null) modelParent = transform;
             if (movementController == null) movementController = GetComponent<CSMPlayerController>();
+            if (initialModelPrefab != null) SetModel(initialModelPrefab);
         }
 
         public bool SetModel(GameObject modelPrefab)
@@ -39,6 +43,11 @@ namespace CounterStrikeMemories.Player
             modelObject.transform.localPosition = Vector3.zero;
             modelObject.transform.localRotation = Quaternion.identity;
             modelObject.transform.localScale = Vector3.one;
+            if (localViewCamera != null)
+            {
+                SetLayerRecursively(modelObject, firstPersonHiddenLayer);
+                localViewCamera.cullingMask &= ~(1 << firstPersonHiddenLayer);
+            }
 
             modelInstance = modelObject.GetComponent<CSMGoldSrcPlayerModelInstance>();
             animationDriver = modelObject.GetComponent<CSMGoldSrcPlayerAnimationDriver>();
@@ -46,6 +55,13 @@ namespace CounterStrikeMemories.Player
             if (animationDriver != null && movementController != null)
                 animationDriver.BindMovementController(movementController);
             return modelInstance != null && animationDriver != null;
+        }
+
+        private static void SetLayerRecursively(GameObject root, int layer)
+        {
+            root.layer = layer;
+            foreach (Transform child in root.transform)
+                SetLayerRecursively(child.gameObject, layer);
         }
 
         public bool SetBodygroup(string groupName, string optionName) =>
