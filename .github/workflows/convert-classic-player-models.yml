@@ -17,6 +17,7 @@ on:
       - 'Assets/_Project/Scripts/Combat/CSMGoldSrcWeaponViewModelData.cs'
       - 'Assets/_Project/Scripts/Combat/CSMGoldSrcViewModelAnimator.cs'
       - 'Assets/_Project/Scripts/Combat/CSMWeaponViewModel.cs'
+      - 'Assets/_Project/Scripts/Combat/CSMWeaponDefinition.cs'
       - 'Assets/_Project/Scripts/Combat/CSMHealthArmor.cs'
       - 'tools/build_classic_player_import_manifest.py'
       - 'tools/validate_classic_player_models.py'
