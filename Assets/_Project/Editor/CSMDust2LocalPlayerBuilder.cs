@@ -20,6 +20,8 @@ namespace CounterStrikeMemories.Editor
         private const string ProductionScenePath = "Assets/_Project/Scenes/de_dust2.unity";
         private const string PlayerRootName = "CSM_LOCAL_PLAYER";
         private const string Ak47DefinitionPath = "Assets/_Project/Data/Weapons/Weapon_AK47.asset";
+        private const string Ak47ViewModelPrefabPath = "Assets/_Project/Art/Weapons/AK47/v_ak47.prefab";
+        private const string GignPrefabPath = "Assets/_Project/Art/PlayerModels/GIGN/GIGN.prefab";
 
         [MenuItem("Counter-Strike Memories/Bind Imported GIGN Model to Local Player")]
         public static void BindImportedGignModel()
@@ -135,7 +137,8 @@ namespace CounterStrikeMemories.Editor
         private static bool TryBindImportedAk47ViewModel(CSMWeaponDefinition definition, out string prefabPath)
         {
             prefabPath = null;
-            GameObject prefab = LoadImportedPrefab(null, "v_ak47");
+            GameObject prefab = LoadImportedPrefab(Ak47ViewModelPrefabPath, "v_ak47");
+            if (prefab == null) prefab = LoadImportedPrefab(null, "v_ak47");
             prefabPath = prefab != null ? AssetDatabase.GetAssetPath(prefab) : null;
             if (prefab == null)
                 return false;
@@ -228,11 +231,18 @@ namespace CounterStrikeMemories.Editor
             foreach (GameObject root in scene.GetRootGameObjects())
                 if (root.name == PlayerRootName)
                 {
-                    Debug.LogError("A local player already exists. Refusing to duplicate or overwrite it.");
+                    CSMWeaponReferencePresetBuilder.CreatePresets();
+                    CSMModcsWeaponViewModelImportMenu.ImportBundledAk47IfNeeded();
+                    CSMClassicPlayerModelImporter.ImportBundledGignIfNeeded();
+                    BindImportedAk47ViewModel(Ak47ViewModelPrefabPath);
+                    BindImportedGignModel(GignPrefabPath);
+                    ValidateLocalPlayer();
                     return;
                 }
 
             CSMWeaponReferencePresetBuilder.CreatePresets();
+            CSMModcsWeaponViewModelImportMenu.ImportBundledAk47IfNeeded();
+            CSMClassicPlayerModelImporter.ImportBundledGignIfNeeded();
             CSMWeaponDefinition ak47 = AssetDatabase.LoadAssetAtPath<CSMWeaponDefinition>(Ak47DefinitionPath);
             if (ak47 == null)
             {
@@ -288,7 +298,8 @@ namespace CounterStrikeMemories.Editor
 
             SerializedObject modelData = new SerializedObject(modelPresenter);
             modelData.FindProperty("localViewCamera").objectReferenceValue = camera;
-            GameObject gignPrefab = LoadImportedPrefab(null, "GIGN");
+            GameObject gignPrefab = LoadImportedPrefab(GignPrefabPath, "GIGN");
+            if (gignPrefab == null) gignPrefab = LoadImportedPrefab(null, "GIGN");
             SerializedProperty modelPrefabProperty = modelData.FindProperty("initialModelPrefab");
             if (modelPrefabProperty != null)
                 modelPrefabProperty.objectReferenceValue = gignPrefab;

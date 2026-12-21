@@ -1,0 +1,49 @@
+name: Package classic GIGN Unity source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/package_classic_gign.py"
+      - ".github/workflows/package-classic-gign.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download validated classic player conversion artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: classic-player-model-conversion
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 50743306091
+          path: ${{ runner.temp }}/classic-player-model-conversion
+
+      - name: Build and verify compact GIGN package
+        run: |
+          python tools/package_classic_gign.py \
+            --input "${{ runner.temp }}/classic-player-model-conversion" \
+            --output Assets/SourceAssets/Converted/classic-gign-conversion.zip
+
+      - name: Commit package to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Assets/SourceAssets/Converted/classic-gign-conversion.zip
+          if git diff --cached --quiet; then
+            echo "GIGN package is already current."
+            exit 0
+          fi
+          git commit -m "Add compact classic GIGN Unity import package"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main

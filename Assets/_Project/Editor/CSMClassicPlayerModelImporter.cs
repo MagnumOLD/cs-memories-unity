@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -22,6 +23,8 @@ namespace CounterStrikeMemories.Editor
         private const float GoldSrcToMeters = 0.0254f;
         private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
         private static readonly string[] ModelNames = { "gign", "urban", "arctic", "gsg9", "guerilla", "leet", "sas", "terror", "vip" };
+        private const string BundledGignPackageAssetPath = "Assets/SourceAssets/Converted/classic-gign-conversion.zip";
+        private const string BundledGignOutputAssetPath = "Assets/_Project/Art/PlayerModels/GIGN";
 
         [Serializable] private sealed class Manifest { public ModelRecord[] models; }
         [Serializable] private sealed class ModelRecord
@@ -74,6 +77,54 @@ namespace CounterStrikeMemories.Editor
             public readonly List<Bone> Bones = new List<Bone>();
             public readonly List<Frame> Frames = new List<Frame>();
             public Geometry Geometry;
+        }
+
+        public static bool ImportBundledGignIfNeeded()
+        {
+            const string prefabPath = BundledGignOutputAssetPath + "/GIGN.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null)
+                return true;
+
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string package = Path.Combine(projectRoot, BundledGignPackageAssetPath.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(package))
+            {
+                Debug.LogWarning("Bundled original classic GIGN conversion package is missing: " + package);
+                return false;
+            }
+
+            string extractionRoot = Path.Combine(projectRoot, "Library", "CSM", "ClassicGignConversion");
+            if (Directory.Exists(extractionRoot))
+                Directory.Delete(extractionRoot, true);
+            Directory.CreateDirectory(extractionRoot);
+            string rootPrefix = extractionRoot.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            using (FileStream file = File.OpenRead(package))
+            using (ZipArchive archive = new ZipArchive(file, ZipArchiveMode.Read))
+            {
+                foreach (ZipArchiveEntry entry in archive.Entries)
+                {
+                    string relative = entry.FullName.Replace('/', Path.DirectorySeparatorChar);
+                    string destination = Path.GetFullPath(Path.Combine(extractionRoot, relative));
+                    if (!destination.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("Unsafe path in GIGN conversion package: " + entry.FullName);
+                    if (entry.FullName.EndsWith("/", StringComparison.Ordinal))
+                    {
+                        Directory.CreateDirectory(destination);
+                        continue;
+                    }
+                    Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                    using (Stream input = entry.Open())
+                    using (FileStream output = File.Create(destination))
+                        input.CopyTo(output);
+                }
+            }
+
+            string modelFolder = Path.Combine(extractionRoot, "gign");
+            if (!Directory.Exists(modelFolder) || !File.Exists(Path.Combine(extractionRoot, "player_import_manifest.json")))
+                throw new InvalidDataException("Bundled GIGN package is missing its model folder or manifest.");
+            ImportModel(modelFolder, BundledGignOutputAssetPath);
+            AssetDatabase.SaveAssets();
+            return AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null;
         }
 
         [MenuItem("Counter-Strike Memories/Import Classic Player Model (GIGN)...")]

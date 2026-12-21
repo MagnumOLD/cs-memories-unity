@@ -13,53 +13,95 @@ namespace CounterStrikeMemories.Editor
     /// </summary>
     public static class CSMModcsWeaponViewModelImportMenu
     {
+        private const string BundledPackageAssetPath = "Assets/SourceAssets/Converted/modcs-weapon-conversion.zip";
+        private const string BundledOutputAssetPath = "Assets/_Project/Art/Weapons/AK47";
+
         [MenuItem("Counter-Strike Memories/Import modcs AK-47 ViewModel from Package...")]
         private static void ImportAk47()
         {
-            string package = EditorUtility.OpenFilePanel(
-                "Select converted modcs weapon package", "", "zip");
+            string package = EditorUtility.OpenFilePanel("Select converted modcs weapon package", "", "zip");
             if (string.IsNullOrEmpty(package))
                 return;
-
-            string output = EditorUtility.SaveFolderPanel(
-                "Choose output folder inside Assets", "Assets", "ModcsAK47");
+            string output = EditorUtility.SaveFolderPanel("Choose output folder inside Assets", "Assets", "ModcsAK47");
             if (string.IsNullOrEmpty(output))
                 return;
 
             try
             {
-                string extractionRoot = ExtractPackage(package);
-                string modelsRoot = Path.Combine(extractionRoot, "modcs", "models");
-                string modelFolder = Path.Combine(modelsRoot, "v_ak47");
-                string manifest = Path.Combine(modelsRoot, "viewmodel_import_manifest.json");
-                string soundsFolder = Path.Combine(extractionRoot, "modcs", "sound");
-
-                if (!Directory.Exists(modelFolder))
-                    throw new DirectoryNotFoundException("Converted v_ak47 folder not found: " + modelFolder);
-                if (!File.Exists(manifest))
-                    throw new FileNotFoundException("viewmodel_import_manifest.json not found: " + manifest);
-                if (!Directory.Exists(soundsFolder))
-                    throw new DirectoryNotFoundException("Converted archive sound folder not found: " + soundsFolder);
-
-                string assetPath = ToAssetPath(output);
-                CopySounds(soundsFolder, Path.Combine(output, "Resources", "Sounds"));
-                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-                CSMGoldSrcViewModelImporter.ImportModel(modelFolder, assetPath);
-                CSMDust2LocalPlayerBuilder.BindImportedAk47ViewModel(assetPath + "/v_ak47.prefab");
-                CSMDust2LocalPlayerBuilder.BindImportedAk47Audio(
-                    assetPath + "/Resources/Sounds/weapons/ak47-1.wav",
-                    assetPath + "/Resources/Sounds/weapons/ak47-2.wav");
-                EditorUtility.DisplayDialog(
-                    "modcs AK-47 import",
+                ImportPackage(package, output);
+                EditorUtility.DisplayDialog("modcs AK-47 import",
                     "The original archive AK-47 model, animations, attachments, hitboxes, and WAV files were imported. " +
-                    "Visual alignment and Play Mode verification still need to be performed in Unity.",
-                    "OK");
+                    "Visual alignment and Play Mode verification still need to be performed in Unity.", "OK");
             }
             catch (Exception exception)
             {
                 Debug.LogException(exception);
                 EditorUtility.DisplayDialog("modcs AK-47 import failed", exception.Message, "OK");
             }
+        }
+
+        public static bool ImportBundledAk47IfNeeded()
+        {
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string package = Path.Combine(projectRoot, BundledPackageAssetPath.Replace('/', Path.DirectorySeparatorChar));
+            string prefabPath = BundledOutputAssetPath + "/v_ak47.prefab";
+            string firstSoundPath = BundledOutputAssetPath + "/Resources/Sounds/weapons/ak47-1.wav";
+            string secondSoundPath = BundledOutputAssetPath + "/Resources/Sounds/weapons/ak47-2.wav";
+
+            try
+            {
+                bool complete = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null &&
+                    AssetDatabase.LoadAssetAtPath<AudioClip>(firstSoundPath) != null &&
+                    AssetDatabase.LoadAssetAtPath<AudioClip>(secondSoundPath) != null;
+                if (!complete)
+                {
+                    if (!File.Exists(package))
+                    {
+                        Debug.LogWarning("Bundled original modcs weapon package is missing: " + package);
+                        return false;
+                    }
+                    string output = Path.Combine(projectRoot, BundledOutputAssetPath.Replace('/', Path.DirectorySeparatorChar));
+                    ImportPackage(package, output);
+                }
+                else
+                {
+                    CSMDust2LocalPlayerBuilder.BindImportedAk47ViewModel(prefabPath);
+                    CSMDust2LocalPlayerBuilder.BindImportedAk47Audio(firstSoundPath, secondSoundPath);
+                }
+
+                return AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                return false;
+            }
+        }
+
+        private static void ImportPackage(string package, string output)
+        {
+            string extractionRoot = ExtractPackage(package);
+            string modelsRoot = Path.Combine(extractionRoot, "modcs", "models");
+            string modelFolder = Path.Combine(modelsRoot, "v_ak47");
+            string manifest = Path.Combine(modelsRoot, "viewmodel_import_manifest.json");
+            string soundsFolder = Path.Combine(extractionRoot, "modcs", "sound");
+
+            if (!Directory.Exists(modelFolder))
+                throw new DirectoryNotFoundException("Converted v_ak47 folder not found: " + modelFolder);
+            if (!File.Exists(manifest))
+                throw new FileNotFoundException("viewmodel_import_manifest.json not found: " + manifest);
+            if (!Directory.Exists(soundsFolder))
+                throw new DirectoryNotFoundException("Converted archive sound folder not found: " + soundsFolder);
+
+            string assetPath = ToAssetPath(output);
+            CopySounds(soundsFolder, Path.Combine(output, "Resources", "Sounds"));
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            CSMGoldSrcViewModelImporter.ImportModel(modelFolder, assetPath);
+            CSMDust2LocalPlayerBuilder.BindImportedAk47ViewModel(assetPath + "/v_ak47.prefab");
+            CSMDust2LocalPlayerBuilder.BindImportedAk47Audio(
+                assetPath + "/Resources/Sounds/weapons/ak47-1.wav",
+                assetPath + "/Resources/Sounds/weapons/ak47-2.wav");
+            AssetDatabase.SaveAssets();
         }
 
         private static string ExtractPackage(string package)

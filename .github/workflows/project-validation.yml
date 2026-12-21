@@ -35,6 +35,8 @@ jobs:
         run: python tools/test_classic_hud_runtime.py
       - name: Test de_dust2 local player bootstrap
         run: python tools/test_dust2_local_player_bootstrap.py
+      - name: Test bundled original weapon and GIGN imports
+        run: python tools/test_bundled_original_assets.py
       - name: Test original AK-47 viewmodel binding
         run: python tools/test_ak47_viewmodel_binding.py
       - name: Test GoldSrc horizontal camera field of view
