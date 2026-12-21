@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CounterStrikeMemories.Combat
@@ -24,6 +25,8 @@ namespace CounterStrikeMemories.Combat
         private Animator viewModelAnimator;
         private CSMGoldSrcViewModelAnimator viewModelSequenceDriver;
         private bool hasStarted;
+        private readonly Dictionary<string, AudioClip> goldSrcAudioCache = new Dictionary<string, AudioClip>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> missingGoldSrcAudioWarnings = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         public event Action<int, string> GoldSrcAnimationEvent;
 
@@ -110,7 +113,8 @@ namespace CounterStrikeMemories.Combat
                 if (!viewModelSequenceDriver.PlayDraw()) Trigger(drawTrigger);
             }
             else Trigger(drawTrigger);
-            PlayAudio(definition.DrawAudio);
+            if (!HasGoldSrcAudioForSequence("draw", "deploy"))
+                PlayAudio(definition.DrawAudio);
         }
 
         private void OnWeaponFired(CSMWeaponDefinition definition)
@@ -120,7 +124,8 @@ namespace CounterStrikeMemories.Combat
 
             if (viewModelSequenceDriver == null || !viewModelSequenceDriver.PlayFire())
                 Trigger(fireTrigger);
-            PlayAudio(definition.FireAudio);
+            if (!HasGoldSrcAudioForSequence("shoot", "fire"))
+                PlayAudio(definition.FireAudio);
         }
 
         private void OnReloadStarted(CSMWeaponDefinition definition)
@@ -130,7 +135,8 @@ namespace CounterStrikeMemories.Combat
 
             if (viewModelSequenceDriver == null || !viewModelSequenceDriver.PlayReload())
                 Trigger(reloadTrigger);
-            PlayAudio(definition.ReloadAudio);
+            if (!HasGoldSrcAudioForSequence("reload", "start_reload"))
+                PlayAudio(definition.ReloadAudio);
         }
 
         private void OnReloadFinished(CSMWeaponDefinition definition)
@@ -151,8 +157,57 @@ namespace CounterStrikeMemories.Combat
             }
         }
 
-        private void OnGoldSrcAnimationEvent(int eventId, string options) =>
+        private void OnGoldSrcAnimationEvent(int eventId, string options)
+        {
+            AudioClip sourceAudio = LoadGoldSrcAudio(options);
+            if (sourceAudio != null)
+                PlayAudio(sourceAudio);
             GoldSrcAnimationEvent?.Invoke(eventId, options);
+        }
+
+        private bool HasGoldSrcAudioForSequence(params string[] prefixes)
+        {
+            CSMGoldSrcWeaponViewModelData data = viewModelSequenceDriver != null
+                ? viewModelSequenceDriver.ModelData : null;
+            if (data == null || data.Sequences == null)
+                return false;
+
+            foreach (CSMGoldSrcWeaponViewModelData.Sequence sequence in data.Sequences)
+            {
+                if (sequence == null || string.IsNullOrEmpty(sequence.name))
+                    continue;
+                bool matches = false;
+                foreach (string prefix in prefixes)
+                    if (sequence.name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    {
+                        matches = true;
+                        break;
+                    }
+                if (!matches || sequence.events == null)
+                    continue;
+                foreach (CSMGoldSrcWeaponViewModelData.Event animationEvent in sequence.events)
+                    if (animationEvent != null && LoadGoldSrcAudio(animationEvent.options) != null)
+                        return true;
+            }
+            return false;
+        }
+
+        private AudioClip LoadGoldSrcAudio(string options)
+        {
+            if (string.IsNullOrWhiteSpace(options) ||
+                !options.EndsWith(".wav", StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            string resourcePath = "Sounds/" + options.Substring(0, options.Length - 4).TrimStart('/');
+            if (goldSrcAudioCache.TryGetValue(resourcePath, out AudioClip cached))
+                return cached;
+
+            AudioClip clip = Resources.Load<AudioClip>(resourcePath);
+            goldSrcAudioCache[resourcePath] = clip;
+            if (clip == null && missingGoldSrcAudioWarnings.Add(resourcePath))
+                Debug.LogWarning("GoldSrc animation references an unavailable archive sound: " + options);
+            return clip;
+        }
 
         private void Trigger(string triggerName)
         {
