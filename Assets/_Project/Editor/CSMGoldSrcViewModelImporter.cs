@@ -326,7 +326,7 @@ namespace CounterStrikeMemories.Editor
         {
             string sourceSounds = Path.Combine(sourceRoot, "sound");
             if (!Directory.Exists(sourceSounds)) return;
-            string destinationRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "..", outputAssetFolder, "Sounds"));
+            string destinationRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "..", outputAssetFolder, "Resources", "Sounds"));
             Directory.CreateDirectory(destinationRoot);
             foreach (string file in Directory.GetFiles(sourceSounds, "*.wav", SearchOption.AllDirectories))
             {
