@@ -45,8 +45,9 @@ namespace CounterStrikeMemories.Editor
                 EditorBuildSettings.scenes,
                 scene => scene.path);
 
+            string projectRoot = Directory.GetParent(Application.dataPath).FullName;
             string projectVersionPath = Path.Combine(
-                Directory.GetCurrentDirectory(),
+                projectRoot,
                 "ProjectSettings/ProjectVersion.txt");
 
             string configuredVersion = File.Exists(projectVersionPath)
@@ -74,11 +75,12 @@ namespace CounterStrikeMemories.Editor
                 failed = true;
             }
 
-            Directory.CreateDirectory(ReportDirectory);
+            string reportPath = Path.Combine(projectRoot, ReportPath);
+            Directory.CreateDirectory(Path.GetDirectoryName(reportPath));
             ValidationReport report = new ValidationReport
             {
                 unityVersion = Application.unityVersion,
-                projectPath = Directory.GetCurrentDirectory(),
+                projectPath = projectRoot,
                 platform = EditorUserBuildSettings.activeBuildTarget.ToString(),
                 result = failed ? "failed" : "passed",
                 importedAssetCount = assetCount,
@@ -90,12 +92,12 @@ namespace CounterStrikeMemories.Editor
                 note = "A successful report confirms that Unity Editor opened the project, resolved packages, imported assets and compiled scripts. It does not claim that a production scene exists or that gameplay/rendering has been tested."
             };
 
-            File.WriteAllText(ReportPath, JsonUtility.ToJson(report, true));
+            File.WriteAllText(reportPath, JsonUtility.ToJson(report, true));
             AssetDatabase.SaveAssets();
 
             if (failed)
             {
-                Debug.LogError("Cloud Unity Editor validation failed. Report: " + ReportPath);
+                Debug.LogError("Cloud Unity Editor validation failed. Report: " + reportPath);
                 EditorApplication.Exit(1);
                 return;
             }
@@ -106,7 +108,7 @@ namespace CounterStrikeMemories.Editor
                 "; assemblies: " + assemblyNames.Length +
                 "; scenes: " + sceneCount +
                 "; enabled build scenes: " + scenes.Length +
-                ". Report: " + ReportPath);
+                ". Report: " + reportPath);
 
             EditorApplication.Exit(0);
         }
