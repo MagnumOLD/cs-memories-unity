@@ -6,16 +6,8 @@ namespace CounterStrikeMemories.Player
     [CreateAssetMenu(menuName = "Counter-Strike Memories/GoldSrc Player Model Data")]
     public sealed class CSMGoldSrcPlayerModelData : ScriptableObject
     {
-        [Serializable]
-        public sealed class Event
-        {
-            public int id;
-            public int frame;
-            public string options;
-        }
-
-        [Serializable]
-        public sealed class Sequence
+        [Serializable] public sealed class Event { public int id; public int frame; public string options; }
+        [Serializable] public sealed class Sequence
         {
             public string name;
             public float fps;
@@ -28,20 +20,59 @@ namespace CounterStrikeMemories.Player
             public Event[] events;
             public string[] movementFlags;
         }
+        [Serializable] public sealed class Attachment
+        {
+            public int index;
+            public string bone;
+            public Vector3 localPosition;
+        }
+        [Serializable] public sealed class Hitbox
+        {
+            public int group;
+            public string bone;
+            public Vector3 minimum;
+            public Vector3 maximum;
+        }
+        [Serializable] public sealed class BoneController
+        {
+            public string name;
+            public string bone;
+            public string type;
+            public float minimum;
+            public float maximum;
+        }
+        [Serializable] public sealed class Bodygroup
+        {
+            public string name;
+            public string[] options;
+        }
 
         [SerializeField] private string modelName;
         [SerializeField] private string sourceModelName;
         [SerializeField] private Sequence[] sequences = Array.Empty<Sequence>();
+        [SerializeField] private Attachment[] attachments = Array.Empty<Attachment>();
+        [SerializeField] private Hitbox[] hitboxes = Array.Empty<Hitbox>();
+        [SerializeField] private BoneController[] boneControllers = Array.Empty<BoneController>();
+        [SerializeField] private Bodygroup[] bodygroups = Array.Empty<Bodygroup>();
 
         public string ModelName => modelName;
         public string SourceModelName => sourceModelName;
         public Sequence[] Sequences => sequences;
+        public Attachment[] Attachments => attachments;
+        public Hitbox[] Hitboxes => hitboxes;
+        public BoneController[] BoneControllers => boneControllers;
+        public Bodygroup[] Bodygroups => bodygroups;
 
-        public void Initialize(string model, string sourceName, Sequence[] sequenceData)
+        public void Initialize(string model, string sourceName, Sequence[] sequenceData,
+            Attachment[] attachmentData, Hitbox[] hitboxData, BoneController[] controllerData, Bodygroup[] bodygroupData)
         {
             modelName = model;
             sourceModelName = sourceName;
             sequences = sequenceData ?? Array.Empty<Sequence>();
+            attachments = attachmentData ?? Array.Empty<Attachment>();
+            hitboxes = hitboxData ?? Array.Empty<Hitbox>();
+            boneControllers = controllerData ?? Array.Empty<BoneController>();
+            bodygroups = bodygroupData ?? Array.Empty<Bodygroup>();
         }
 
         public Sequence FindSequence(string sequenceName)
