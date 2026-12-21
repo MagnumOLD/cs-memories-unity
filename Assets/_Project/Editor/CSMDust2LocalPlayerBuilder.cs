@@ -21,6 +21,66 @@ namespace CounterStrikeMemories.Editor
         private const string PlayerRootName = "CSM_LOCAL_PLAYER";
         private const string Ak47DefinitionPath = "Assets/_Project/Data/Weapons/Weapon_AK47.asset";
 
+        [MenuItem("Counter-Strike Memories/Bind Imported AK-47 ViewModel")]
+        public static void BindImportedAk47ViewModel()
+        {
+            CSMWeaponDefinition ak47 = AssetDatabase.LoadAssetAtPath<CSMWeaponDefinition>(Ak47DefinitionPath);
+            if (ak47 == null)
+            {
+                Debug.LogError("The AK-47 weapon definition is missing. Create the CS 1.6 weapon reference presets first.");
+                return;
+            }
+
+            if (TryBindImportedAk47ViewModel(ak47, out string prefabPath))
+            {
+                AssetDatabase.SaveAssets();
+                Debug.Log("Original archive AK-47 first-person prefab bound to Weapon_AK47: " + prefabPath +
+                    ". GoldSrc QC animation events resolve their exact WAV paths through Resources/Sounds. Camera alignment still requires Unity visual verification.");
+            }
+            else
+            {
+                Debug.LogWarning("No imported v_ak47.prefab was found under Assets. Import the converted modcs AK-47 viewmodel package first.");
+            }
+        }
+
+        private static bool TryBindImportedAk47ViewModel(CSMWeaponDefinition definition, out string prefabPath)
+        {
+            prefabPath = null;
+            GameObject prefab = FindClassicWeaponViewModelPrefab("v_ak47", out prefabPath);
+            if (prefab == null)
+                return false;
+
+            SerializedObject data = new SerializedObject(definition);
+            SerializedProperty prefabProperty = data.FindProperty("viewModelPrefab");
+            if (prefabProperty == null)
+                throw new System.InvalidOperationException("Weapon definition has no viewModelPrefab field.");
+            if (prefabProperty.objectReferenceValue != prefab)
+            {
+                prefabProperty.objectReferenceValue = prefab;
+                data.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(definition);
+            }
+            return true;
+        }
+
+        private static GameObject FindClassicWeaponViewModelPrefab(string modelName, out string assetPath)
+        {
+            assetPath = null;
+            string[] guids = AssetDatabase.FindAssets(modelName + " t:Prefab", new[] { "Assets" });
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!string.Equals(System.IO.Path.GetFileName(path), modelName + ".prefab", System.StringComparison.OrdinalIgnoreCase))
+                    continue;
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab == null)
+                    continue;
+                assetPath = path;
+                return prefab;
+            }
+            return null;
+        }
+
         [MenuItem("Counter-Strike Memories/Build de_dust2 Local Player")]
         public static void BuildLocalPlayer()
         {
@@ -62,6 +122,10 @@ namespace CounterStrikeMemories.Editor
                 Debug.LogError("The approved CS 1.6 AK-47 reference definition could not be created.");
                 return;
             }
+
+            bool ak47ViewModelBound = TryBindImportedAk47ViewModel(ak47, out string ak47PrefabPath);
+            if (ak47ViewModelBound)
+                AssetDatabase.SaveAssets();
 
             GameObject player = new GameObject(PlayerRootName);
             Undo.RegisterCreatedObjectUndo(player, "Build de_dust2 local player");
@@ -132,8 +196,11 @@ namespace CounterStrikeMemories.Editor
 
             if (gignPrefab == null)
                 Debug.LogWarning("Local player and gameplay systems were created, but the imported GIGN prefab was not found. The first-person camera and gameplay work without the third-person model; import GIGN to complete player presentation.", player);
+            if (!ak47ViewModelBound)
+                Debug.LogWarning("The AK-47 gameplay definition is assigned, but its original first-person prefab is not imported yet. Import the converted modcs AK-47 package, then use Counter-Strike Memories > Bind Imported AK-47 ViewModel.", player);
             else
-                Debug.Log("Local CT player created with classic GIGN model, AK-47 reference definition, first-person camera, combat, movement, match state and classic HUD. Unity Play Mode verification is still required.", player);
+                Debug.Log("Original archive AK-47 viewmodel prefab assigned: " + ak47PrefabPath, player);
+            Debug.Log("Local CT player structure created with classic HUD and gameplay bindings. Unity Play Mode and visual alignment verification are still required.", player);
         }
 
         [MenuItem("Counter-Strike Memories/Validate de_dust2 Local Player")]
@@ -164,6 +231,12 @@ namespace CounterStrikeMemories.Editor
                     SerializedObject data = new SerializedObject(weapons);
                     if (data.FindProperty("startingPrimary").objectReferenceValue == null)
                         errors.Add("Starting AK-47 definition is not assigned.");
+                    else
+                    {
+                        CSMWeaponDefinition definition = data.FindProperty("startingPrimary").objectReferenceValue as CSMWeaponDefinition;
+                        if (definition != null && definition.ViewModelPrefab == null)
+                            errors.Add("The AK-47 gameplay definition has no imported first-person viewmodel prefab.");
+                    }
                 }
             }
 

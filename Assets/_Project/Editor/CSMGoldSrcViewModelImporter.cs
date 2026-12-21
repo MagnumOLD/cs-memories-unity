@@ -12,7 +12,7 @@ using CounterStrikeMemories.Player;
 
 namespace CounterStrikeMemories.Editor
 {
-    /// <summary>QC-driven importer for the supplied friend-made GoldSrc first-person weapon models.</summary>
+    /// <summary>QC-driven importer for the approved original modcs GoldSrc first-person weapon models.</summary>
     public static class CSMGoldSrcViewModelImporter
     {
         private const float GoldSrcMetersPerUnit = 0.0254f;

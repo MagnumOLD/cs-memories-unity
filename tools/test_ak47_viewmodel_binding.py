@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Source-level checks for automatic binding of the imported original AK-47 viewmodel."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILDER = ROOT / "Assets/_Project/Editor/CSMDust2LocalPlayerBuilder.cs"
+DEFINITION = ROOT / "Assets/_Project/Scripts/Combat/CSMWeaponDefinition.cs"
+VIEWMODEL = ROOT / "Assets/_Project/Scripts/Combat/CSMWeaponViewModel.cs"
+IMPORTER = ROOT / "Assets/_Project/Editor/CSMGoldSrcViewModelImporter.cs"
+
+def main() -> int:
+    builder = BUILDER.read_text(encoding="utf-8")
+    definition = DEFINITION.read_text(encoding="utf-8")
+    viewmodel = VIEWMODEL.read_text(encoding="utf-8")
+    importer = IMPORTER.read_text(encoding="utf-8")
+    required = [
+        '[MenuItem("Counter-Strike Memories/Bind Imported AK-47 ViewModel")]',
+        'FindClassicWeaponViewModelPrefab("v_ak47"',
+        'Path.GetFileName(path), modelName + ".prefab"',
+        'FindProperty("viewModelPrefab")',
+        "TryBindImportedAk47ViewModel(ak47, out string ak47PrefabPath)",
+        "AssetDatabase.SaveAssets()",
+        "definition.ViewModelPrefab == null",
+    ]
+    missing = [item for item in required if item not in builder]
+    if "viewModelPrefab" not in definition or "ViewModelPrefab=>viewModelPrefab" not in definition:
+        missing.append("weapon definition viewmodel prefab property")
+    if "Instantiate(definition.ViewModelPrefab, playerCamera.transform, false)" not in viewmodel:
+        missing.append("camera-parented runtime prefab instantiation")
+    if "PrefabUtility.SaveAsPrefabAsset(prefabRoot, prefabPath)" not in importer:
+        missing.append("importer-generated prefab output")
+    if "CreateAttachments(bones, model.attachments, driver, model.scale)" not in importer:
+        missing.append("QC attachment import")
+    if missing:
+        print("AK-47 viewmodel binding checks failed:")
+        for item in missing:
+            print(" - " + item)
+        return 1
+    print("AK-47 viewmodel binding checks passed: exact imported prefab discovery, ScriptableObject binding, camera-parented runtime instantiation, and QC attachment generation.")
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -13,7 +13,7 @@ def main() -> int:
         "Assets/_Project/Scenes/de_dust2.unity",
         "CSMMatchManager", "CSMSpawnPoint", "CSMTeam.CounterTerrorists",
         "CSMWeaponReferencePresetBuilder.CreatePresets()",
-        "Weapon_AK47.asset", "CharacterController", "CSMPlayerController",
+        "Weapon_AK47.asset", "TryBindImportedAk47ViewModel", "viewModelPrefab", "CharacterController", "CSMPlayerController",
         "CSMHealthArmor", "CSMWeaponController", "CSMMatchPlayer",
         "CSMWeaponViewModel", "CSMClassicHud", "CSMPlayerModelLifecycle",
         "localViewCamera", "initialModelPrefab", "MarkSceneDirty",
