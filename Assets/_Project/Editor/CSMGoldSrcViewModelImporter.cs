@@ -217,7 +217,7 @@ namespace CounterStrikeMemories.Editor
 
                 var data = ScriptableObject.CreateInstance<CSMGoldSrcWeaponViewModelData>();
                 data.Initialize(model.model, model.original_internal_name, idleName, runtimeSequences.ToArray(),
-                    ToRuntimeAttachments(model.attachments), ToRuntimeHitboxes(model.hitboxes),
+                    ToRuntimeAttachments(model.attachments, model.scale), ToRuntimeHitboxes(model.hitboxes, model.scale),
                     model.warnings ?? Array.Empty<string>(), ToRuntimeTextureModes(model.texture_render_modes));
                 string dataPath = assetRoot + "/" + model.model + "_ViewModelData.asset";
                 EnsureAssetDirectory(dataPath);
@@ -225,7 +225,7 @@ namespace CounterStrikeMemories.Editor
 
                 CSMGoldSrcViewModelAnimator driver = prefabRoot.AddComponent<CSMGoldSrcViewModelAnimator>();
                 driver.Initialize(animator, data);
-                CreateAttachments(bones, model.attachments, driver);
+                CreateAttachments(bones, model.attachments, driver, model.scale);
 
                 string prefabPath = assetRoot + "/" + model.model + ".prefab";
                 EnsureAssetDirectory(prefabPath);
@@ -577,7 +577,7 @@ namespace CounterStrikeMemories.Editor
             return controller;
         }
 
-        private static void CreateAttachments(Transform[] bones, AttachmentRecord[] source, CSMGoldSrcViewModelAnimator driver)
+        private static void CreateAttachments(Transform[] bones, AttachmentRecord[] source, CSMGoldSrcViewModelAnimator driver, float modelScale)
         {
             if (source == null) return;
             foreach (AttachmentRecord item in source)
@@ -586,7 +586,7 @@ namespace CounterStrikeMemories.Editor
                 Transform bone = bones.First(x => string.Equals(x.name, item.bone, StringComparison.Ordinal));
                 var attachment = new GameObject("Attachment_" + item.index).transform;
                 attachment.SetParent(bone, false);
-                attachment.localPosition = ConvertPosition(new Vector3(item.position_goldsrc[0], item.position_goldsrc[1], item.position_goldsrc[2]), 1f);
+                attachment.localPosition = ConvertPosition(new Vector3(item.position_goldsrc[0], item.position_goldsrc[1], item.position_goldsrc[2]), modelScale);
                 driver.RegisterAttachment(item.index, attachment);
             }
         }
@@ -599,22 +599,22 @@ namespace CounterStrikeMemories.Editor
                     source.events.Select(x => new CSMGoldSrcWeaponViewModelData.Event { id = x.id, frame = x.frame, options = x.options }).ToArray()
             };
 
-        private static CSMGoldSrcWeaponViewModelData.Attachment[] ToRuntimeAttachments(AttachmentRecord[] source)
+        private static CSMGoldSrcWeaponViewModelData.Attachment[] ToRuntimeAttachments(AttachmentRecord[] source, float modelScale)
         {
             if (source == null) return Array.Empty<CSMGoldSrcWeaponViewModelData.Attachment>();
             return source.Select(x => new CSMGoldSrcWeaponViewModelData.Attachment {
                 index = x.index, bone = x.bone, valid = x.valid,
-                localPosition = x.valid ? ConvertPosition(new Vector3(x.position_goldsrc[0], x.position_goldsrc[1], x.position_goldsrc[2]), 1f) : Vector3.zero
+                localPosition = x.valid ? ConvertPosition(new Vector3(x.position_goldsrc[0], x.position_goldsrc[1], x.position_goldsrc[2]), modelScale) : Vector3.zero
             }).ToArray();
         }
 
-        private static CSMGoldSrcWeaponViewModelData.Hitbox[] ToRuntimeHitboxes(HitboxRecord[] source)
+        private static CSMGoldSrcWeaponViewModelData.Hitbox[] ToRuntimeHitboxes(HitboxRecord[] source, float modelScale)
         {
             if (source == null) return Array.Empty<CSMGoldSrcWeaponViewModelData.Hitbox>();
             return source.Select(x => new CSMGoldSrcWeaponViewModelData.Hitbox {
                 group = x.group, bone = x.bone,
-                minimum = ConvertPosition(new Vector3(x.minimum_goldsrc[0], x.minimum_goldsrc[1], x.minimum_goldsrc[2]), 1f),
-                maximum = ConvertPosition(new Vector3(x.maximum_goldsrc[0], x.maximum_goldsrc[1], x.maximum_goldsrc[2]), 1f)
+                minimum = ConvertPosition(new Vector3(x.minimum_goldsrc[0], x.minimum_goldsrc[1], x.minimum_goldsrc[2]), modelScale),
+                maximum = ConvertPosition(new Vector3(x.maximum_goldsrc[0], x.maximum_goldsrc[1], x.maximum_goldsrc[2]), modelScale)
             }).ToArray();
         }
 
