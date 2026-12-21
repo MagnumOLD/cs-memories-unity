@@ -117,7 +117,15 @@ namespace CounterStrikeMemories.Player
         private void OnEnable()
         {
             SceneManager.sceneLoaded += HandleSceneLoaded;
-            if (character != null)
+            if (character == null)
+                return;
+
+            // The GoldSrc clipnode solver owns collision whenever it is bound.
+            // Health/respawn toggles CharacterController, so enforce this again
+            // when the movement component is re-enabled after a round reset.
+            if (goldSrcCollisionWorld != null)
+                character.enabled = false;
+            else
                 TryBindGoldSrcCollisionWorld();
         }
 
