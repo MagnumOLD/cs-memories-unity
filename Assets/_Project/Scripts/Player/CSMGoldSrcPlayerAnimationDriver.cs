@@ -10,7 +10,7 @@ namespace CounterStrikeMemories.Player
     [DisallowMultipleComponent]
     public sealed class CSMGoldSrcPlayerAnimationDriver : MonoBehaviour
     {
-        private static readonly int DirectionParameter = Animator.StringToHash("CSM_DirectionXR");
+        private static readonly int DirectionParameter = Animator.StringToHash("CSM_BlendXR");
         [SerializeField] private Animator animator;
         [SerializeField] private CSMGoldSrcPlayerModelData modelData;
         [SerializeField] private CSMPlayerController movementSource;
@@ -49,7 +49,7 @@ namespace CounterStrikeMemories.Player
         public void DispatchGoldSrcAnimationEvent(int eventId, string options) =>
             GoldSrcAnimationEvent?.Invoke(eventId, options);
 
-        public void SetDirectionalAngle(float degrees)
+        public void SetBlendXR(float degrees)
         {
             if (animator != null)
                 animator.SetFloat(DirectionParameter, Mathf.Clamp(degrees, -90f, 90f));
@@ -79,9 +79,6 @@ namespace CounterStrikeMemories.Player
             Vector3 localVelocity = transform.InverseTransformDirection(velocity);
             localVelocity.y = 0f;
             float speed = localVelocity.magnitude;
-            if (speed > movementDeadZone)
-                SetDirectionalAngle(Mathf.Atan2(localVelocity.x, localVelocity.z) * Mathf.Rad2Deg);
-
             string desired;
             if (!movementSource.IsGroundedForGameplay)
                 desired = HasSequence("jump") ? "jump" : "idle1";
