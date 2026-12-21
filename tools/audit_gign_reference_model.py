@@ -36,6 +36,30 @@ def root_rotation(path: Path) -> list[float]:
     raise ValueError(f"No root pose found in {path}")
 
 
+def geometry_bounds(path: Path) -> tuple[list[float], list[float]]:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    try:
+        index = lines.index("triangles") + 1
+    except ValueError as exc:
+        raise ValueError(f"No triangles section in {path}") from exc
+    points: list[list[float]] = []
+    while index < len(lines):
+        material = lines[index].strip()
+        index += 1
+        if material == "end":
+            break
+        for _ in range(3):
+            fields = lines[index].split()
+            index += 1
+            if len(fields) < 9:
+                raise ValueError(f"Invalid vertex in {path}")
+            points.append([float(fields[1]), float(fields[2]), float(fields[3])])
+    if not points:
+        raise ValueError(f"No vertices in {path}")
+    columns = list(zip(*points))
+    return [min(axis) for axis in columns], [max(axis) for axis in columns]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, type=Path)
@@ -90,6 +114,14 @@ def main() -> int:
     root_z_delta = abs(reference_root[2] - idle_root[2])
     require(root_z_delta < 0.1, f"Reference/idle root Z convention diverged ({root_z_delta:.6f} rad)", failures)
 
+    bounds_min, bounds_max = geometry_bounds(model_dir / "gign.smd")
+    width_gu = bounds_max[0] - bounds_min[0]
+    depth_gu = bounds_max[1] - bounds_min[1]
+    height_gu = bounds_max[2] - bounds_min[2]
+    require(72.0 <= width_gu <= 74.0, f"Unexpected GIGN reference width ({width_gu:.3f} GU)", failures)
+    require(14.0 <= depth_gu <= 16.0, f"Unexpected GIGN reference depth ({depth_gu:.3f} GU)", failures)
+    require(68.0 <= height_gu <= 71.0, f"Unexpected GIGN reference height ({height_gu:.3f} GU)", failures)
+
     report = {
         "model": "GIGN",
         "scope": "QC/SMD/texture metadata regression audit; not Unity Editor or visual validation",
@@ -102,6 +134,10 @@ def main() -> int:
         "animation_events": sum(len(s["events"]) for s in sequences),
         "attachments": len(gign["attachments"]),
         "hitboxes": len(gign["hitboxes"]),
+        "reference_bounds_min_goldsrc": bounds_min,
+        "reference_bounds_max_goldsrc": bounds_max,
+        "reference_dimensions_goldsrc": {"width": width_gu, "depth": depth_gu, "height": height_gu},
+        "reference_dimensions_meters": {"width": width_gu * 0.0254, "depth": depth_gu * 0.0254, "height": height_gu * 0.0254},
         "root_pose_reference_radians": reference_root,
         "root_pose_idle_radians": idle_root,
         "root_z_delta_radians": root_z_delta,
