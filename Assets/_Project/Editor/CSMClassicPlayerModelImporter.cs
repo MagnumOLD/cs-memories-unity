@@ -32,6 +32,7 @@ namespace CounterStrikeMemories.Editor
             public HitboxRecord[] hitboxes;
             public ControllerRecord[] bone_controllers;
             public string[] textures;
+            public TextureModeRecord[] texture_render_modes;
             public SequenceRecord[] sequences;
         }
         [Serializable] private sealed class BodyRecord { public string name; public string smd; }
@@ -40,6 +41,7 @@ namespace CounterStrikeMemories.Editor
         [Serializable] private sealed class AttachmentRecord { public int index; public string bone; public float[] position_goldsrc; }
         [Serializable] private sealed class HitboxRecord { public int group; public string bone; public float[] minimum_goldsrc; public float[] maximum_goldsrc; }
         [Serializable] private sealed class ControllerRecord { public string name; public string bone; public string type; public float minimum; public float maximum; }
+        [Serializable] private sealed class TextureModeRecord { public string texture; public string mode; }
         [Serializable] private sealed class SequenceRecord
         {
             public string name;
@@ -237,7 +239,8 @@ namespace CounterStrikeMemories.Editor
                 var modelData = ScriptableObject.CreateInstance<CSMGoldSrcPlayerModelData>();
                 modelData.Initialize(model.model, model.model_name, sequenceMetadata.ToArray(),
                     ToRuntimeAttachments(model.attachments), ToRuntimeHitboxes(model.hitboxes),
-                    ToRuntimeControllers(model.bone_controllers), ToRuntimeBodygroups(model.bodygroups));
+                    ToRuntimeControllers(model.bone_controllers), ToRuntimeBodygroups(model.bodygroups),
+                    ToRuntimeTextureModes(model.texture_render_modes));
                 string dataPath = assetRoot + "/" + model.model.ToUpperInvariant() + "_ModelData.asset";
                 EnsureAssetDirectory(dataPath);
                 CreateOrReplaceAsset(modelData, dataPath);
@@ -696,6 +699,16 @@ namespace CounterStrikeMemories.Editor
                 name = x.name,
                 options = x.options == null ? Array.Empty<string>() :
                     x.options.Select(option => string.Equals(option.type, "blank", StringComparison.OrdinalIgnoreCase) ? "blank" : option.smd).ToArray()
+            }).ToArray();
+        }
+
+
+        private static CSMGoldSrcPlayerModelData.TextureRenderMode[] ToRuntimeTextureModes(TextureModeRecord[] source)
+        {
+            if (source == null) return Array.Empty<CSMGoldSrcPlayerModelData.TextureRenderMode>();
+            return source.Select(x => new CSMGoldSrcPlayerModelData.TextureRenderMode
+            {
+                texture = x.texture, mode = x.mode
             }).ToArray();
         }
 
