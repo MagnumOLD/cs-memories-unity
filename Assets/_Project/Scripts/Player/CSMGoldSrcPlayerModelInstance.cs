@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CounterStrikeMemories.Player
 {
-    /// <summary>Runtime access to imported GoldSrc player bodygroups and QC metadata.</summary>
+    /// <summary>Runtime access to imported GoldSrc player attachments and bodygroups.</summary>
     public sealed class CSMGoldSrcPlayerModelInstance : MonoBehaviour
     {
         [Serializable]
@@ -14,13 +14,21 @@ namespace CounterStrikeMemories.Player
             public string[] optionNames;
             public GameObject[] options;
         }
+        [Serializable]
+        private sealed class AttachmentBinding
+        {
+            public int index;
+            public Transform transform;
+        }
 
         [SerializeField] private string modelName;
         [SerializeField] private CSMGoldSrcPlayerModelData modelData;
         [SerializeField] private BodygroupState[] bodygroups = Array.Empty<BodygroupState>();
+        [SerializeField] private AttachmentBinding[] attachments = Array.Empty<AttachmentBinding>();
 
         private readonly Dictionary<string, BodygroupState> bodygroupLookup =
             new Dictionary<string, BodygroupState>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<int, Transform> attachmentLookup = new Dictionary<int, Transform>();
 
         public string ModelName => modelName;
         public CSMGoldSrcPlayerModelData ModelData => modelData;
@@ -64,6 +72,25 @@ namespace CounterStrikeMemories.Player
                 if (option != null) option.SetActive(false);
         }
 
+        public void RegisterAttachment(int index, Transform attachment)
+        {
+            int existing = Array.FindIndex(attachments, x => x.index == index);
+            var binding = new AttachmentBinding { index = index, transform = attachment };
+            if (existing >= 0) attachments[existing] = binding;
+            else
+            {
+                var list = new List<AttachmentBinding>(attachments) { binding };
+                attachments = list.ToArray();
+            }
+            attachmentLookup[index] = attachment;
+        }
+
+        public Transform GetAttachment(int index)
+        {
+            attachmentLookup.TryGetValue(index, out Transform attachment);
+            return attachment;
+        }
+
         private BodygroupState GetOrCreate(string groupName)
         {
             if (bodygroupLookup.TryGetValue(groupName, out BodygroupState existing)) return existing;
@@ -79,6 +106,10 @@ namespace CounterStrikeMemories.Player
             bodygroupLookup.Clear();
             foreach (BodygroupState state in bodygroups)
                 if (!bodygroupLookup.ContainsKey(state.name)) bodygroupLookup.Add(state.name, state);
+            attachmentLookup.Clear();
+            foreach (AttachmentBinding attachment in attachments)
+                if (attachment.transform != null && !attachmentLookup.ContainsKey(attachment.index))
+                    attachmentLookup.Add(attachment.index, attachment.transform);
         }
     }
 }
