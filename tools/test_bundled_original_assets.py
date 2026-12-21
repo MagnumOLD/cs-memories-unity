@@ -8,11 +8,15 @@ ROOT = Path(__file__).resolve().parents[1]
 WEAPON_IMPORTER = ROOT / "Assets/_Project/Editor/CSMModcsWeaponViewModelImportMenu.cs"
 PLAYER_IMPORTER = ROOT / "Assets/_Project/Editor/CSMClassicPlayerModelImporter.cs"
 PLAYER_BUILDER = ROOT / "Assets/_Project/Editor/CSMDust2LocalPlayerBuilder.cs"
+WEAPON_RUNTIME = ROOT / "Assets/_Project/Scripts/Combat/CSMWeaponController.cs"
+MATCH_PLAYER = ROOT / "Assets/_Project/Scripts/Match/CSMMatchPlayer.cs"
 
 def main() -> int:
     weapon = WEAPON_IMPORTER.read_text(encoding="utf-8")
     player = PLAYER_IMPORTER.read_text(encoding="utf-8")
     builder = PLAYER_BUILDER.read_text(encoding="utf-8")
+    weapon_runtime = WEAPON_RUNTIME.read_text(encoding="utf-8")
+    match_player = MATCH_PLAYER.read_text(encoding="utf-8")
     required = [
         "Assets/SourceAssets/Converted/modcs-weapon-conversion.zip",
         "ImportBundledAk47IfNeeded()",
@@ -40,6 +44,12 @@ def main() -> int:
     missing.extend(item for item in required if item not in player)
     if "CSMModcsWeaponViewModelImportMenu.ImportBundledAk47IfNeeded();" not in builder:
         missing.append("automatic AK-47 import during local-player build")
+    if "public void DropAllWeapons()" not in weapon_runtime:
+        missing.append("runtime drop of all carried weapons on death")
+    if "DropState(inventory[i]" not in weapon_runtime or "ForceMode.Impulse" not in weapon_runtime:
+        missing.append("physics-driven weapon drops with retained ammunition")
+    if "weapons.DropAllWeapons()" not in match_player:
+        missing.append("death event must drop the player's carried weapon instead of deleting it")
     if "CSMClassicPlayerModelImporter.ImportBundledGignIfNeeded();" not in builder:
         missing.append("automatic GIGN import during local-player build")
     if "BindImportedGignModel(GignPrefabPath)" not in builder:

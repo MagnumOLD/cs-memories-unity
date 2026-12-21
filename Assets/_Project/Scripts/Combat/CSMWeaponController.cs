@@ -69,6 +69,19 @@ namespace CounterStrikeMemories.Combat {
    ApplyMovementSpeed();
   }
   public void ClearInventory(){CancelReload();inventory.Clear();activeWeapon=null;ApplyMovementSpeed();WeaponChanged?.Invoke(null);}
+  public void DropAllWeapons(){
+   CancelReload();
+   int count=inventory.Count;
+   for(int i=0;i<count;i++){
+    Vector3 lateral=transform.right*((i-(count-1)*0.5f)*0.25f);
+    Vector3 forward=transform.forward*(0.55f+i*0.2f);
+    DropState(inventory[i],transform.position+Vector3.up*0.3f+forward+lateral);
+   }
+   inventory.Clear();
+   activeWeapon=null;
+   ApplyMovementSpeed();
+   WeaponChanged?.Invoke(null);
+  }
   void AddStarting(CSMWeaponDefinition d){if(d!=null&&FindSlot(d.Slot)==null)inventory.Add(new WeaponState(d,d.MagazineCapacity,d.StartingReserveAmmo));}
   WeaponState FindSlot(CSMWeaponSlot slot){return inventory.Find(w=>w.definition.Slot==slot);}
   void SelectSlot(CSMWeaponSlot slot){
@@ -164,6 +177,8 @@ namespace CounterStrikeMemories.Combat {
    if(state.definition.PickupPrefab==null)return;
    CSMWeaponPickup item=Instantiate(state.definition.PickupPrefab,position,Quaternion.identity);
    item.Configure(state.definition,state.magazine,state.reserve);
+   Rigidbody body=item.GetComponent<Rigidbody>();
+   if(body!=null)body.AddForce(transform.forward*1.25f+Vector3.up*0.9f,ForceMode.Impulse);
   }
  }
 }
