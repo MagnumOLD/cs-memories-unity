@@ -110,6 +110,28 @@ namespace CounterStrikeMemories.Editor
                 AssetDatabase.GetAssetPath(prefab) + ". Camera alignment still requires Unity visual verification.");
         }
 
+        public static void BindImportedAk47Audio(string firstShotPath, string secondShotPath)
+        {
+            CSMWeaponDefinition ak47 = AssetDatabase.LoadAssetAtPath<CSMWeaponDefinition>(Ak47DefinitionPath);
+            if (ak47 == null)
+                throw new System.InvalidOperationException("The AK-47 weapon definition is missing.");
+
+            AudioClip first = AssetDatabase.LoadAssetAtPath<AudioClip>(firstShotPath);
+            AudioClip second = AssetDatabase.LoadAssetAtPath<AudioClip>(secondShotPath);
+            if (first == null || second == null)
+                throw new System.InvalidOperationException("Both original AK-47 firing sounds must exist: " +
+                    firstShotPath + " | " + secondShotPath);
+
+            SerializedObject data = new SerializedObject(ak47);
+            data.FindProperty("fireAudio").objectReferenceValue = first;
+            data.FindProperty("fireAudioAlternate").objectReferenceValue = second;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(ak47);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Original CS 1.6 AK-47 fire sounds assigned: " +
+                AssetDatabase.GetAssetPath(first) + " and " + AssetDatabase.GetAssetPath(second));
+        }
+
         private static bool TryBindImportedAk47ViewModel(CSMWeaponDefinition definition, out string prefabPath)
         {
             prefabPath = null;

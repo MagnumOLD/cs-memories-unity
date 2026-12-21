@@ -125,7 +125,12 @@ namespace CounterStrikeMemories.Combat
             if (viewModelSequenceDriver == null || !viewModelSequenceDriver.PlayFire())
                 Trigger(fireTrigger);
             if (!HasGoldSrcAudioForSequence("shoot", "fire"))
-                PlayAudio(definition.FireAudio);
+            {
+                AudioClip fireClip = definition.FireAudio;
+                if (definition.FireAudioAlternate != null && UnityEngine.Random.value >= 0.5f)
+                    fireClip = definition.FireAudioAlternate;
+                PlayAudio(fireClip);
+            }
         }
 
         private void OnReloadStarted(CSMWeaponDefinition definition)

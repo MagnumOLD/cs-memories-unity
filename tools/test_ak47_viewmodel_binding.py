@@ -36,6 +36,12 @@ def main() -> int:
         missing.append("exact-path automatic binding after package import")
     if 'assetRoot + "/" + model.model + ".prefab"' not in importer:
         missing.append("deterministic imported prefab path")
+    if "fireAudioAlternate" not in definition or "FireAudioAlternate" not in definition:
+        missing.append("alternate AK-47 fire sound field")
+    if "UnityEngine.Random.value >= 0.5f" not in viewmodel:
+        missing.append("randomized original AK-47 fire sound variant")
+    if "BindImportedAk47Audio(" not in import_menu or '"/Resources/Sounds/weapons/ak47-1.wav"' not in import_menu or '"/Resources/Sounds/weapons/ak47-2.wav"' not in import_menu:
+        missing.append("verified original archive AK-47 fire sound mapping")
     if missing:
         print("AK-47 viewmodel binding checks failed:")
         for item in missing:

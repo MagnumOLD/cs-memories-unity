@@ -72,7 +72,7 @@ AK-47 QC sound events explicitly identify:
 - `weapons/ak47_clipin.wav`
 - `weapons/ak47_boltpull.wav`
 
-The numeric firing event option is not a WAV filename. Fire audio remains on the existing `CSMWeaponDefinition.FireAudio` path and is not inferred from that numeric event.
+The numeric firing event option is not a WAV filename. Fire audio remains on the existing `CSMWeaponDefinition.FireAudio` path and is not inferred from that numeric event. The approved original archive also contains `weapons/ak47-1.wav` and `weapons/ak47-2.wav`; the importer assigns both exact files and runtime playback randomly selects between them, matching the classic firing event behavior.
 
 ## 4. Existing project integration
 
