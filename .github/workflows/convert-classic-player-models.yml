@@ -99,6 +99,10 @@ jobs:
         run: |
           python3 tools/validate_classic_player_models.py --input /tmp/csm-player-conversion --output /tmp/csm-player-conversion/structural_validation.json
 
+      - name: Build Unity import manifest from QC metadata
+        run: |
+          python3 tools/build_classic_player_import_manifest.py --input /tmp/csm-player-conversion --output /tmp/csm-player-conversion/player_import_manifest.json
+
       - name: Upload conversion results
         if: always()
         uses: actions/upload-artifact@v4
