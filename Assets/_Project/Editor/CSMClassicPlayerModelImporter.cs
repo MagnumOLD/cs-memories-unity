@@ -616,7 +616,7 @@ namespace CounterStrikeMemories.Editor
             if (AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath) != null)
                 AssetDatabase.DeleteAsset(controllerPath);
             AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
-            controller.AddParameter("CSM_DirectionXR", AnimatorControllerParameterType.Float);
+            controller.AddParameter("CSM_BlendXR", AnimatorControllerParameterType.Float);
             AnimatorStateMachine machine = controller.layers[0].stateMachine;
             AnimatorState defaultState = null;
             foreach (SequenceRecord sequence in sequences)
@@ -631,7 +631,7 @@ namespace CounterStrikeMemories.Editor
                     {
                         name = sequence.name + "_XR_Blend",
                         blendType = BlendTreeType.Simple1D,
-                        blendParameter = "CSM_DirectionXR",
+                        blendParameter = "CSM_BlendXR",
                         useAutomaticThresholds = false
                     };
                     for (int i = 0; i < sourceClips.Length; i++) tree.AddChild(sourceClips[i], sequence.blend.thresholds[i]);
