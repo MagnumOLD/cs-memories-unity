@@ -134,6 +134,8 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 - [ ] Implement HE, flashbang, and smoke grenades.
 - [x] Build a QC-driven Unity Editor importer for all nine classic player models: reference/bodygroup meshes, per-model skeletons, full sequence catalogues, 1D directional blend trees, attachments, hitboxes, bone-controller metadata, and runtime model/animation adapters. Offline source-contract validation is in CI; Unity Editor import, visual fidelity, and Play Mode checks remain pending.
   - Approved validation order: GIGN first, Urban second, then the remaining seven models.
+- [x] Implement the QC-driven importer and runtime animation adapter for the 15 supplied friend-made first-person weapon models. Source conversion/structure is verified; Unity Editor import, camera alignment, and Play Mode validation remain pending.
+  - The third-person weapon models remain a separate pending input; do not substitute the original `p_*.mdl` models while the user's intended third-person set has not been supplied.
 - [ ] Establish repeatable import and Unity-adaptation workflows for the supplied CS 1.6 weapon and player models, including textures, materials, skeletons, animations, pivots, and third-person presentation; preserve verified original proportions and validate redistribution rights.
 - [ ] Audio: weapons, footsteps, reloads, impacts, radio, voice lines, music, and environment.
 - [ ] Maintain clear asset provenance and license/permission records.
