@@ -87,8 +87,9 @@ namespace CounterStrikeMemories.Player
 
         public Transform GetAttachment(int index)
         {
-            attachmentLookup.TryGetValue(index, out Transform attachment);
-            return attachment;
+            if (attachmentLookup.TryGetValue(index, out Transform attachment)) return attachment;
+            AttachmentBinding serialized = Array.Find(attachments ?? Array.Empty<AttachmentBinding>(), x => x.index == index);
+            return serialized != null ? serialized.transform : null;
         }
 
         private BodygroupState GetOrCreate(string groupName)
