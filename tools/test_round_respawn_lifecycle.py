@@ -34,6 +34,7 @@ def main() -> int:
     match_player = MATCH_PLAYER.read_text(encoding="utf-8")
     reset = method_body(weapons, "public void ResetForRound()")
     on_enable = method_body(movement, "private void OnEnable()")
+    movement_reset = method_body(movement, "public void ResetForSpawn()")
     place_at = method_body(match_player, "public void PlaceAt(CSMSpawnPoint spawn)")
     health_reset = method_body(health, "public void ResetForRound()")
     health_respawn = method_body(health, "IEnumerator RespawnRoutine()")
@@ -64,6 +65,21 @@ def main() -> int:
         missing.append("restore only the appropriate collision backend on round reset and respawn")
     if "movement.UsesGoldSrcCollisionWorld" not in health_helper:
         missing.append("health lifecycle must not enable CharacterController when GoldSrc owns collision")
+    required_spawn_reset = [
+        "planarVelocity = Vector3.zero",
+        "verticalVelocity = 0f",
+        "staminaTimerMilliseconds = 0f",
+        "recoilPitchOffset = 0f",
+        "recoilYawOffset = 0f",
+        "pitch = 0f",
+        "crouching = false",
+        "duckTransitionActive = false",
+        "activeLadder = null",
+        "character.height = StandingHeightMeters",
+        "playerCamera.transform.localRotation = Quaternion.identity",
+        "LockCursor(true)",
+    ]
+    missing.extend(item for item in required_spawn_reset if item not in movement_reset)
     if "ResetForSpawn()" not in match_player or "ResetForSpawn" not in movement:
         missing.append("reset movement, crouch hull, camera pitch and recoil when a new round spawns")
     if missing:

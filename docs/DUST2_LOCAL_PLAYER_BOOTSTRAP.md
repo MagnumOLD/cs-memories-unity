@@ -21,3 +21,9 @@ The local GIGN model is assigned to a dedicated layer excluded from the local fi
 ## Verification boundary
 
 The builder and its source checks do not execute Unity Editor compilation or Play Mode. The production scene and imported original-derived assets are local-only, so GitHub CI cannot validate their actual Unity object references, visual result, weapon alignment, or runtime movement. Those checks must be run in the target Unity project.
+
+## Round reset and collision lifecycle
+
+At every new round, the player is moved to the selected source-measured spawn and the movement state is reset: velocity, jump stamina, recoil, pitch, crouch hull, ladder state, and camera height/rotation return to their spawn defaults. Mouse capture is restored.
+
+The GoldSrc BSP clipnode collision solver remains authoritative after spawn placement and health reset. The Unity CharacterController is kept disabled when that solver is active; it is enabled only for the fallback Unity-collision path. A player who died and lost their inventory receives the configured starting loadout on the next round, while a player who survived keeps their existing inventory.
