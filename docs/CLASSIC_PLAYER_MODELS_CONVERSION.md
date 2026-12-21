@@ -111,6 +111,7 @@ The importer currently generates, per model:
 - A state-machine event dispatcher that fires the original QC event IDs/options at their declared frame positions, including events on directional blend states.
 - A `CSMGoldSrcPlayerModelData` asset preserving sequence FPS/loop/activity, blend axis/range, source SMD names, event declarations, movement flags, attachments, hitboxes, bodygroups, bone controllers, and QC texture render-mode declarations.
 - A prefab with an Animator and a runtime sequence driver. When parented below a `CSMPlayerController`, the driver can select the basic idle/walk/run/crouch/jump sequences. Manual sequence playback is available through `PlaySequence`; call `ResumeLocomotion` when the action should return to movement-driven animation.
+- A `CSMPlayerModelPresenter` adapter that lets the player/match layer choose a model without hardcoding team-to-model policy, toggles bodygroups, plays sequences, and mounts a third-person weapon prefab through a QC hand attachment. `CSMGoldSrcPlayerModelInstance.GetAttachment` exposes the imported attachment transforms.
 
 The importer intentionally does not apply the AK-47 animation-only root correction. The GoldSrc-to-Unity basis conversion is applied consistently to reference poses, animation poses, vertices, normals, attachments, and hitbox bounds. Root motion remains disabled because player translation is owned by the GoldSrc movement controller.
 
