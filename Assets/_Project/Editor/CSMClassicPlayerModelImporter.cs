@@ -8,6 +8,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 using CounterStrikeMemories.Combat;
+using CounterStrikeMemories.Player;
 
 namespace CounterStrikeMemories.Editor
 {
