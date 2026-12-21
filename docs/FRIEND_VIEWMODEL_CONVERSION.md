@@ -8,7 +8,7 @@ The conversion package was produced from `smoothed-default-weapons.zip` using FW
 
 Source archive SHA-256: `2092d10cd13b5ccb85e17401f349c8df35c29bedbf117a4e4dc7e2e1f7c47960`.
 
-Converted package SHA-256: `ad5beff1894e916b049d3ae956886c27aeea2952f955579dd86c5fde9d9be51e`.
+Converted package SHA-256: `2ab754ffa7a87f1332768e3bbada4c7cd16b9d1132f06c8b0e77d198b719f95b`.
 
 ## Included models
 
