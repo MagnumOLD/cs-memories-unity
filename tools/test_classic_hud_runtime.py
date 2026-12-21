@@ -11,11 +11,11 @@ def main() -> int:
     installer = INSTALLER.read_text(encoding="utf-8")
     required = [
         "player.Health.Health", "player.Health.Armor", "player.Health.HasHelmet",
-        "player.Money", "weapons.MagazineAmmo", "weapons.ReserveAmmo",
+        "player.Money", "player.HasBomb", "match.CanBuy(player)", "weapons.MagazineAmmo", "weapons.ReserveAmmo",
         "match.RemainingTime", "match.TerroristScore", "match.CounterTerroristScore",
         "Resources.Load<CSMClassicHudSpriteLibrary>",
         "Screen.height / ReferenceHeight", "GUI.matrix",
-        "AddComponent<CSMClassicHud>", "CSMMatchPlayer",
+        "AddComponent<CSMClassicHud>", "CSMMatchPlayer", "SaveAsPrefabAsset",
         "d_ak47", "d_awp", "d_m4a1", "d_deagle", "d_knife", "d_famas",
     ]
     missing = [item for item in required if item not in runtime + installer]

@@ -10,13 +10,13 @@ The renderer reads existing gameplay state:
 - active weapon, magazine and reserve ammunition: `CSMWeaponController`;
 - round clock and team scores: `CSMMatchManager`.
 
-The component caches a small snapshot in `Update` and only draws during GUI repaint. The HUD uses the original 640-scale number, status, timer and weapon sprites from the imported library. Its virtual layout is 640x480 and scales by screen height; edge elements remain anchored to the corresponding screen edges, including wider aspect ratios.
+The HUD also shows the original C4 and buy-zone indicators when the existing match/player state says they apply. The component caches a small snapshot in `Update` and only draws during GUI repaint. The HUD uses the original 640-scale number, status, timer and weapon sprites from the imported library. Its virtual layout is 640x480 and scales by screen height; edge elements remain anchored to the corresponding screen edges, including wider aspect ratios.
 
 ## Installation
 
 1. Run `Counter-Strike Memories > Import Classic HUD Sprites` once in the Unity Editor.
 2. Select the local player GameObject containing `CSMMatchPlayer`.
-3. Run `Counter-Strike Memories > Add Classic HUD to Selected Player`.
+3. Optionally run `Counter-Strike Memories > Create Classic HUD Prefab` to generate a reusable prefab.\n4. Select the local player GameObject containing `CSMMatchPlayer` and run `Counter-Strike Memories > Add Classic HUD to Selected Player`.
 
 The component also attempts to resolve the local player and match manager automatically when references are not assigned. In a future multiplayer implementation, the owning local player must be assigned explicitly; the first-found fallback is intended only for the current offline prototype.
 

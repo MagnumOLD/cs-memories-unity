@@ -19,6 +19,8 @@ namespace CounterStrikeMemories.Presentation
         private int health;
         private int armor;
         private bool helmet;
+        private bool hasBomb;
+        private bool inBuyZone;
         private int money;
         private int magazine;
         private int reserve;
@@ -79,6 +81,8 @@ namespace CounterStrikeMemories.Presentation
             armor = hasPlayer && player.Health != null ? Mathf.CeilToInt(player.Health.Armor) : 0;
             helmet = hasPlayer && player.Health != null && player.Health.HasHelmet;
             money = hasPlayer ? player.Money : 0;
+            hasBomb = hasPlayer && player.HasBomb;
+            inBuyZone = hasPlayer && match != null && match.CanBuy(player);
 
             CSMWeaponController weapons = hasPlayer ? player.Weapons : null;
             hasWeapon = weapons != null && weapons.ActiveWeaponDefinition != null;
@@ -156,6 +160,10 @@ namespace CounterStrikeMemories.Presentation
 
             DrawSprite("dollar", 14f, 15f, 18f, 25f);
             DrawNumber(money, 38f, 15f, 5, false);
+            if (hasBomb)
+                DrawSprite("smallc4", 16f, 44f, 12f, 12f);
+            if (inBuyZone)
+                DrawSprite("buyzone", 42f, 42f, 20f, 20f);
         }
 
         private void DrawWeaponStatus(float width)
