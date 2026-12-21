@@ -96,6 +96,11 @@ namespace CounterStrikeMemories.Editor
                     return;
                 }
 
+                // Build the offline local player only after the map and match layout pass validation.
+                // This keeps the production scene a one-command setup for the local developer.
+                CSMDust2LocalPlayerBuilder.BuildLocalPlayer();
+                CSMDust2LocalPlayerBuilder.ValidateLocalPlayer();
+
                 EditorSceneManager.SaveScene(production, ProductionScenePath);
                 AssetDatabase.SaveAssets();
                 Debug.Log(

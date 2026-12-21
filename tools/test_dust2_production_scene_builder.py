@@ -38,6 +38,8 @@ for token in (
      "sourceSun.lightmapBakeType != LightmapBakeType.Realtime",
      "sourceSun.shadows == LightShadows.None",
     "CSMDust2GameplayLayoutBuilder.BuildGameplayEntities()",
+    "CSMDust2LocalPlayerBuilder.BuildLocalPlayer()",
+    "CSMDust2LocalPlayerBuilder.ValidateLocalPlayer()",
     "collision.Initialize()",
     "ValidateMapGeometryRoot(root, errors)",
     "collider.sharedMesh != filter.sharedMesh",

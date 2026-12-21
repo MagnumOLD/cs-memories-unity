@@ -4,8 +4,7 @@ The local-player builder adds one offline Counter-Terrorist player to the alread
 
 ## Build
 
-1. Open `Assets/_Project/Scenes/de_dust2.unity` after the source-validated production scene and gameplay entities have been generated.
-2. Run `Counter-Strike Memories > Build de_dust2 Local Player`.
+During the first `Counter-Strike Memories > Build de_dust2 Production Scene` operation, the production-scene builder now creates the local player automatically after map/gameplay-entity validation. For an already existing production scene, open it and run `Counter-Strike Memories > Build de_dust2 Local Player`.
 3. The builder creates the existing CS 1.6 weapon reference presets (without overwriting existing assets), assigns the AK-47 primary definition, creates the GoldSrc-scaled player controller and camera, wires match/health/combat/viewmodel/HUD components, and assigns the imported GIGN prefab if present.
 4. Run `Counter-Strike Memories > Validate de_dust2 Local Player`.
 
