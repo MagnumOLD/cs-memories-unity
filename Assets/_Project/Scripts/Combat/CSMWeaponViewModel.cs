@@ -106,6 +106,7 @@ namespace CounterStrikeMemories.Combat
             if (viewModelSequenceDriver != null)
             {
                 viewModelSequenceDriver.GoldSrcAnimationEvent += OnGoldSrcAnimationEvent;
+                viewModelSequenceDriver.SetModeSuffix(definition.ViewModelModeSuffix);
                 if (!viewModelSequenceDriver.PlayDraw()) Trigger(drawTrigger);
             }
             else Trigger(drawTrigger);
