@@ -7,6 +7,7 @@ on:
     paths:
       - 'Assets/SourceAssets/Archives/modcs.zip'
       - 'Assets/_Project/Editor/CSMClassicPlayerModelImporter.cs'
+      - 'Assets/_Project/Editor/CSMGoldSrcViewModelImporter.cs'
       - 'Assets/_Project/Scripts/Player/CSMGoldSrcPlayer*.cs'
       - 'Assets/_Project/Scripts/Player/CSMGoldSrcBoneController.cs'
       - 'Assets/_Project/Scripts/Player/CSMPlayerModelPresenter.cs'
