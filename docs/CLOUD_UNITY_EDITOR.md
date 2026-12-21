@@ -32,7 +32,7 @@ GameCI требует три GitHub Actions secrets. Лицензия и учё�
 
 ## Запуск
 
-После добавления секретов workflow можно запустить вручную через **Actions → Cloud Unity Editor Validation → Run workflow**. Он также запускается при изменениях в Assets, Packages или ProjectSettings в `main`.
+После добавления секретов workflow запускается вручную через **Actions → Cloud Unity Editor Validation → Run workflow**. Автоматический запуск на каждый push включим после первого успешного облачного открытия проекта и проверки лицензии.
 
 ## Ограничения текущего состояния репозитория
 
