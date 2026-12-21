@@ -118,8 +118,11 @@ def main() -> int:
         models.append(model)
     actual = {model["model"] for model in models}
     if actual != expected: errors.append(f"Expected 15 supplied friend viewmodels, got {sorted(actual)}")
+    sound_root = args.input / "sound"
+    sound_files = sorted(path.relative_to(args.input).as_posix() for path in sound_root.rglob("*.wav")) if sound_root.is_dir() else []
     report = {
         "source_archive": "smoothed-default-weapons.zip",
+        "sound_files": sound_files,
         "models": models,
         "summary": {
             "models": len(models), "smd_files": sum(m["smd_file_count"] for m in models),
