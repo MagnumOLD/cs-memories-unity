@@ -52,6 +52,6 @@ namespace CounterStrikeMemories.Combat {
   public void Respawn(){if(dead){StopAllCoroutines();StartCoroutine(RespawnRoutine());}}
   public void SetArmor(float value,bool helmet){armor=Mathf.Clamp(value,0f,maximumArmor);hasHelmet=helmet;}
   public void SetRoundManaged(){autoRespawn=false;}
-  public void ResetForRound(){StopAllCoroutines();dead=false;health=maximumHealth;if(character!=null)character.enabled=true;if(movement!=null)movement.enabled=true;if(weapons!=null)weapons.enabled=true;onRespawn?.Invoke();}
+  public void ResetForRound(){StopAllCoroutines();dead=false;health=maximumHealth;if(character!=null)character.enabled=true;if(movement!=null)movement.enabled=true;if(weapons!=null)weapons.enabled=true;onRespawn?.Invoke();Respawned?.Invoke(this);}
  }
 }
