@@ -1,51 +1,54 @@
 #if UNITY_EDITOR
 using System;
 using System.IO;
+using System.IO.Compression;
 using UnityEditor;
 using UnityEngine;
 
 namespace CounterStrikeMemories.Editor
 {
     /// <summary>
-    /// Imports the approved modcs.zip AK-47 first-person model through the shared
-    /// GoldSrc viewmodel importer. The archive's WAV files are copied unchanged;
-    /// event-to-audio routing remains explicit and is not guessed here.
+    /// Imports the approved modcs.zip AK-47 first-person model from the committed
+    /// conversion package. QC-declared WAV events are routed at runtime by CSMWeaponViewModel.
     /// </summary>
     public static class CSMModcsWeaponViewModelImportMenu
     {
-        [MenuItem("Counter-Strike Memories/Import modcs AK-47 ViewModel...")]
+        [MenuItem("Counter-Strike Memories/Import modcs AK-47 ViewModel from Package...")]
         private static void ImportAk47()
         {
-            string modelsRoot = EditorUtility.OpenFolderPanel(
-                "Select converted modcs/models folder", "", "");
-            if (string.IsNullOrEmpty(modelsRoot))
+            string package = EditorUtility.OpenFilePanel(
+                "Select converted modcs weapon package", "", "zip");
+            if (string.IsNullOrEmpty(package))
                 return;
-
-            string modelFolder = Path.Combine(modelsRoot, "v_ak47");
-            string manifest = Path.Combine(modelsRoot, "viewmodel_import_manifest.json");
-            string soundsFolder = Path.GetFullPath(Path.Combine(modelsRoot, "..", "sound"));
-            if (!Directory.Exists(modelFolder))
-                throw new DirectoryNotFoundException("Converted v_ak47 folder not found: " + modelFolder);
-            if (!File.Exists(manifest))
-                throw new FileNotFoundException("viewmodel_import_manifest.json not found: " + manifest);
-            if (!Directory.Exists(soundsFolder))
-                throw new DirectoryNotFoundException("Converted archive sound folder not found: " + soundsFolder);
 
             string output = EditorUtility.SaveFolderPanel(
                 "Choose output folder inside Assets", "Assets", "ModcsAK47");
             if (string.IsNullOrEmpty(output))
                 return;
 
-            string assetPath = ToAssetPath(output);
             try
             {
+                string extractionRoot = ExtractPackage(package);
+                string modelsRoot = Path.Combine(extractionRoot, "modcs", "models");
+                string modelFolder = Path.Combine(modelsRoot, "v_ak47");
+                string manifest = Path.Combine(modelsRoot, "viewmodel_import_manifest.json");
+                string soundsFolder = Path.Combine(extractionRoot, "modcs", "sound");
+
+                if (!Directory.Exists(modelFolder))
+                    throw new DirectoryNotFoundException("Converted v_ak47 folder not found: " + modelFolder);
+                if (!File.Exists(manifest))
+                    throw new FileNotFoundException("viewmodel_import_manifest.json not found: " + manifest);
+                if (!Directory.Exists(soundsFolder))
+                    throw new DirectoryNotFoundException("Converted archive sound folder not found: " + soundsFolder);
+
+                string assetPath = ToAssetPath(output);
                 CopySounds(soundsFolder, Path.Combine(output, "Resources", "Sounds"));
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
                 CSMGoldSrcViewModelImporter.ImportModel(modelFolder, assetPath);
                 EditorUtility.DisplayDialog(
                     "modcs AK-47 import",
-                    "The archive AK-47 viewmodel assets and original WAV files were imported. " +
-                    "Unity visual validation and explicit audio-event routing remain separate tasks.",
+                    "The original archive AK-47 model, animations, attachments, hitboxes, and WAV files were imported. " +
+                    "Visual alignment and Play Mode verification still need to be performed in Unity.",
                     "OK");
             }
             catch (Exception exception)
@@ -53,6 +56,39 @@ namespace CounterStrikeMemories.Editor
                 Debug.LogException(exception);
                 EditorUtility.DisplayDialog("modcs AK-47 import failed", exception.Message, "OK");
             }
+        }
+
+        private static string ExtractPackage(string package)
+        {
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string destinationRoot = Path.Combine(projectRoot, "Library", "CSM", "ModcsWeaponConversion");
+            if (Directory.Exists(destinationRoot))
+                Directory.Delete(destinationRoot, true);
+            Directory.CreateDirectory(destinationRoot);
+
+            string rootPrefix = destinationRoot.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            using (FileStream file = File.OpenRead(package))
+            using (ZipArchive archive = new ZipArchive(file, ZipArchiveMode.Read))
+            {
+                foreach (ZipArchiveEntry entry in archive.Entries)
+                {
+                    string relative = entry.FullName.Replace('/', Path.DirectorySeparatorChar);
+                    string destination = Path.GetFullPath(Path.Combine(destinationRoot, relative));
+                    if (!destination.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("Unsafe path in conversion package: " + entry.FullName);
+                    if (entry.FullName.EndsWith("/", StringComparison.Ordinal))
+                    {
+                        Directory.CreateDirectory(destination);
+                        continue;
+                    }
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                    using (Stream input = entry.Open())
+                    using (FileStream output = File.Create(destination))
+                        input.CopyTo(output);
+                }
+            }
+            return destinationRoot;
         }
 
         private static string ToAssetPath(string folder)
