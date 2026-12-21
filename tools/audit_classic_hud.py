@@ -155,6 +155,24 @@ def main():
 <p>Generated from the archived SPR resources. Transparent pixels are preserved; previews use nearest-neighbour browser display.</p>
 <table>""" + "".join(rows) + "</table>"
         (OUT / "index.html").write_text(page, encoding="utf-8")
+        # Export decoded source atlases and extracted configuration into Unity's
+        # project-owned source-asset area. Keep the original ZIP untouched.
+        unity_root = ROOT / "Assets/_Project/Art/HUD/Source"
+        for sprite in sprites:
+            if not sprite["png_frames"]:
+                continue
+            source_preview = OUT / sprite["png_frames"][0]
+            relative = pathlib.Path(sprite["path"]).with_suffix(".png")
+            destination = unity_root / "Atlases" / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(source_preview.read_bytes())
+        for item in txt_reports:
+            source_text = OUT / item["output"]
+            destination = unity_root / "Config" / item["output"]
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(source_text.read_bytes())
+        (unity_root / "hud-audit.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+
         print(f"Inner files: {len(names)}")
         print(f"TXT files extracted: {len(txt_reports)}")
         print(f"SPR files decoded: {len(sprites)}")
