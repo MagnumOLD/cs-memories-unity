@@ -363,17 +363,34 @@ namespace CounterStrikeMemories.Editor
                 if (player.GetComponentInChildren<Camera>(true) == null)
                     errors.Add("Player camera is missing.");
                 CSMWeaponController weapons = player.GetComponent<CSMWeaponController>();
-                if (weapons != null && weapons.ActiveWeaponDefinition == null)
+                if (weapons != null)
                 {
                     SerializedObject data = new SerializedObject(weapons);
-                    if (data.FindProperty("startingPrimary").objectReferenceValue == null)
+                    CSMWeaponDefinition definition = data.FindProperty("startingPrimary").objectReferenceValue as CSMWeaponDefinition;
+                    if (definition == null)
                         errors.Add("Starting AK-47 definition is not assigned.");
                     else
                     {
-                        CSMWeaponDefinition definition = data.FindProperty("startingPrimary").objectReferenceValue as CSMWeaponDefinition;
-                        if (definition != null && definition.ViewModelPrefab == null)
+                        if (definition.ViewModelPrefab == null)
                             errors.Add("The AK-47 gameplay definition has no imported first-person viewmodel prefab.");
+                        if (definition.PickupPrefab == null)
+                            errors.Add("The AK-47 gameplay definition has no original world-model pickup prefab.");
+                        else
+                        {
+                            Collider pickupTrigger = definition.PickupPrefab.GetComponent<Collider>();
+                            if (pickupTrigger == null || !pickupTrigger.isTrigger)
+                                errors.Add("The AK-47 pickup prefab is missing its raycast trigger collider.");
+                            if (definition.PickupPrefab.GetComponent<Rigidbody>() == null)
+                                errors.Add("The AK-47 pickup prefab is missing its physics Rigidbody.");
+                            if (definition.PickupPrefab.GetComponentsInChildren<Collider>(true).Length < 2)
+                                errors.Add("The AK-47 pickup prefab is missing its separate solid ground collider.");
+                        }
                     }
+
+                    if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Weapons/AK47/Held/p_ak47.prefab") == null)
+                        errors.Add("The original p_ak47 player-held model prefab is missing.");
+                    if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Weapons/AK47/World/w_ak47.prefab") == null)
+                        errors.Add("The original w_ak47 world model prefab is missing.");
                 }
             }
 

@@ -13,7 +13,7 @@ def main() -> int:
         "Assets/_Project/Scenes/de_dust2.unity",
         "CSMMatchManager", "CSMSpawnPoint", "CSMTeam.CounterTerrorists",
         "CSMWeaponReferencePresetBuilder.CreatePresets()",
-        "Weapon_AK47.asset", "ImportBundledAk47IfNeeded", "ImportBundledGignIfNeeded", "TryBindImportedAk47ViewModel", "viewModelPrefab", "BindImportedGignModel", 'LoadImportedPrefab(importedPrefabPath, "GIGN")', "GignPrefabPath", "Ak47ViewModelPrefabPath", "CharacterController", "CSMPlayerController",
+        "Weapon_AK47.asset", "ImportBundledAk47IfNeeded", "PickupPrefab", "GetComponent<Rigidbody>()", "GetComponentsInChildren<Collider>(true).Length < 2", "Held/p_ak47.prefab", "World/w_ak47.prefab", "ImportBundledGignIfNeeded", "TryBindImportedAk47ViewModel", "viewModelPrefab", "BindImportedGignModel", 'LoadImportedPrefab(importedPrefabPath, "GIGN")', "GignPrefabPath", "Ak47ViewModelPrefabPath", "CharacterController", "CSMPlayerController",
         "CSMHealthArmor", "CSMWeaponController", "CSMMatchPlayer",
         "CSMWeaponViewModel", "CSMClassicHud", "CSMPlayerModelLifecycle",
         "localViewCamera", "initialModelPrefab", "MarkSceneDirty", "EditorSceneManager.SaveScene(scene)",
