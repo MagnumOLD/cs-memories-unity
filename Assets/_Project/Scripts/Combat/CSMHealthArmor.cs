@@ -44,14 +44,18 @@ namespace CounterStrikeMemories.Combat {
    yield return new WaitForSeconds(respawnDelay);
    transform.SetPositionAndRotation(spawnPosition,spawnRotation);
    health=maximumHealth; armor=maximumArmor; dead=false;
-   if(character!=null)character.enabled=true;
    if(movement!=null)movement.enabled=true;
+   SetCharacterControllerEnabled(true);
    if(weapons!=null)weapons.enabled=true;
    onRespawn?.Invoke(); Respawned?.Invoke(this);
   }
   public void Respawn(){if(dead){StopAllCoroutines();StartCoroutine(RespawnRoutine());}}
+  void SetCharacterControllerEnabled(bool value) {
+   if(character==null)return;
+   character.enabled=value&&(movement==null||!movement.UsesGoldSrcCollisionWorld);
+  }
   public void SetArmor(float value,bool helmet){armor=Mathf.Clamp(value,0f,maximumArmor);hasHelmet=helmet;}
   public void SetRoundManaged(){autoRespawn=false;}
-  public void ResetForRound(){StopAllCoroutines();dead=false;health=maximumHealth;if(character!=null)character.enabled=true;if(movement!=null)movement.enabled=true;if(weapons!=null)weapons.enabled=true;onRespawn?.Invoke();Respawned?.Invoke(this);}
+  public void ResetForRound(){StopAllCoroutines();dead=false;health=maximumHealth;if(movement!=null)movement.enabled=true;SetCharacterControllerEnabled(true);if(weapons!=null)weapons.enabled=true;onRespawn?.Invoke();Respawned?.Invoke(this);}
  }
 }

@@ -85,6 +85,7 @@ namespace CounterStrikeMemories.Player
 
         public bool IsGroundedForGameplay => IsGrounded;
         public bool IsCrouchedForGameplay => crouching;
+        public bool UsesGoldSrcCollisionWorld => goldSrcCollisionWorld != null;
 
         private void Awake()
         {

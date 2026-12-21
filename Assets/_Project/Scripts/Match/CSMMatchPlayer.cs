@@ -15,7 +15,14 @@ namespace CounterStrikeMemories.Match {
   public void AssignTeam(CSMTeam value){team=value;}public void SetBomb(bool value){HasBomb=value;}
   public void SetMoney(int value){money=match==null?Mathf.Max(0,value):Mathf.Clamp(value,0,match.Rules.maximumMoney);}
   public void SetFrozen(bool value){if(movement!=null)movement.SetMovementLocked(value);if(weapons!=null)weapons.SetCombatAllowed(!value&&match!=null&&match.State==CSMRoundState.Live);}
-  public void PlaceAt(CSMSpawnPoint spawn){if(spawn==null)return;var cc=GetComponent<CharacterController>();if(cc!=null)cc.enabled=false;transform.SetPositionAndRotation(spawn.Position,spawn.Rotation);if(cc!=null)cc.enabled=true;}
+  public void PlaceAt(CSMSpawnPoint spawn){
+   if(spawn==null)return;
+   var cc=GetComponent<CharacterController>();
+   bool usesGoldSrcCollision=movement!=null&&movement.UsesGoldSrcCollisionWorld;
+   if(cc!=null)cc.enabled=false;
+   transform.SetPositionAndRotation(spawn.Position,spawn.Rotation);
+   if(cc!=null)cc.enabled=!usesGoldSrcCollision;
+  }
   public void PrepareForRound(CSMSpawnPoint spawn){PlaceAt(spawn);if(health!=null)health.ResetForRound();if(weapons!=null)weapons.ResetForRound();SetBomb(false);SetFrozen(true);}
   public bool TryBuyWeapon(CSMWeaponDefinition d,int price){if(d==null||price<0||money<price||match==null||!match.CanBuy(this)||weapons==null||!weapons.GiveWeapon(d))return false;Spend(price);return true;}
   public bool TryBuyArmor(int price,bool helmet){if(price<0||money<price||match==null||!match.CanBuy(this)||health==null)return false;health.SetArmor(100f,helmet);Spend(price);return true;}
