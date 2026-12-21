@@ -10,7 +10,7 @@ namespace CounterStrikeMemories.Player
     [DisallowMultipleComponent]
     public sealed class CSMGoldSrcPlayerAnimationDriver : MonoBehaviour
     {
-        private static readonly int DirectionParameter = Animator.StringToHash("CSM_BlendXR");
+        private static readonly int BlendXRParameter = Animator.StringToHash("CSM_BlendXR");
         [SerializeField] private Animator animator;
         [SerializeField] private CSMGoldSrcPlayerModelData modelData;
         [SerializeField] private CSMPlayerController movementSource;
@@ -52,7 +52,7 @@ namespace CounterStrikeMemories.Player
         public void SetBlendXR(float degrees)
         {
             if (animator != null)
-                animator.SetFloat(DirectionParameter, Mathf.Clamp(degrees, -90f, 90f));
+                animator.SetFloat(BlendXRParameter, Mathf.Clamp(degrees, -90f, 90f));
         }
 
         public bool HasSequence(string sequenceName) => modelData != null && modelData.FindSequence(sequenceName) != null;
