@@ -65,6 +65,8 @@ namespace CounterStrikeMemories.Editor
             data.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(presenter);
             EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                Debug.LogWarning("GIGN was assigned, but Unity could not save the de_dust2 scene automatically.", player);
             Debug.Log("Classic GIGN prefab assigned to the existing de_dust2 local player: " +
                 AssetDatabase.GetAssetPath(gignPrefab) + ". Unity visual and Play Mode verification is still required.", player);
         }

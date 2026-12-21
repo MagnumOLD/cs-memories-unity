@@ -19,6 +19,8 @@ namespace CounterStrikeMemories.Combat
         private readonly Dictionary<int, Transform> attachments = new Dictionary<int, Transform>();
         private string currentSequence;
         private bool reloadInProgress;
+        private int lastEventCycle;
+        private float lastEventFrame = -1f;
 
         public event Action<int, string> GoldSrcAnimationEvent;
         public Animator Animator => animator;
@@ -64,6 +66,8 @@ namespace CounterStrikeMemories.Combat
             if (sequence == null) return false;
             animator.CrossFade(sequence.name, blendSeconds < 0f ? transitionSeconds : Mathf.Max(0f, blendSeconds));
             currentSequence = sequence.name;
+            lastEventCycle = 0;
+            lastEventFrame = -1f;
             return true;
         }
 
@@ -135,6 +139,40 @@ namespace CounterStrikeMemories.Combat
             return false;
         }
 
+        private void DispatchSequenceEvents(CSMGoldSrcWeaponViewModelData.Sequence sequence, AnimatorStateInfo state)
+        {
+            if (sequence.events == null || sequence.events.Length == 0 || sequence.fps <= 0f || state.length <= 0f)
+                return;
+
+            float sequenceFrames = Mathf.Max(1f, state.length * sequence.fps);
+            float normalizedTime = Mathf.Max(0f, state.normalizedTime);
+            int cycle = sequence.loop ? Mathf.FloorToInt(normalizedTime) : 0;
+            float frame = sequence.loop
+                ? (normalizedTime - Mathf.Floor(normalizedTime)) * sequenceFrames
+                : Mathf.Min(normalizedTime * sequenceFrames, sequenceFrames);
+
+            if (cycle < lastEventCycle)
+            {
+                lastEventCycle = cycle;
+                lastEventFrame = -1f;
+            }
+
+            for (int currentCycle = lastEventCycle; currentCycle <= cycle; currentCycle++)
+            {
+                float startFrame = currentCycle == lastEventCycle ? lastEventFrame : -1f;
+                float endFrame = currentCycle == cycle ? frame : sequenceFrames;
+                foreach (CSMGoldSrcWeaponViewModelData.Event animationEvent in sequence.events)
+                {
+                    if (animationEvent == null || animationEvent.frame <= startFrame || animationEvent.frame > endFrame)
+                        continue;
+                    DispatchGoldSrcAnimationEvent(animationEvent.id, animationEvent.options);
+                }
+            }
+
+            lastEventCycle = cycle;
+            lastEventFrame = frame;
+        }
+
         private bool IsModeMatch(string sequenceName)
         {
             if (string.IsNullOrEmpty(modeSuffix))
@@ -155,8 +193,20 @@ namespace CounterStrikeMemories.Combat
         {
             if (animator == null || modelData == null || string.IsNullOrEmpty(currentSequence)) return;
             CSMGoldSrcWeaponViewModelData.Sequence active = modelData.FindSequence(currentSequence);
-            if (active == null || active.loop) return;
-            if (animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f) return;
+            if (active == null) return;
+
+            AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+            if (animator.IsInTransition(0))
+            {
+                AnimatorStateInfo next = animator.GetNextAnimatorStateInfo(0);
+                if (next.IsName(currentSequence))
+                    state = next;
+            }
+            if (!state.IsName(currentSequence))
+                return;
+
+            DispatchSequenceEvents(active, state);
+            if (active.loop || state.normalizedTime < 1f) return;
 
             if (reloadInProgress && string.Equals(currentSequence, "start_reload", StringComparison.OrdinalIgnoreCase) && HasSequence("insert"))
             {
