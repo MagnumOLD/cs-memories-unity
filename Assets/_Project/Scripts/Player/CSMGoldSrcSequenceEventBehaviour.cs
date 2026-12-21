@@ -20,6 +20,22 @@ namespace CounterStrikeMemories.Player
             loop = isLooping;
         }
 
+        public void Initialize(CounterStrikeMemories.Combat.CSMGoldSrcWeaponViewModelData.Event[] sourceEvents, float frameCount, bool isLooping)
+        {
+            if (sourceEvents == null) events = Array.Empty<CSMGoldSrcPlayerModelData.Event>();
+            else
+            {
+                events = new CSMGoldSrcPlayerModelData.Event[sourceEvents.Length];
+                for (int i = 0; i < sourceEvents.Length; i++)
+                    events[i] = new CSMGoldSrcPlayerModelData.Event
+                    {
+                        id = sourceEvents[i].id, frame = sourceEvents[i].frame, options = sourceEvents[i].options
+                    };
+            }
+            durationFrames = Mathf.Max(1f, frameCount);
+            loop = isLooping;
+        }
+
         public override void OnStateEnter(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
         {
             fired = new bool[events.Length];
