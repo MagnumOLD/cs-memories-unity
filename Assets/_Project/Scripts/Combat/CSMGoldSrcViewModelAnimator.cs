@@ -43,7 +43,12 @@ namespace CounterStrikeMemories.Combat
                 serializedAttachments = list.ToArray();
             }
         }
-        public Transform GetAttachment(int index) => attachments.TryGetValue(index, out Transform value) ? value : null;
+        public Transform GetAttachment(int index)
+        {
+            if (attachments.TryGetValue(index, out Transform value)) return value;
+            AttachmentBinding serialized = Array.Find(serializedAttachments ?? Array.Empty<AttachmentBinding>(), x => x.index == index);
+            return serialized != null ? serialized.transform : null;
+        }
         public void DispatchGoldSrcAnimationEvent(int eventId, string options) => GoldSrcAnimationEvent?.Invoke(eventId, options);
 
         public void SetModeSuffix(string suffix)
