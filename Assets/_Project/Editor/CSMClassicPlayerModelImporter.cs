@@ -174,7 +174,7 @@ namespace CounterStrikeMemories.Editor
                 }
 
                 var bodygroupRuntime = prefabRoot.AddComponent<CSMGoldSrcPlayerModelInstance>();
-                bodygroupRuntime.InitializePrefabMetadata(model.model, model.bodygroups, model.attachments, model.hitboxes, model.bone_controllers);
+                bodygroupRuntime.InitializePrefabMetadata(model.model);
 
                 if (model.bodygroups != null)
                 {
@@ -183,6 +183,11 @@ namespace CounterStrikeMemories.Editor
                         if (group.options == null) continue;
                         foreach (BodyOptionRecord option in group.options)
                         {
+                            if (string.Equals(option.type, "blank", StringComparison.OrdinalIgnoreCase))
+                            {
+                                bodygroupRuntime.RegisterBodygroupOption(group.name, "blank", null);
+                                continue;
+                            }
                             if (!string.Equals(option.type, "studio", StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(option.smd)) continue;
                             Smd accessory = Parse(Path.Combine(source, option.smd.Replace('/', Path.DirectorySeparatorChar)), true);
                             EnsureSameSkeleton(reference.Bones, accessory.Bones, option.smd);
@@ -229,7 +234,9 @@ namespace CounterStrikeMemories.Editor
                 animator.applyRootMotion = false;
                 animator.runtimeAnimatorController = BuildAnimator(assetRoot, sequenceClips, model.sequences);
                 var modelData = ScriptableObject.CreateInstance<CSMGoldSrcPlayerModelData>();
-                modelData.Initialize(model.model, model.model_name, sequenceMetadata.ToArray());
+                modelData.Initialize(model.model, model.model_name, sequenceMetadata.ToArray(),
+                    ToRuntimeAttachments(model.attachments), ToRuntimeHitboxes(model.hitboxes),
+                    ToRuntimeControllers(model.bone_controllers), ToRuntimeBodygroups(model.bodygroups));
                 string dataPath = assetRoot + "/" + model.model.ToUpperInvariant() + "_ModelData.asset";
                 EnsureAssetDirectory(dataPath);
                 AssetDatabase.CreateAsset(modelData, dataPath);
@@ -615,6 +622,48 @@ namespace CounterStrikeMemories.Editor
             if (defaultState == null) throw new InvalidDataException("No idle1 sequence available for default Animator state.");
             machine.defaultState = defaultState;
             return controller;
+        }
+
+
+        private static CSMGoldSrcPlayerModelData.Attachment[] ToRuntimeAttachments(AttachmentRecord[] source)
+        {
+            if (source == null) return Array.Empty<CSMGoldSrcPlayerModelData.Attachment>();
+            return source.Select(x => new CSMGoldSrcPlayerModelData.Attachment
+            {
+                index = x.index, bone = x.bone,
+                localPosition = ConvertPosition(new Vector3(x.position_goldsrc[0], x.position_goldsrc[1], x.position_goldsrc[2]))
+            }).ToArray();
+        }
+
+        private static CSMGoldSrcPlayerModelData.Hitbox[] ToRuntimeHitboxes(HitboxRecord[] source)
+        {
+            if (source == null) return Array.Empty<CSMGoldSrcPlayerModelData.Hitbox>();
+            return source.Select(x => new CSMGoldSrcPlayerModelData.Hitbox
+            {
+                group = x.group, bone = x.bone,
+                minimum = ConvertPosition(new Vector3(x.minimum_goldsrc[0], x.minimum_goldsrc[1], x.minimum_goldsrc[2])),
+                maximum = ConvertPosition(new Vector3(x.maximum_goldsrc[0], x.maximum_goldsrc[1], x.maximum_goldsrc[2]))
+            }).ToArray();
+        }
+
+        private static CSMGoldSrcPlayerModelData.BoneController[] ToRuntimeControllers(ControllerRecord[] source)
+        {
+            if (source == null) return Array.Empty<CSMGoldSrcPlayerModelData.BoneController>();
+            return source.Select(x => new CSMGoldSrcPlayerModelData.BoneController
+            {
+                name = x.name, bone = x.bone, type = x.type, minimum = x.minimum, maximum = x.maximum
+            }).ToArray();
+        }
+
+        private static CSMGoldSrcPlayerModelData.Bodygroup[] ToRuntimeBodygroups(BodyGroupRecord[] source)
+        {
+            if (source == null) return Array.Empty<CSMGoldSrcPlayerModelData.Bodygroup>();
+            return source.Select(x => new CSMGoldSrcPlayerModelData.Bodygroup
+            {
+                name = x.name,
+                options = x.options == null ? Array.Empty<string>() :
+                    x.options.Select(option => string.Equals(option.type, "blank", StringComparison.OrdinalIgnoreCase) ? "blank" : option.smd).ToArray()
+            }).ToArray();
         }
 
         private static CSMGoldSrcPlayerModelData.Sequence ToRuntimeSequence(SequenceRecord source)
