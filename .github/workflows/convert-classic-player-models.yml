@@ -6,6 +6,11 @@ on:
   push:
     paths:
       - 'Assets/SourceAssets/Archives/modcs.zip'
+      - 'Assets/_Project/Editor/CSMClassicPlayerModelImporter.cs'
+      - 'Assets/_Project/Scripts/Player/CSMGoldSrcPlayer*.cs'
+      - 'Assets/_Project/Scripts/Player/CSMGoldSrcBoneController.cs'
+      - 'Assets/_Project/Scripts/Combat/CSMHitbox.cs'
+      - 'tools/test_classic_player_importer.py'
       - '.github/workflows/convert-classic-player-models.yml'
 
 permissions:
