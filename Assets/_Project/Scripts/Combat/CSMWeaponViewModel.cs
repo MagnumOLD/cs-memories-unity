@@ -27,6 +27,15 @@ namespace CounterStrikeMemories.Combat
 
         public event Action<int, string> GoldSrcAnimationEvent;
 
+        public bool PlayViewModelSequence(string sequenceName) =>
+            viewModelSequenceDriver != null && viewModelSequenceDriver.PlaySequence(sequenceName);
+
+        public void SetViewModelModeSuffix(string suffix) =>
+            viewModelSequenceDriver?.SetModeSuffix(suffix);
+
+        public Transform GetViewModelAttachment(int index) =>
+            viewModelSequenceDriver != null ? viewModelSequenceDriver.GetAttachment(index) : null;
+
         private void Awake()
         {
             if (weaponController == null)
