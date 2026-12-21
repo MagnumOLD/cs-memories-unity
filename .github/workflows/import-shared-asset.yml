@@ -46,7 +46,7 @@ jobs:
           if not m:
               raise SystemExit("DropMeFiles download URL was not found in page HTML")
           raw = m.group(1).replace("&amp;", "&")
-          urls = re.findall(r"https?://[^\\s'\"]+", raw)
+          urls = re.findall(r"https?://[^\s'\"]+", raw)
           if not urls:
               raise SystemExit(f"No HTTPS download URL in DropMeFiles value: {raw!r}")
           url = urls[-1]
