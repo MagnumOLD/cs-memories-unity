@@ -7,6 +7,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using CounterStrikeMemories.Combat;
 
 namespace CounterStrikeMemories.Editor
 {
@@ -524,6 +525,13 @@ namespace CounterStrikeMemories.Editor
                 hitbox.localPosition = (low + high) * 0.5f;
                 BoxCollider collider = hitbox.gameObject.AddComponent<BoxCollider>();
                 collider.size = high - low;
+                CSMHitbox hitRegion = hitbox.gameObject.AddComponent<CSMHitbox>();
+                CSMHitRegion region = item.group == 1 ? CSMHitRegion.Head :
+                    item.group == 2 ? CSMHitRegion.Chest :
+                    item.group == 3 ? CSMHitRegion.Stomach :
+                    (item.group == 4 || item.group == 5) ? CSMHitRegion.Arm :
+                    (item.group == 6 || item.group == 7) ? CSMHitRegion.Leg : CSMHitRegion.Generic;
+                hitRegion.Initialize(region);
             }
         }
 
