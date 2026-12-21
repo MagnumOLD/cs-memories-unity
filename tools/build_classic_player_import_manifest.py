@@ -123,6 +123,12 @@ def parse_model(folder: Path) -> dict:
             r'(?ms)^\$sequence\s+"([^"]+)"\s*\{(.*?)^\}', qc
         )
     ]
+    texture_render_modes = [
+        {"texture": texture, "mode": mode}
+        for texture, mode in re.findall(
+            r'^\$texrendermode\s+"([^"]+)"\s+"([^"]+)"', qc, re.M | re.I
+        )
+    ]
     textures = sorted(
         p.relative_to(folder).as_posix()
         for p in (folder / "textures").rglob("*")
@@ -137,6 +143,7 @@ def parse_model(folder: Path) -> dict:
         "hitboxes": hitboxes,
         "bone_controllers": controllers,
         "textures": textures,
+        "texture_render_modes": texture_render_modes,
         "sequences": sequences,
     }
 
