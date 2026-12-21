@@ -132,6 +132,8 @@ Implementation notes: see docs/MATCH_FOUNDATION.md. Source implementation and au
 - [ ] After de_dust2 is complete, apply the validated process to the remaining classic maps.
 - [ ] Implement classic weapon roster: pistols, shotguns, SMGs, rifles, sniper rifles, machine gun, and knife.
 - [ ] Implement HE, flashbang, and smoke grenades.
+- [x] Build a QC-driven Unity Editor importer for all nine classic player models: reference/bodygroup meshes, per-model skeletons, full sequence catalogues, 1D directional blend trees, attachments, hitboxes, bone-controller metadata, and runtime model/animation adapters. Offline source-contract validation is in CI; Unity Editor import, visual fidelity, and Play Mode checks remain pending.
+  - Approved validation order: GIGN first, Urban second, then the remaining seven models.
 - [ ] Establish repeatable import and Unity-adaptation workflows for the supplied CS 1.6 weapon and player models, including textures, materials, skeletons, animations, pivots, and third-person presentation; preserve verified original proportions and validate redistribution rights.
 - [ ] Audio: weapons, footsteps, reloads, impacts, radio, voice lines, music, and environment.
 - [ ] Maintain clear asset provenance and license/permission records.
