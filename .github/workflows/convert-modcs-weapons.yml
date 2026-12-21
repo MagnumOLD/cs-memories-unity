@@ -7,6 +7,7 @@ on:
     paths:
       - 'Assets/SourceAssets/Archives/modcs.zip'
       - 'tools/build_modcs_weapon_viewmodel_manifest.py'
+      - 'tools/audit_modcs_weapon_conversion.py'
       - '.github/workflows/convert-modcs-weapons.yml'
 
 concurrency:
@@ -128,6 +129,17 @@ jobs:
             --input /tmp/modcs-weapons/converted/modcs/models \
             --sound-root /tmp/modcs-weapons/source/modcs/sound \
             --output /tmp/modcs-weapons/converted/modcs/models/viewmodel_import_manifest.json
+
+      - name: Run full structural, animation and audio-reference audit
+        run: |
+          python3 -m py_compile tools/audit_modcs_weapon_conversion.py
+          python3 tools/audit_modcs_weapon_conversion.py \
+            --input /tmp/modcs-weapons/converted/modcs/models \
+            --manifest /tmp/modcs-weapons/converted/modcs/models/viewmodel_import_manifest.json \
+            --sound-root /tmp/modcs-weapons/source/modcs/sound \
+            --output /tmp/modcs-weapons/converted/modcs/models/structural_audit.json
+          mkdir -p /tmp/modcs-weapons/converted/modcs/sound
+          cp -a /tmp/modcs-weapons/source/modcs/sound/. /tmp/modcs-weapons/converted/modcs/sound/
 
       - name: Upload converted weapon models
         if: always()
