@@ -6,5 +6,6 @@ namespace CounterStrikeMemories.Combat {
   [SerializeField,Min(0f)] float damageMultiplier=1f;
   public CSMHitRegion Region=>region; public float DamageMultiplier=>damageMultiplier;
   public bool IsHead=>region==CSMHitRegion.Head;
+  public void Initialize(CSMHitRegion hitRegion,float multiplier=1f){region=hitRegion;damageMultiplier=Mathf.Max(0f,multiplier);}
  }
 }
