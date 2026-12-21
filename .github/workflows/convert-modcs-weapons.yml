@@ -1,0 +1,128 @@
+name: Convert modcs weapon models
+run-name: Convert modcs weapon models (\${{ github.ref_name }})
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Assets/SourceAssets/Archives/modcs.zip'
+      - '.github/workflows/convert-modcs-weapons.yml'
+
+concurrency:
+  group: modcs-weapon-conversion
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  convert:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Extract nested source archive
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+          outer_path = Path("Assets/SourceAssets/Archives/modcs.zip")
+          work = Path("/tmp/modcs-weapons")
+          work.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(outer_path) as outer:
+              outer.extract("modcs.zip", work, pwd=b"123")
+          inner = work / "modcs.zip"
+          with zipfile.ZipFile(inner) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"CRC failure: {bad}")
+              archive.extractall(work / "source")
+              print(f"Extracted {len(archive.namelist())} archive entries")
+          PY
+
+      - name: Build 64-bit GoldSrc MDL decompiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git python3
+          git clone --depth 1 https://github.com/FWGS/xash3d-fwgs.git /tmp/xash3d-fwgs
+          cd /tmp/xash3d-fwgs
+          git submodule update --init --recursive
+          ./waf configure --dedicated --enable-utils --disable-werror
+          ./waf build --targets=mdldec -j2
+          test -x build/utils/mdldec/mdldec
+          file build/utils/mdldec/mdldec
+
+      - name: Decompile all archive weapon models
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_root=/tmp/modcs-weapons/source
+          output=/tmp/modcs-weapons/converted
+          mkdir -p "$output"
+          find "$source_root" -type f -iname '*.mdl' | while IFS= read -r model; do
+            base=$(basename "$model" .mdl)
+            case "$base" in
+              v_*|p_*|w_*) ;;
+              *) continue ;;
+            esac
+            relative=$(realpath --relative-to="$source_root" "$model")
+            destination="$output/\${relative%.mdl}"
+            mkdir -p "$destination"
+            echo "Converting $relative"
+            MDLDEC_ACT_PATH="/tmp/xash3d-fwgs/utils/mdldec/res/" \
+              /tmp/xash3d-fwgs/build/utils/mdldec/mdldec -a -t -m "$model" "$destination"
+          done
+
+      - name: Build conversion inventory and validate outputs
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("/tmp/modcs-weapons/converted")
+          rows = []
+          errors = []
+          for folder in sorted(p for p in root.rglob("*") if p.is_dir()):
+              files = [p for p in folder.rglob("*") if p.is_file()]
+              if not files:
+                  continue
+              row = {
+                  "source_model": folder.relative_to(root).as_posix(),
+                  "file_count": len(files),
+                  "qc_files": [p.relative_to(folder).as_posix() for p in files if p.suffix.lower()==".qc"],
+                  "smd_count": sum(p.suffix.lower()==".smd" for p in files),
+                  "bmp_count": sum(p.suffix.lower()==".bmp" for p in files),
+              }
+              rows.append(row)
+              if not row["qc_files"] or row["smd_count"] == 0:
+                  errors.append(row["source_model"] + ": missing QC or SMD output")
+          report = {
+              "source_archive": "Assets/SourceAssets/Archives/modcs.zip",
+              "conversion_tool": "FWGS xash3d-fwgs mdldec",
+              "converted_model_count": len(rows),
+              "smd_count": sum(r["smd_count"] for r in rows),
+              "bmp_count": sum(r["bmp_count"] for r in rows),
+              "errors": errors,
+              "models": rows,
+          }
+          (root / "weapon_conversion_manifest.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+          print(json.dumps({k:v for k,v in report.items() if k != "models"}, indent=2))
+          if errors:
+              raise SystemExit("\n".join(errors))
+          if not rows:
+              raise SystemExit("No v_/p_/w_ weapon models were converted")
+          PY
+
+      - name: Upload converted weapon models
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: modcs-weapon-model-conversion
+          path: /tmp/modcs-weapons/converted/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 1
