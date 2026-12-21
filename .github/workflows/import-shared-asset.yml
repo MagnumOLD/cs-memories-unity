@@ -1,0 +1,68 @@
+name: Import shared asset archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/import-shared-asset.yml
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Download and validate archive
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import http.cookiejar, re, urllib.request, zipfile, hashlib, os
+          page = "https://dropmefiles.com/we8BF"
+          jar = http.cookiejar.CookieJar()
+          opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+          req = urllib.request.Request(page, headers={"User-Agent":"Mozilla/5.0"})
+          html = opener.open(req, timeout=60).read().decode("utf-8", "replace")
+          m = re.search(r'data-downloadurl\s*=\s*["\']([^"\']+)["\']', html, re.I)
+          if not m:
+              raise SystemExit("DropMeFiles download URL was not found in page HTML")
+          url = m.group(1).replace("&amp;", "&")
+          req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0", "Referer":page})
+          out = "modcs.zip"
+          h = hashlib.sha256()
+          with opener.open(req, timeout=180) as src, open(out, "wb") as dst:
+              while True:
+                  chunk = src.read(1024 * 1024)
+                  if not chunk: break
+                  dst.write(chunk); h.update(chunk)
+          size = os.path.getsize(out)
+          if size < 1000:
+              raise SystemExit(f"Downloaded file is unexpectedly small: {size} bytes")
+          if not zipfile.is_zipfile(out):
+              raise SystemExit("Downloaded payload is not a ZIP archive")
+          with zipfile.ZipFile(out) as z:
+              bad = z.testzip(pwd=b"123")
+              if bad:
+                  raise SystemExit(f"ZIP integrity check failed at {bad}")
+              names = z.namelist()
+              print("Entries:", len(names))
+              print("Sample:", names[:30])
+          print("Size:", size)
+          print("SHA256:", h.hexdigest())
+          PY
+
+      - name: Commit archive into public project repository
+        shell: bash
+        run: |
+          mkdir -p Assets/SourceAssets/Archives
+          mv modcs.zip Assets/SourceAssets/Archives/modcs.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Assets/SourceAssets/Archives/modcs.zip
+          git commit -m "Add shared weapon, player and sound source archive [skip ci]"
+          git push origin HEAD:main
