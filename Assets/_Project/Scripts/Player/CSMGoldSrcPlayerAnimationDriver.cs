@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace CounterStrikeMemories.Player
@@ -23,6 +24,7 @@ namespace CounterStrikeMemories.Player
 
         public Animator Animator => animator;
         public CSMGoldSrcPlayerModelData ModelData => modelData;
+        public event Action<int, string> GoldSrcAnimationEvent;
 
         public void Initialize(Animator target, CSMGoldSrcPlayerModelData data)
         {
@@ -44,6 +46,8 @@ namespace CounterStrikeMemories.Player
         }
 
         public void ResumeLocomotion() => manualSequenceActive = false;
+        public void DispatchGoldSrcAnimationEvent(int eventId, string options) =>
+            GoldSrcAnimationEvent?.Invoke(eventId, options);
 
         public void SetDirectionalAngle(float degrees)
         {
@@ -88,7 +92,7 @@ namespace CounterStrikeMemories.Player
             else
                 desired = "idle1";
 
-            if (HasSequence(desired) && !string.Equals(currentSequence, desired, System.StringComparison.OrdinalIgnoreCase))
+            if (HasSequence(desired) && !string.Equals(currentSequence, desired, StringComparison.OrdinalIgnoreCase))
             {
                 animator.CrossFade(desired, transitionSeconds);
                 currentSequence = desired;
