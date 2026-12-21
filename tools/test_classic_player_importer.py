@@ -161,6 +161,7 @@ def main() -> int:
         "CSMGoldSrcSequenceEventBehaviour.cs": ["OnStateEnter", "OnStateUpdate", "DispatchGoldSrcAnimationEvent"],
         "CSMGoldSrcBoneController.cs": ["SetController", "Register"],
         "CSMPlayerModelPresenter.cs": ["SetModel", "MountThirdPersonWeapon", "SetBodygroup"],
+        "CSMPlayerModelLifecycle.cs": ["OnDied", "OnRespawned", "death1", "SetAutomaticLocomotion"],
     }
     for file_name, features in runtime_contracts.items():
         path = args.runtime_player_dir / file_name
@@ -175,6 +176,9 @@ def main() -> int:
     hitbox_path = Path("Assets/_Project/Scripts/Combat/CSMHitbox.cs")
     if not hitbox_path.is_file() or "Initialize(" not in hitbox_path.read_text(encoding="utf-8"):
         fail("CSMHitbox does not expose importer initialization.", failures)
+    health_path = Path("Assets/_Project/Scripts/Combat/CSMHealthArmor.cs")
+    if not health_path.is_file() or "Respawned?.Invoke(this)" not in health_path.read_text(encoding="utf-8"):
+        fail("CSMHealthArmor does not publish respawn state for model animation.", failures)
 
     report = {
         "passed": not failures,
