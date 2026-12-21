@@ -16,6 +16,7 @@ def main() -> int:
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--importer", type=Path, default=Path("Assets/_Project/Editor/CSMClassicPlayerModelImporter.cs"))
+    parser.add_argument("--runtime-player-dir", type=Path, default=Path("Assets/_Project/Scripts/Player"))
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
 
@@ -152,6 +153,28 @@ def main() -> int:
     for feature in required_features:
         if feature not in importer:
             fail(f"Unity importer is missing required feature: {feature}", failures)
+
+    runtime_contracts = {
+        "CSMGoldSrcPlayerModelData.cs": ["TextureRenderModes", "textureRenderModes", "Hitboxes", "Bodygroups"],
+        "CSMGoldSrcPlayerModelInstance.cs": ["GetAttachment", "RegisterAttachment", "SetBodygroup"],
+        "CSMGoldSrcPlayerAnimationDriver.cs": ["PlaySequence", "ResumeLocomotion", "DispatchGoldSrcAnimationEvent", "BindMovementController"],
+        "CSMGoldSrcSequenceEventBehaviour.cs": ["OnStateEnter", "OnStateUpdate", "DispatchGoldSrcAnimationEvent"],
+        "CSMGoldSrcBoneController.cs": ["SetController", "Register"],
+        "CSMPlayerModelPresenter.cs": ["SetModel", "MountThirdPersonWeapon", "SetBodygroup"],
+    }
+    for file_name, features in runtime_contracts.items():
+        path = args.runtime_player_dir / file_name
+        if not path.is_file():
+            fail(f"Missing player runtime integration file: {path}", failures)
+            continue
+        source = path.read_text(encoding="utf-8")
+        for feature in features:
+            if feature not in source:
+                fail(f"{file_name} is missing runtime feature: {feature}", failures)
+
+    hitbox_path = Path("Assets/_Project/Scripts/Combat/CSMHitbox.cs")
+    if not hitbox_path.is_file() or "Initialize(" not in hitbox_path.read_text(encoding="utf-8"):
+        fail("CSMHitbox does not expose importer initialization.", failures)
 
     report = {
         "passed": not failures,
