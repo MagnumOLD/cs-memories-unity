@@ -199,7 +199,7 @@ namespace CounterStrikeMemories.Editor
                     }
                 }
 
-                CreateAttachments(prefabRoot.transform, bones, model.attachments);
+                CreateAttachments(prefabRoot.transform, bones, model.attachments, bodygroupRuntime);
                 CreateHitboxes(prefabRoot.transform, bones, model.hitboxes);
                 CreateControllers(prefabRoot.transform, bones, model.bone_controllers);
 
@@ -507,7 +507,7 @@ namespace CounterStrikeMemories.Editor
             throw new FileNotFoundException("Imported texture was not found: " + fileName);
         }
 
-        private static void CreateAttachments(Transform root, Transform[] bones, AttachmentRecord[] attachments)
+        private static void CreateAttachments(Transform root, Transform[] bones, AttachmentRecord[] attachments, CSMGoldSrcPlayerModelInstance instance)
         {
             if (attachments == null) return;
             foreach (AttachmentRecord item in attachments)
@@ -516,6 +516,7 @@ namespace CounterStrikeMemories.Editor
                 var attachment = new GameObject("Attachment_" + item.index).transform;
                 attachment.SetParent(bone, false);
                 attachment.localPosition = ConvertPosition(new Vector3(item.position_goldsrc[0], item.position_goldsrc[1], item.position_goldsrc[2]));
+                instance.RegisterAttachment(item.index, attachment);
             }
         }
 
