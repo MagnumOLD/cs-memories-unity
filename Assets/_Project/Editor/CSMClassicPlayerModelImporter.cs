@@ -568,12 +568,19 @@ namespace CounterStrikeMemories.Editor
                     AddCurve(curves, path, "m_LocalRotation.w", pose.Rotation.w, time);
                 }
             }
+            float terminalTime = (smd.Frames.Max(frame => frame.Time) + 1f) / fps;
             foreach (var item in curves)
             {
+                AnimationCurve curve = item.Value;
+                if (curve.length > 0)
+                {
+                    Keyframe last = curve.keys[curve.length - 1];
+                    if (last.time < terminalTime) curve.AddKey(new Keyframe(terminalTime, last.value));
+                }
                 int split = item.Key.IndexOf('|');
                 string path = item.Key.Substring(0, split);
                 string property = item.Key.Substring(split + 1);
-                AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(path, typeof(Transform), property), item.Value);
+                AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(path, typeof(Transform), property), curve);
             }
             clip.EnsureQuaternionContinuity();
             AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(clip);
@@ -625,6 +632,12 @@ namespace CounterStrikeMemories.Editor
                 }
                 AnimatorState state = machine.AddState(sequence.name);
                 state.motion = motion;
+                if (sequence.events != null && sequence.events.Length > 0)
+                {
+                    CSMGoldSrcSequenceEventBehaviour eventBehaviour = state.AddStateMachineBehaviour<CSMGoldSrcSequenceEventBehaviour>();
+                    eventBehaviour.Initialize(ToRuntimeSequence(sequence).events,
+                        sourceClips[0].length * sequence.fps, sequence.loop);
+                }
                 if (string.Equals(sequence.name, "idle1", StringComparison.OrdinalIgnoreCase)) defaultState = state;
             }
             if (defaultState == null) throw new InvalidDataException("No idle1 sequence available for default Animator state.");
