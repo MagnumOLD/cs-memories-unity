@@ -39,7 +39,7 @@ namespace CounterStrikeMemories.Editor
             string assetPath = ToAssetPath(output);
             try
             {
-                CopySounds(soundsFolder, Path.Combine(output, "Sounds"));
+                CopySounds(soundsFolder, Path.Combine(output, "Resources", "Sounds"));
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
                 CSMGoldSrcViewModelImporter.ImportModel(modelFolder, assetPath);
                 EditorUtility.DisplayDialog(
