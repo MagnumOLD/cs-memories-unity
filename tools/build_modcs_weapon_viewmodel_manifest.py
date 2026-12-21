@@ -82,7 +82,7 @@ def main() -> int:
     parser.add_argument("--sound-root", type=Path)
     args = parser.parse_args()
     models, errors = [], []
-    for folder in sorted(p for p in args.input.glob("v_*") if p.is_dir()):
+    for folder in sorted(p for p in args.input.iterdir() if p.is_dir() and p.name.startswith(("v_", "p_", "w_"))):
         model = parse_model(folder)
         reference_nodes = None
         for body in model["reference_bodies"]:
@@ -116,7 +116,12 @@ def main() -> int:
         model["event_count"] = sum(len(sequence["events"]) for sequence in model["sequences"])
         models.append(model)
     actual = {model["model"] for model in models}
-    if len(actual) != 31: errors.append(f"Expected 31 archive first-person viewmodels, got {len(actual)}")
+    group_counts = {prefix: sum(name.startswith(prefix) for name in actual) for prefix in ("v_", "p_", "w_")}
+    expected_counts = {"v_": 31, "p_": 31, "w_": 34}
+    if len(actual) != 96: errors.append(f"Expected 96 archive weapon models, got {len(actual)}")
+    for prefix, expected in expected_counts.items():
+        if group_counts[prefix] != expected:
+            errors.append(f"{prefix} model count: expected {expected}, got {group_counts[prefix]}")
     sound_root = args.sound_root if args.sound_root else args.input / "sound"
     sound_files = sorted(path.relative_to(sound_root).as_posix() for path in sound_root.rglob("*.wav")) if sound_root.is_dir() else []
     report = {
@@ -124,7 +129,7 @@ def main() -> int:
         "sound_files": sound_files,
         "models": models,
         "summary": {
-            "models": len(models), "smd_files": sum(m["smd_file_count"] for m in models),
+            "models": len(models), "model_groups": group_counts, "smd_files": sum(m["smd_file_count"] for m in models),
             "bmp_textures": sum(m["texture_count"] for m in models),
             "sequences": sum(m["sequence_count"] for m in models),
             "animation_events": sum(m["event_count"] for m in models),
