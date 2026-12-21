@@ -21,6 +21,54 @@ namespace CounterStrikeMemories.Editor
         private const string PlayerRootName = "CSM_LOCAL_PLAYER";
         private const string Ak47DefinitionPath = "Assets/_Project/Data/Weapons/Weapon_AK47.asset";
 
+        [MenuItem("Counter-Strike Memories/Bind Imported GIGN Model to Local Player")]
+        public static void BindImportedGignModel()
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            if (!scene.IsValid() || scene.path != ProductionScenePath)
+            {
+                Debug.LogError("Open the de_dust2 production scene before binding the GIGN model.");
+                return;
+            }
+
+            GameObject player = null;
+            foreach (GameObject root in scene.GetRootGameObjects())
+                if (root.name == PlayerRootName) { player = root; break; }
+            if (player == null)
+            {
+                Debug.LogError("The de_dust2 local player has not been built yet.");
+                return;
+            }
+
+            GameObject gignPrefab = FindClassicModelPrefab("GIGN");
+            if (gignPrefab == null)
+            {
+                Debug.LogWarning("No imported GIGN.prefab was found under Assets. Import the original classic GIGN player model first.");
+                return;
+            }
+
+            CSMPlayerModelPresenter presenter = player.GetComponent<CSMPlayerModelPresenter>();
+            if (presenter == null)
+            {
+                Debug.LogError("The local player has no CSMPlayerModelPresenter component.");
+                return;
+            }
+
+            SerializedObject data = new SerializedObject(presenter);
+            SerializedProperty modelProperty = data.FindProperty("initialModelPrefab");
+            if (modelProperty == null)
+            {
+                Debug.LogError("The player model presenter has no initialModelPrefab field.");
+                return;
+            }
+            modelProperty.objectReferenceValue = gignPrefab;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(presenter);
+            EditorSceneManager.MarkSceneDirty(scene);
+            Debug.Log("Classic GIGN prefab assigned to the existing de_dust2 local player: " +
+                AssetDatabase.GetAssetPath(gignPrefab) + ". Unity visual and Play Mode verification is still required.", player);
+        }
+
         [MenuItem("Counter-Strike Memories/Bind Imported AK-47 ViewModel")]
         public static void BindImportedAk47ViewModel()
         {
@@ -223,6 +271,13 @@ namespace CounterStrikeMemories.Editor
                 Require<CSMPlayerModelLifecycle>(player, errors);
                 Require<CSMWeaponViewModel>(player, errors);
                 Require<CSMClassicHud>(player, errors);
+                CSMPlayerModelPresenter presenter = player.GetComponent<CSMPlayerModelPresenter>();
+                if (presenter != null)
+                {
+                    SerializedObject modelData = new SerializedObject(presenter);
+                    if (modelData.FindProperty("initialModelPrefab").objectReferenceValue == null)
+                        errors.Add("The classic GIGN player model prefab is not assigned.");
+                }
                 if (player.GetComponentInChildren<Camera>(true) == null)
                     errors.Add("Player camera is missing.");
                 CSMWeaponController weapons = player.GetComponent<CSMWeaponController>();

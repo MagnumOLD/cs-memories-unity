@@ -13,7 +13,7 @@ def main() -> int:
         "Assets/_Project/Scenes/de_dust2.unity",
         "CSMMatchManager", "CSMSpawnPoint", "CSMTeam.CounterTerrorists",
         "CSMWeaponReferencePresetBuilder.CreatePresets()",
-        "Weapon_AK47.asset", "TryBindImportedAk47ViewModel", "viewModelPrefab", "CharacterController", "CSMPlayerController",
+        "Weapon_AK47.asset", "TryBindImportedAk47ViewModel", "viewModelPrefab", "BindImportedGignModel", "FindClassicModelPrefab(\"GIGN\")", "CharacterController", "CSMPlayerController",
         "CSMHealthArmor", "CSMWeaponController", "CSMMatchPlayer",
         "CSMWeaponViewModel", "CSMClassicHud", "CSMPlayerModelLifecycle",
         "localViewCamera", "initialModelPrefab", "MarkSceneDirty",
@@ -29,7 +29,7 @@ def main() -> int:
         for value in missing:
             print(" - " + value)
         return 1
-    print("Local player bootstrap checks passed: source-validated scene guard, spawn selection, AK-47, camera, movement, combat, model and HUD wiring.")
+    print("Local player bootstrap checks passed: scene guard, CT spawn, AK-47 prefab binding, GIGN binding, camera, movement, combat, model and HUD wiring.")
     return 0
 
 if __name__ == "__main__":
