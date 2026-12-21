@@ -155,8 +155,14 @@ namespace CounterStrikeMemories.Combat
 
         private void Trigger(string triggerName)
         {
-            if (viewModelAnimator != null && !string.IsNullOrEmpty(triggerName))
+            if (viewModelAnimator == null || string.IsNullOrEmpty(triggerName)) return;
+            foreach (AnimatorControllerParameter parameter in viewModelAnimator.parameters)
+            {
+                if (parameter.type != AnimatorControllerParameterType.Trigger ||
+                    !string.Equals(parameter.name, triggerName, StringComparison.Ordinal)) continue;
                 viewModelAnimator.SetTrigger(triggerName);
+                return;
+            }
         }
 
         private void PlayAudio(AudioClip clip)
