@@ -17,7 +17,7 @@ def main() -> int:
         "CSMHealthArmor", "CSMWeaponController", "CSMMatchPlayer",
         "CSMWeaponViewModel", "CSMClassicHud", "CSMPlayerModelLifecycle",
         "localViewCamera", "initialModelPrefab", "MarkSceneDirty",
-        "Refusing to duplicate or overwrite it",
+        "BindImportedGignModel(GignPrefabPath)", "BindImportedAk47ViewModel(Ak47ViewModelPrefabPath)", "ValidateLocalPlayer()",
     ]
     missing = [value for value in required if value not in builder]
     if "SetModel(initialModelPrefab)" not in presenter:
