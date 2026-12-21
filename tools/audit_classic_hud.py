@@ -18,7 +18,7 @@ PASSWORD = b"123"
 def read_sprite(data: bytes):
     if len(data) < 40 or data[:4] != b"IDSP":
         raise ValueError("not a GoldSrc SPR file")
-    ident, version, sprite_type, tex_format, radius, width, height, count, beam, sync = struct.unpack_from("<4siii f iiii f i", data, 0)
+    ident, version, sprite_type, tex_format, radius, width, height, count, beam, sync = struct.unpack_from("<4siiifiiifi", data, 0)
     if version != 2:
         raise ValueError(f"unsupported SPR version {version}")
     pos = 40
