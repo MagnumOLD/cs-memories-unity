@@ -320,6 +320,8 @@ namespace CounterStrikeMemories.Editor
 
             EditorUtility.SetDirty(player);
             EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                Debug.LogWarning("Local player was created, but Unity could not save the de_dust2 scene automatically.", player);
             Selection.activeGameObject = player;
 
             if (gignPrefab == null)

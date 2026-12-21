@@ -16,7 +16,7 @@ def main() -> int:
         "Weapon_AK47.asset", "ImportBundledAk47IfNeeded", "ImportBundledGignIfNeeded", "TryBindImportedAk47ViewModel", "viewModelPrefab", "BindImportedGignModel", 'LoadImportedPrefab(importedPrefabPath, "GIGN")', "GignPrefabPath", "Ak47ViewModelPrefabPath", "CharacterController", "CSMPlayerController",
         "CSMHealthArmor", "CSMWeaponController", "CSMMatchPlayer",
         "CSMWeaponViewModel", "CSMClassicHud", "CSMPlayerModelLifecycle",
-        "localViewCamera", "initialModelPrefab", "MarkSceneDirty",
+        "localViewCamera", "initialModelPrefab", "MarkSceneDirty", "EditorSceneManager.SaveScene(scene)",
         "BindImportedGignModel(GignPrefabPath)", "BindImportedAk47ViewModel(Ak47ViewModelPrefabPath)", "ValidateLocalPlayer()",
     ]
     missing = [value for value in required if value not in builder]
