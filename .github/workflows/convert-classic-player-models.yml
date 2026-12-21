@@ -49,6 +49,7 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/FWGS/xash3d-fwgs.git /tmp/xash3d-fwgs
           cd /tmp/xash3d-fwgs
+          git submodule update --init --recursive
           ./waf configure --enable-utils --disable-werror
           ./waf build --targets=mdldec -j2
           test -x build/mdldec
