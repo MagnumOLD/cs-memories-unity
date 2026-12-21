@@ -57,7 +57,6 @@ jobs:
 
       - name: Decompile all nine classic player models
         id: decompile
-        continue-on-error: true
         run: |
           set +e
           mkdir -p /tmp/csm-player-conversion
