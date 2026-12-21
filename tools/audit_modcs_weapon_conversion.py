@@ -91,6 +91,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, type=Path, help="Converted modcs/models directory")
     parser.add_argument("--manifest", required=True, type=Path)
+    parser.add_argument("--sound-root", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
 
@@ -174,6 +175,8 @@ def main() -> int:
                         event_sound_refs.append((name, sequence["name"], option))
                         if option not in sound_files:
                             warnings.append(f"{name}/{sequence['name']}: source archive lacks referenced sound {option}")
+                        elif not (args.sound_root / option).is_file():
+                            errors.append(f"{name}/{sequence['name']}: manifest sound file missing on disk {option}")
 
     expected_groups = {"v_": 31, "p_": 31, "w_": 34}
     for prefix, expected in expected_groups.items():
