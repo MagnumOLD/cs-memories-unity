@@ -54,7 +54,7 @@ The generated prefabs include `CSMGoldSrcViewModelAnimator`. `CSMWeaponViewModel
 
 ## Audio and event policy
 
-QC animation event IDs and option strings are preserved and dispatched to listeners. The importer does not invent sound mappings. Some referenced sound files are not included in the friend-made archive; use the shared CS sound archive or a verified sound mapping before enabling those event sounds. Existing `CSMWeaponDefinition` audio fields remain available and are not double-played by the QC event relay.
+QC animation event IDs and option strings are preserved and dispatched to listeners. The 12 WAV files supplied in the friend-made archive are copied into the generated `Sounds/weapons` folder. The importer does not invent automatic sound mappings: some QC references are not present in those 12 files, and `CSMWeaponDefinition` audio fields remain available. The QC event relay only forwards event data, so it does not double-play the definition's Fire/Reload/Draw clips.
 
 ## Validation boundary
 
