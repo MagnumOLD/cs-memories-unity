@@ -1,0 +1,78 @@
+name: Godot 4.8 Windows CI probe
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/godot-4.8-ci-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-export:
+    name: Headless validation and Windows export (repeat ${{ matrix.repeat }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        repeat: [1, 2]
+    defaults:
+      run:
+        working-directory: experiments/godot-4.8-ci-probe
+    steps:
+      - name: Checkout isolated Godot probe branch
+        uses: actions/checkout@v4
+        with:
+          ref: experiment/godot-4.8-ci-probe
+
+      - name: Download official Godot 4.8 editor and export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.8.stable"
+          curl -fL --retry 3 "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          curl -fL --retry 3 "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz" -o "$RUNNER_TEMP/godot/templates.tpz"
+          unzip -oq "$RUNNER_TEMP/godot/templates.tpz" -d "$HOME/.local/share/godot/export_templates/4.8.stable"
+          if [ -d "$HOME/.local/share/godot/export_templates/4.8.stable/templates" ]; then
+            mv "$HOME/.local/share/godot/export_templates/4.8.stable/templates/"* "$HOME/.local/share/godot/export_templates/4.8.stable/"
+            rmdir "$HOME/.local/share/godot/export_templates/4.8.stable/templates"
+          fi
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -maxdepth 1 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          "$GODOT_BIN" --version
+
+      - name: Import project in headless editor
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --editor --path . --quit
+
+      - name: Run headless runtime smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path . --quit-after 2 2>&1 | tee "$RUNNER_TEMP/godot-runtime.log"
+          grep -q "CSM_GODOT_CI_PROBE_OK" "$RUNNER_TEMP/godot-runtime.log"
+
+      - name: Export Windows executable
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          "$GODOT_BIN" --headless --path . --export-release "Windows Desktop" build/CSM-Godot-Probe.exe
+          test -s build/CSM-Godot-Probe.exe
+          file build/CSM-Godot-Probe.exe
+          file build/CSM-Godot-Probe.exe | grep -q "PE32+"
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-4.8-windows-probe-repeat-${{ matrix.repeat }}
+          path: experiments/godot-4.8-ci-probe/build/CSM-Godot-Probe.exe
+          if-no-files-found: error
+          retention-days: 7
