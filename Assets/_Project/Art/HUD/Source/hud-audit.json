@@ -1,0 +1,1364 @@
+{
+  "archive": "Assets/SourceAssets/Archives/cs16-hud-scale_14.zip",
+  "inner_archive": "cs16-hud-scale_14.zip",
+  "inner_file_count": 82,
+  "txt_files": [
+    {
+      "path": "famaswithgrip11/README.txt",
+      "bytes": 624,
+      "output": "text/00_README.txt"
+    },
+    {
+      "path": "famaswithgrip11/sprites/hud.txt",
+      "bytes": 7294,
+      "output": "text/01_hud.txt"
+    },
+    {
+      "path": "famaswithgrip11/sprites/weapon_famas.txt",
+      "bytes": 527,
+      "output": "text/02_weapon_famas.txt"
+    },
+    {
+      "path": "g3sg1_fix_icon/README.txt",
+      "bytes": 626,
+      "output": "text/03_README.txt"
+    },
+    {
+      "path": "Main Files/sprites/hud.txt",
+      "bytes": 7278,
+      "output": "text/04_hud.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_ak47.txt",
+      "bytes": 362,
+      "output": "text/05_weapon_ak47.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_aug.txt",
+      "bytes": 208,
+      "output": "text/06_weapon_aug.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_awp.txt",
+      "bytes": 518,
+      "output": "text/07_weapon_awp.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_c4.txt",
+      "bytes": 205,
+      "output": "text/08_weapon_c4.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_deagle.txt",
+      "bytes": 362,
+      "output": "text/09_weapon_deagle.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_elite.txt",
+      "bytes": 364,
+      "output": "text/10_weapon_elite.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_famas.txt",
+      "bytes": 495,
+      "output": "text/11_weapon_famas.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_fiveseven.txt",
+      "bytes": 368,
+      "output": "text/12_weapon_fiveseven.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_flashbang.txt",
+      "bytes": 362,
+      "output": "text/13_weapon_flashbang.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_g3sg1.txt",
+      "bytes": 521,
+      "output": "text/14_weapon_g3sg1.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_galil.txt",
+      "bytes": 355,
+      "output": "text/15_weapon_galil.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_glock18.txt",
+      "bytes": 358,
+      "output": "text/16_weapon_glock18.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_hegrenade.txt",
+      "bytes": 361,
+      "output": "text/17_weapon_hegrenade.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_knife.txt",
+      "bytes": 357,
+      "output": "text/18_weapon_knife.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_m249.txt",
+      "bytes": 355,
+      "output": "text/19_weapon_m249.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_m3.txt",
+      "bytes": 358,
+      "output": "text/20_weapon_m3.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_m4a1.txt",
+      "bytes": 356,
+      "output": "text/21_weapon_m4a1.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_mac10.txt",
+      "bytes": 361,
+      "output": "text/22_weapon_mac10.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_mp5navy.txt",
+      "bytes": 360,
+      "output": "text/23_weapon_mp5navy.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_p228.txt",
+      "bytes": 364,
+      "output": "text/24_weapon_p228.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_p90.txt",
+      "bytes": 364,
+      "output": "text/25_weapon_p90.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_scout.txt",
+      "bytes": 516,
+      "output": "text/26_weapon_scout.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_sg550.txt",
+      "bytes": 522,
+      "output": "text/27_weapon_sg550.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_sg552.txt",
+      "bytes": 207,
+      "output": "text/28_weapon_sg552.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_shield.txt",
+      "bytes": 359,
+      "output": "text/29_weapon_shield.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_shieldgun.txt",
+      "bytes": 368,
+      "output": "text/30_weapon_shieldgun.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_smokegrenade.txt",
+      "bytes": 364,
+      "output": "text/31_weapon_smokegrenade.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_tmp.txt",
+      "bytes": 355,
+      "output": "text/32_weapon_tmp.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_ump45.txt",
+      "bytes": 363,
+      "output": "text/33_weapon_ump45.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_usp.txt",
+      "bytes": 359,
+      "output": "text/34_weapon_usp.txt"
+    },
+    {
+      "path": "Main Files/sprites/weapon_xm1014.txt",
+      "bytes": 514,
+      "output": "text/35_weapon_xm1014.txt"
+    },
+    {
+      "path": "README.txt",
+      "bytes": 1594,
+      "output": "text/36_README.txt"
+    },
+    {
+      "path": "singleelite/README.txt",
+      "bytes": 617,
+      "output": "text/37_README.txt"
+    },
+    {
+      "path": "singleelite/sprites/hud.txt",
+      "bytes": 7290,
+      "output": "text/38_hud.txt"
+    },
+    {
+      "path": "singleelite/sprites/weapon_p228.txt",
+      "bytes": 388,
+      "output": "text/39_weapon_p228.txt"
+    },
+    {
+      "path": "ultimate_hud_fix_v3/README.txt",
+      "bytes": 913,
+      "output": "text/40_README.txt"
+    }
+  ],
+  "sprite_count": 41,
+  "sprites": [
+    {
+      "path": "famaswithgrip11/sprites/640hud17_famaswithgrip11.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/famaswithgrip11/sprites/640hud17_famaswithgrip11_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "famaswithgrip11/sprites/640hud18_famaswithgrip11.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/famaswithgrip11/sprites/640hud18_famaswithgrip11_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "famaswithgrip11/sprites/640hud2_famaswithgrip11.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/famaswithgrip11/sprites/640hud2_famaswithgrip11_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "g3sg1_fix_icon/sprites/640hud5.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/g3sg1_fix_icon/sprites/640hud5_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud1.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud1_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud10.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud10_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud11.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud11_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud12.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud12_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud13.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud13_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud14.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud14_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud15.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud15_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud16.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud16_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud17.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud17_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud18.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud18_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud19.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud19_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud2.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud2_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud20.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud20_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud3.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud3_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud4.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud4_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud5.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud5_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud6.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud6_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud7.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud7_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud8.spr",
+      "file_bytes": 66366,
+      "header_width": 512,
+      "header_height": 128,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          128
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          64
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud8_frame_00.png"
+      ],
+      "bytes_consumed": 66366,
+      "bytes_total": 66366,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/640hud9.spr",
+      "file_bytes": 66366,
+      "header_width": 512,
+      "header_height": 128,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          128
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          64
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/640hud9_frame_00.png"
+      ],
+      "bytes_consumed": 66366,
+      "bytes_total": 66366,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/ch_sniper.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/ch_sniper_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/ch_sniper2.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/ch_sniper2_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/crosshairs.spr",
+      "file_bytes": 66366,
+      "header_width": 256,
+      "header_height": 256,
+      "type": 2,
+      "texture_format": 3,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          256,
+          256
+        ]
+      ],
+      "frame_origins": [
+        [
+          -128,
+          128
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/crosshairs_frame_00.png"
+      ],
+      "bytes_consumed": 66366,
+      "bytes_total": 66366,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/sniper_scope.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 3,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/sniper_scope_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/UNUSED-radar640.spr",
+      "file_bytes": 66366,
+      "header_width": 256,
+      "header_height": 256,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          256,
+          256
+        ]
+      ],
+      "frame_origins": [
+        [
+          -128,
+          128
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/UNUSED-radar640_frame_00.png"
+      ],
+      "bytes_consumed": 66366,
+      "bytes_total": 66366,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "Main Files/sprites/UNUSED-radaropaque640.spr",
+      "file_bytes": 66366,
+      "header_width": 256,
+      "header_height": 256,
+      "type": 2,
+      "texture_format": 3,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          256,
+          256
+        ]
+      ],
+      "frame_origins": [
+        [
+          -128,
+          128
+        ]
+      ],
+      "png_frames": [
+        "sprites/Main Files/sprites/UNUSED-radaropaque640_frame_00.png"
+      ],
+      "bytes_consumed": 66366,
+      "bytes_total": 66366,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "singleelite/sprites/640hud12_singleelite.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/singleelite/sprites/640hud12_singleelite_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "singleelite/sprites/640hud13_singleelite.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/singleelite/sprites/640hud13_singleelite_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "singleelite/sprites/640hud1_singleelite.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/singleelite/sprites/640hud1_singleelite_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "ultimate_hud_fix_v3/640hud1.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/ultimate_hud_fix_v3/640hud1_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "ultimate_hud_fix_v3/640hud10.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/ultimate_hud_fix_v3/640hud10_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "ultimate_hud_fix_v3/640hud11.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/ultimate_hud_fix_v3/640hud11_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "ultimate_hud_fix_v3/640hud2.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/ultimate_hud_fix_v3/640hud2_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "ultimate_hud_fix_v3/640hud3.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/ultimate_hud_fix_v3/640hud3_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "ultimate_hud_fix_v3/640hud5.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/ultimate_hud_fix_v3/640hud5_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "ultimate_hud_fix_v3/640hud6.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/ultimate_hud_fix_v3/640hud6_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    },
+    {
+      "path": "ultimate_hud_fix_v3/CSS Headshot Icon (with Knife Icon Fix)/640hud1.spr",
+      "file_bytes": 262974,
+      "header_width": 512,
+      "header_height": 512,
+      "type": 2,
+      "texture_format": 1,
+      "declared_frames": 1,
+      "decoded_frames": 1,
+      "frame_dimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "frame_origins": [
+        [
+          -256,
+          256
+        ]
+      ],
+      "png_frames": [
+        "sprites/ultimate_hud_fix_v3/CSS Headshot Icon (with Knife Icon Fix)/640hud1_frame_00.png"
+      ],
+      "bytes_consumed": 262974,
+      "bytes_total": 262974,
+      "trailing_bytes": 0
+    }
+  ],
+  "sprite_failures": []
+}
