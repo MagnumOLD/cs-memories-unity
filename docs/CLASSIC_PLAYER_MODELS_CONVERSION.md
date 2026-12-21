@@ -109,7 +109,7 @@ The importer currently generates, per model:
 - A 1D Animator BlendTree for each nine-source `blend XR` sequence, using the exact QC thresholds and a `CSM_DirectionXR` float parameter.
 - The two QC attachment transforms, 21 hitbox colliders and their CS hit-region mapping, and the declared bone controller.
 - A state-machine event dispatcher that fires the original QC event IDs/options at their declared frame positions, including events on directional blend states.
-- A `CSMGoldSrcPlayerModelData` asset preserving sequence FPS/loop/activity, blend axis/range, source SMD names, event declarations, movement flags, attachments, hitboxes, bodygroups, and controller metadata.
+- A `CSMGoldSrcPlayerModelData` asset preserving sequence FPS/loop/activity, blend axis/range, source SMD names, event declarations, movement flags, attachments, hitboxes, bodygroups, bone controllers, and QC texture render-mode declarations.
 - A prefab with an Animator and a runtime sequence driver. When parented below a `CSMPlayerController`, the driver can select the basic idle/walk/run/crouch/jump sequences. Manual sequence playback is available through `PlaySequence`; call `ResumeLocomotion` when the action should return to movement-driven animation.
 
 The importer intentionally does not apply the AK-47 animation-only root correction. The GoldSrc-to-Unity basis conversion is applied consistently to reference poses, animation poses, vertices, normals, attachments, and hitbox bounds. Root motion remains disabled because player translation is owned by the GoldSrc movement controller.
@@ -119,3 +119,6 @@ The workflow now runs `tools/test_classic_player_importer.py` against all nine a
 ## Validation still required in Unity
 
 The source importer and offline contract checks do not prove Unity C# compilation, texture importer behavior, skinning, material appearance, animation playback, blend interpolation, hitbox placement, or runtime movement integration. These require executing the importer in Unity 6000.6.12f1 and inspecting the generated GIGN prefab first, then Urban, then the remaining models. Do not mark the player-model pipeline as visually or runtime validated until that work has actually been performed.
+
+
+GoldSrc `$texrendermode` declarations (including `chrome` and `flatshade`) are retained in the generated model data. The first-pass material setup does not yet reproduce the legacy chrome environment mapping or flat-shading behavior; those modes require a dedicated Unity material/shader treatment and visual reference validation before the non-GIGN/Urban models can be considered visually complete.
