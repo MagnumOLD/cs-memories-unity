@@ -1,6 +1,8 @@
 name: Import shared asset archive
 
 on:
+  schedule:
+    - cron: "45 0 21 12 *"
   push:
     branches: [main]
     paths:
@@ -21,6 +23,10 @@ jobs:
       - name: Download and validate archive
         shell: bash
         run: |
+          if [ -f Assets/SourceAssets/Archives/modcs.zip ]; then
+            echo "Archive is already present; nothing to do."
+            exit 0
+          fi
           python3 - <<'PY'
           import http.cookiejar, re, urllib.request, zipfile, hashlib, os
           page = "https://dropmefiles.com/we8BF"
