@@ -1,6 +1,6 @@
 # Unity 2022.3 Personal CI experiment
 
-This is an isolated licensing/build compatibility probe. It does not change the production Unity project or its pinned editor version.
+This is an isolated licensing/build compatibility probe. Its minimal Unity project lives under `UnityProject/`; it does not change or reuse the production project's Assets, Packages, or ProjectSettings.
 
 ## Target
 - Unity Editor: **2022.3.76f1** (latest 2022.3 LTS patch listed by Unity)
