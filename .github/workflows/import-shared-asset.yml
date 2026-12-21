@@ -110,6 +110,8 @@ jobs:
               files = [i for i in z.infolist() if not i.is_dir()]
               encrypted = [i.filename for i in files if i.flag_bits & 1]
               print("Entries:", len(files))
+              for item in files:
+                  print("FILE:", item.filename, "| bytes:", item.file_size, "| compressed:", item.compress_size)
               print("Encrypted entries:", len(encrypted))
               print("Encryption:", "password-protected" if encrypted else "NOT password-protected")
               if encrypted:
