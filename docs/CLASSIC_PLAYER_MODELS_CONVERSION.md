@@ -121,7 +121,7 @@ The first two entries support the approved GIGN → Urban reference sequence. Th
 
 The importer currently generates, per model:
 
-- A skinned reference mesh with the model's own hierarchy, UVs, normals, bone weights, bind poses, and material-separated submeshes.
+- A skinned reference mesh with the model's own hierarchy, UVs, normals, bone weights, bind poses, and material-separated submeshes. Each generated prefab receives a Unity Generic Avatar, and each SkinnedMeshRenderer is bound to the actual skeleton root bone.
 - Optional QC bodygroup meshes, with blank/body options exposed through `CSMGoldSrcPlayerModelInstance.SetBodygroup`.
 - One AnimationClip for each unique SMD animation source, with clip duration extended to the full declared frame count rather than ending one frame early.
 - One Animator state for each of the 111 QC sequences.
