@@ -86,7 +86,7 @@ jobs:
           git add Assets/SourceAssets/Archives/modcs.zip
           git commit -m "Add shared weapon, player and sound source archive [skip ci]"
           git push origin HEAD:main
-            import-hud:
+  import-hud:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
