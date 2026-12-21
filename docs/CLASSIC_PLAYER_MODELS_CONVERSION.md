@@ -33,6 +33,24 @@ The latest successful conversion artifact contains:
 
 The QC files also retain source attachment declarations, hitbox declarations, and the mouth bone controller. Those must be represented or deliberately mapped in the Unity import pipeline; they must not be silently discarded.
 
+## Reference mesh proportion measurements
+
+The following bounds were measured directly from each primary reference SMD in the exported T-pose. Dimensions are converted with 1 GU = 0.0254 m and shown as width × depth × height. These are mesh bounds, not collision-hull or hitbox dimensions.
+
+| Model | Width (m) | Depth (m) | Height (m) | Triangles |
+|---|---:|---:|---:|---:|
+| Arctic | 1.847 | 0.512 | 1.744 | 721 |
+| GIGN | 1.847 | 0.379 | 1.760 | 740 |
+| GSG-9 | 1.845 | 0.378 | 1.798 | 766 |
+| Guerilla | 1.859 | 0.347 | 1.742 | 784 |
+| Leet | 1.844 | 0.319 | 1.713 | 752 |
+| SAS | 1.864 | 0.348 | 1.756 | 752 |
+| Terror | 1.843 | 0.371 | 1.764 | 740 |
+| Urban | 1.850 | 0.372 | 1.750 | 790 |
+| VIP | 1.864 | 0.348 | 1.716 | 704 |
+
+The widths include outstretched arms in the reference pose. Preserve these source proportions; do not scale individual models to make their T-pose bounds identical.
+
 ## Structural validation
 
 `tools/validate_classic_player_models.py` checks:
