@@ -45,13 +45,16 @@ namespace CounterStrikeMemories.Player
         {
             if (events == null || events.Length == 0) return;
             if (fired == null || fired.Length != events.Length) fired = new bool[events.Length];
-            CSMGoldSrcPlayerAnimationDriver receiver = animator.GetComponent<CSMGoldSrcPlayerAnimationDriver>();
-            if (receiver == null) return;
+            CSMGoldSrcPlayerAnimationDriver playerReceiver = animator.GetComponent<CSMGoldSrcPlayerAnimationDriver>();
+            CounterStrikeMemories.Combat.CSMGoldSrcViewModelAnimator weaponReceiver =
+                animator.GetComponent<CounterStrikeMemories.Combat.CSMGoldSrcViewModelAnimator>();
+            if (playerReceiver == null && weaponReceiver == null) return;
             for (int i = 0; i < events.Length; i++)
             {
                 if (fired[i] || events[i] == null || events[i].frame > currentFrame) continue;
                 fired[i] = true;
-                receiver.DispatchGoldSrcAnimationEvent(events[i].id, events[i].options);
+                playerReceiver?.DispatchGoldSrcAnimationEvent(events[i].id, events[i].options);
+                weaponReceiver?.DispatchGoldSrcAnimationEvent(events[i].id, events[i].options);
             }
         }
     }
