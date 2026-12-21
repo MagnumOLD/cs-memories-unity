@@ -1,0 +1,97 @@
+name: Convert classic player models
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout project assets
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git python3
+
+      - name: Extract nested source archive
+        run: |
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+          archive = Path("Assets/SourceAssets/Archives/modcs.zip")
+          out = Path("/tmp/csm-player-source")
+          out.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(archive) as outer:
+              outer.extract("modcs.zip", out, pwd=b"123")
+          inner = out / "modcs.zip"
+          with zipfile.ZipFile(inner) as source:
+              bad = source.testzip()
+              if bad:
+                  raise RuntimeError(f"CRC failure: {bad}")
+              source.extractall(out / "assets")
+          print(f"Extracted {len(source.namelist())} entries")
+          PY
+
+      - name: Build FWGS GoldSrc MDL decompiler
+        run: |
+          git clone --depth 1 https://github.com/FWGS/xash3d-fwgs.git /tmp/xash3d-fwgs
+          make -C /tmp/xash3d-fwgs/utils/mdldec -j2
+          test -x /tmp/xash3d-fwgs/utils/mdldec/mdldec
+          /tmp/xash3d-fwgs/utils/mdldec/mdldec -v || test "$?" -eq 2
+
+      - name: Decompile all nine classic player models
+        id: decompile
+        continue-on-error: true
+        run: |
+          set +e
+          mkdir -p /tmp/csm-player-conversion
+          : > /tmp/csm-player-conversion/results.txt
+          failures=0
+          for name in arctic gign gsg9 guerilla leet sas terror urban vip; do
+            src="/tmp/csm-player-source/assets/modcs/models/player/$name/$name.mdl"
+            dst="/tmp/csm-player-conversion/$name"
+            mkdir -p "$dst"
+            echo "=== $name ===" | tee -a /tmp/csm-player-conversion/results.txt
+            /tmp/xash3d-fwgs/utils/mdldec/mdldec -a -t -m "$src" "$dst" 2>&1 | tee -a /tmp/csm-player-conversion/results.txt
+            code=${PIPESTATUS[0]}
+            if [ "$code" -ne 0 ]; then
+              echo "RESULT: FAIL ($code)" | tee -a /tmp/csm-player-conversion/results.txt
+              failures=$((failures+1))
+            else
+              echo "RESULT: PASS" | tee -a /tmp/csm-player-conversion/results.txt
+            fi
+          done
+          echo "Failures: $failures"
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          root = Path("/tmp/csm-player-conversion")
+          report = {}
+          for folder in sorted(p for p in root.iterdir() if p.is_dir()):
+              files = sorted(str(p.relative_to(folder)) for p in folder.rglob("*") if p.is_file())
+              report[folder.name] = {
+                  "file_count": len(files),
+                  "qc": any(p.lower().endswith(".qc") for p in files),
+                  "smd_count": sum(p.lower().endswith(".smd") for p in files),
+                  "bmp_count": sum(p.lower().endswith(".bmp") for p in files),
+                  "files": files
+              }
+          (root / "conversion_manifest.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+          PY
+          test "$failures" -eq 0
+
+      - name: Upload conversion results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: classic-player-model-conversion
+          path: /tmp/csm-player-conversion/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 1
