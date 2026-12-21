@@ -48,6 +48,7 @@ namespace CounterStrikeMemories.Combat {
   [SerializeField] Vector3 viewModelLocalPosition;
   [SerializeField] Vector3 viewModelLocalEulerAngles;
   [SerializeField] Vector3 viewModelLocalScale=Vector3.one;
+  [SerializeField] string viewModelModeSuffix="";
   [SerializeField] AudioClip fireAudio,reloadAudio,drawAudio;
   public string WeaponId=>weaponId; public CSMWeaponSlot Slot=>slot; public bool Automatic=>automatic;
   public float SecondsPerShot=>60f/Mathf.Max(1f,roundsPerMinute);
@@ -68,6 +69,7 @@ namespace CounterStrikeMemories.Combat {
   public Vector3 ViewModelLocalPosition=>viewModelLocalPosition;
   public Vector3 ViewModelLocalEulerAngles=>viewModelLocalEulerAngles;
   public Vector3 ViewModelLocalScale=>viewModelLocalScale;
+  public string ViewModelModeSuffix=>viewModelModeSuffix;
   public AudioClip FireAudio=>fireAudio;
   public AudioClip ReloadAudio=>reloadAudio;
   public AudioClip DrawAudio=>drawAudio;
