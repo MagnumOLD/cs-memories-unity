@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a QC-driven Unity import manifest for archive-sourced GoldSrc first-person weapon models."""
 from __future__ import annotations
-import argparse, json, math, re
+import argparse, hashlib, json, math, re
 from pathlib import Path
 
 def parse_model(folder: Path) -> dict:
@@ -77,13 +77,19 @@ def nodes(path: Path) -> list[tuple[int, str, int]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input", required=True, type=Path, help="Folder containing v_* converted model folders")
+    parser.add_argument("--input", required=True, type=Path, help="Folder containing converted v_/p_/w_ model folders")
+    parser.add_argument("--source-root", required=True, type=Path, help="Original extracted GoldSrc MDL source directory")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--sound-root", type=Path)
     args = parser.parse_args()
     models, errors = [], []
     for folder in sorted(p for p in args.input.iterdir() if p.is_dir() and p.name.startswith(("v_", "p_", "w_"))):
         model = parse_model(folder)
+        source_mdl = args.source_root / (folder.name + ".mdl")
+        if not source_mdl.is_file():
+            errors.append(f"{folder.name}: original source MDL missing: {source_mdl}")
+        else:
+            model["source_sha256"] = hashlib.sha256(source_mdl.read_bytes()).hexdigest()
         reference_nodes = None
         for body in model["reference_bodies"]:
             path = folder / body["smd"]
