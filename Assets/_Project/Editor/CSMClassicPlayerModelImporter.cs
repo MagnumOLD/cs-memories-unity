@@ -233,7 +233,17 @@ namespace CounterStrikeMemories.Editor
                     sequenceMetadata.Add(ToRuntimeSequence(sequence));
                 }
 
+                Transform skeletonRoot = bones.FirstOrDefault(x => x.parent == rig);
+                Avatar avatar = AvatarBuilder.BuildGenericAvatar(prefabRoot, skeletonRoot != null ? skeletonRoot.name : string.Empty);
+                if (avatar == null || !avatar.isValid)
+                    throw new InvalidDataException("Unity could not build a valid Generic Avatar for " + model.model);
+                avatar.name = model.model + "_Avatar";
+                string avatarPath = assetRoot + "/Avatar.asset";
+                EnsureAssetDirectory(avatarPath);
+                CreateOrReplaceAsset(avatar, avatarPath);
+
                 Animator animator = prefabRoot.AddComponent<Animator>();
+                animator.avatar = avatar;
                 animator.applyRootMotion = false;
                 animator.runtimeAnimatorController = BuildAnimator(assetRoot, sequenceClips, model.sequences);
                 var modelData = ScriptableObject.CreateInstance<CSMGoldSrcPlayerModelData>();
