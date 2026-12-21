@@ -149,6 +149,7 @@ def main() -> int:
         "terminalTime",
         "CreateOrReplaceAsset",
         "AvatarBuilder.BuildGenericAvatar",
+        "ValidateGeneratedPrefab",
         "animator.avatar = avatar",
         "renderer.rootBone = bones.FirstOrDefault(x => x.parent == rig)",
         "File.Copy(file, destination, true)",
@@ -181,7 +182,7 @@ def main() -> int:
     viewmodel_importer = args.viewmodel_importer.read_text(encoding="utf-8") if args.viewmodel_importer.is_file() else ""
     if not viewmodel_importer:
         fail(f"Missing friend weapon viewmodel importer: {args.viewmodel_importer}", failures)
-    for feature in ["CSMGoldSrcWeaponViewModelData", "CSMGoldSrcSequenceEventBehaviour", "CreateAttachments(", "CreateSkinnedPart(", "__reference_idle", "model.warnings", "AvatarBuilder.BuildGenericAvatar", "animator.avatar = avatar", "renderer.rootBone = bones.FirstOrDefault(x => x.parent == rig)"]:
+    for feature in ["CSMGoldSrcWeaponViewModelData", "CSMGoldSrcSequenceEventBehaviour", "CreateAttachments(", "CreateSkinnedPart(", "__reference_idle", "model.warnings", "AvatarBuilder.BuildGenericAvatar", "ValidateGeneratedPrefab", "animator.avatar = avatar", "renderer.rootBone = bones.FirstOrDefault(x => x.parent == rig)"]:
         if feature not in viewmodel_importer:
             fail(f"Weapon viewmodel importer is missing feature: {feature}", failures)
 
